@@ -2541,7 +2541,7 @@ useEffect(() => {
     setLookupUserId(uid);
   }
 
-  async function handleCheckIn(venue, joinedFrom = null, mode = "now") {
+  async function handleCheckIn(venue, joinedFrom = null, mode = "now", whenIso = null) {
     const uid = session?.user?.id;
     if (!uid) {
       showToast("Sign in to check in");
@@ -2556,8 +2556,10 @@ useEffect(() => {
     // same form, venue carried, When pre-answered (tomorrow / yesterday).
     if (!joinedFrom) {
       if (mode === "future" || mode === "past") {
-        const d = new Date();
-        d.setDate(d.getDate() + (mode === "future" ? 1 : -1));
+        // whenIso (Nov 23): the board's "Make it an event?" carries the
+        // DECIDED date through; without it, tomorrow/yesterday as before.
+        const d = whenIso ? new Date(whenIso) : new Date();
+        if (!whenIso) d.setDate(d.getDate() + (mode === "future" ? 1 : -1));
         const pad = (n) => String(n).padStart(2, "0");
         const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
           d.getDate()

@@ -179,6 +179,23 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
                 })}
               </p>
             )}
+          {/* THE OPT-IN CARD (Nov 23, Mark's reversal) — same prompt as the
+              pick-together board; host-only, opens the prefilled form. */}
+          {canDecide && userId === hostUserId && onCheckIn && (
+            <button
+              type="button"
+              onClick={() => {
+                const v = venueById[decidedVenueId];
+                if (!v) return;
+                const future =
+                  decidedFor && new Date(decidedFor).getTime() > Date.now();
+                onCheckIn(v, null, future ? "future" : "now", decidedFor);
+              }}
+              className="mt-2.5 text-xs font-medium text-[#455d3b] underline underline-offset-2"
+            >
+              Make it an event ›
+            </button>
+          )}
         </div>
       )}
       {/* VOTER VIEW (Aug, Mark: "we should not allow the guest to see the

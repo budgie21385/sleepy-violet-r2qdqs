@@ -38,6 +38,8 @@ export function NightsTimeline({
   const [tab, setTab] = useState("next"); // "now" | "next" | "been"
   const [nights, setNights] = useState(null); // null = loading
   const [sessions, setSessions] = useState([]);
+  // Decided-but-not-evented plans (Nov 23) — the session IS the Next row.
+  const [decidedPlans, setDecidedPlans] = useState([]);
 
   useEffect(() => {
     if (!userId) return;
@@ -73,37 +75,65 @@ export function NightsTimeline({
       const sinceIso = new Date(
         Date.now() - 14 * 24 * 60 * 60 * 1000
       ).toISOString();
-      const [{ data: hosted }, { data: partRows }] = await Promise.all([
-        supabase
-          .from("match_sessions")
-          .select("id, mode, created_at, decided_venue_id")
-          .eq("host_user_id", userId)
-          .is("decided_venue_id", null)
-          .gte("created_at", sinceIso)
-          .order("created_at", { ascending: false })
-          .limit(10),
-        supabase
-          .from("session_participants")
-          .select("session_id")
-          .eq("user_id", userId)
-          .limit(50),
-      ]);
+      const nowIso = new Date().toISOString();
+      const [{ data: hosted }, { data: partRows }, { data: hostedDecided }] =
+        await Promise.all([
+          supabase
+            .from("match_sessions")
+            .select("id, mode, created_at, decided_venue_id")
+            .eq("host_user_id", userId)
+            .is("decided_venue_id", null)
+            .gte("created_at", sinceIso)
+            .order("created_at", { ascending: false })
+            .limit(10),
+          supabase
+            .from("session_participants")
+            .select("session_id")
+            .eq("user_id", userId)
+            .limit(50),
+          // DECIDED, upcoming (Nov 23, Mark's reversal): a decided session
+          // no longer births a night, so the PLAN'S row in Next is the
+          // session itself — venue, when, door to the board.
+          supabase
+            .from("match_sessions")
+            .select("id, decided_venue_id, decided_for")
+            .eq("host_user_id", userId)
+            .not("decided_venue_id", "is", null)
+            .gte("decided_for", nowIso)
+            .order("decided_for", { ascending: true })
+            .limit(10),
+        ]);
       let joined = [];
+      let joinedDecided = [];
       const joinIds = (partRows || []).map((r) => r.session_id);
       if (joinIds.length > 0) {
-        const { data: js } = await supabase
-          .from("match_sessions")
-          .select("id, mode, created_at, decided_venue_id")
-          .in("id", joinIds)
-          .is("decided_venue_id", null)
-          .gte("created_at", sinceIso)
-          .limit(10);
+        const [{ data: js }, { data: jd }] = await Promise.all([
+          supabase
+            .from("match_sessions")
+            .select("id, mode, created_at, decided_venue_id")
+            .in("id", joinIds)
+            .is("decided_venue_id", null)
+            .gte("created_at", sinceIso)
+            .limit(10),
+          supabase
+            .from("match_sessions")
+            .select("id, decided_venue_id, decided_for")
+            .in("id", joinIds)
+            .not("decided_venue_id", "is", null)
+            .gte("decided_for", nowIso)
+            .limit(10),
+        ]);
         joined = js || [];
+        joinedDecided = jd || [];
       }
       const seenS = new Set();
       const liveSessions = [...(hosted || []), ...joined].filter((s) =>
         seenS.has(s.id) ? false : seenS.add(s.id)
       );
+      const seenD = new Set();
+      const decidedSessions = [...(hostedDecided || []), ...joinedDecided]
+        .filter((s) => (seenD.has(s.id) ? false : seenD.add(s.id)))
+        .sort((a, b) => new Date(a.decided_for) - new Date(b.decided_for));
 
       // Merge + collapse legs (a row whose joined_from root is also here
       // folds into it — one night, one row).
@@ -114,9 +144,14 @@ export function NightsTimeline({
       const ids = new Set(all.map((a) => a.id));
       all = all.filter((a) => !a.joined_from || !ids.has(a.joined_from));
 
-      // Venue + owner names for rendering.
+      // Venue + owner names for rendering (decided plans' venues included).
       const vids = Array.from(
-        new Set(all.map((a) => a.venue_id).filter(Boolean))
+        new Set(
+          [
+            ...all.map((a) => a.venue_id),
+            ...decidedSessions.map((s) => s.decided_venue_id),
+          ].filter(Boolean)
+        )
       );
       let vById = {};
       if (vids.length > 0) {
@@ -149,6 +184,12 @@ export function NightsTimeline({
         }))
       );
       setSessions(liveSessions);
+      setDecidedPlans(
+        decidedSessions.map((s) => ({
+          ...s,
+          venueName: vById[s.decided_venue_id]?.name || "Somewhere",
+        }))
+      );
     })();
     return () => {
       cancelled = true;
@@ -248,9 +289,43 @@ export function NightsTimeline({
             </button>
           ))}
 
+          {/* DECIDED plans (Nov 23, Mark's reversal — Decide no longer
+              births a night): the session itself is the row, solid, with
+              the when; tap opens the board with the banner. */}
+          {tab === "next" &&
+            decidedPlans.map((s) => (
+              <button
+                key={`d_${s.id}`}
+                type="button"
+                onClick={() => onOpenSession?.(s.id)}
+                className="mt-1.5 flex w-full items-center gap-3 rounded-2xl border border-[#cfdcc9] bg-[#edf2eb]/60 px-3 py-2.5 text-left active:bg-[#edf2eb] transition"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-[#2f4429]">
+                    {s.venueName}
+                  </p>
+                  <p className="truncate text-[11px] text-[#55614d]">
+                    {new Date(s.decided_for).toLocaleDateString("en-AU", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    })}{" "}
+                    ·{" "}
+                    {new Date(s.decided_for).toLocaleTimeString("en-AU", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}{" "}
+                    · decided together
+                  </p>
+                </div>
+                <span className="text-lg leading-none text-neutral-300">
+                  ›
+                </span>
+              </button>
+            ))}
+
           {/* Active sessions ride in NEXT as dashed deciding rows — tap
-              opens the board; Decide births the night and the row becomes
-              a real one on the next load. */}
+              opens the board to keep deciding. */}
           {tab === "next" &&
             sessions.map((s) => (
               <button
@@ -275,7 +350,7 @@ export function NightsTimeline({
             ))}
 
           {rows.length === 0 &&
-            !(tab === "next" && sessions.length > 0) && (
+            !(tab === "next" && (sessions.length > 0 || decidedPlans.length > 0)) && (
               <p className="py-3 text-center text-xs text-neutral-400">
                 {tab === "now"
                   ? "Nothing on right now"

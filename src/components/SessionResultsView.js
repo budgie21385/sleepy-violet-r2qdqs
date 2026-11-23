@@ -408,6 +408,24 @@ export function SessionResultsView({
                 {planWhen}
               </p>
             )}
+            {/* THE OPT-IN CARD (Nov 23, Mark's reversal): Decide no longer
+                births a night — the host chooses to, with the full setup
+                form (and its map toggle) in front of them. Host-only. */}
+            {canDecide && onCheckIn && (
+              <button
+                type="button"
+                onClick={() => {
+                  const v = venueById.get(decidedVenueId);
+                  if (!v) return;
+                  const future =
+                    decidedFor && new Date(decidedFor).getTime() > Date.now();
+                  onCheckIn(v, null, future ? "future" : "now", decidedFor);
+                }}
+                className="mt-2.5 text-xs font-medium text-[#455d3b] underline underline-offset-2"
+              >
+                Make it an event ›
+              </button>
+            )}
           </div>
         </div>
       )}

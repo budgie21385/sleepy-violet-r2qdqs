@@ -28,7 +28,7 @@ export function PlanScheduler({
   venue, // full venue object — the pick
   participants = [], // session_participants rows ({user_id, display_name})
   showToast,
-  onNightBorn, // (thread) → parent opens the universal night card
+  onNightBorn, // retired Nov 23 (Decide no longer births a night); accepted so old callers don't break
   onDecided, // (venueId, decidedForIso) → parent updates its decided state
   onClose,
 }) {
@@ -105,7 +105,10 @@ export function PlanScheduler({
   // currently chosen. Done re-pushes anyone not yet told, so nobody's missed.
   function tellFriend(uid) {
     if (!uid) return;
-    sendPush(uid, `${venueName} it is 🎉`, pushBody());
+    // Deep-link to the BOARD (Nov 23, Mark's reversal of Decide-births-the-
+    // night): the plan lives on the board; /s/ is the door that works for
+    // members (lands on "See the plan" → the board) and guests alike.
+    sendPush(uid, `${venueName} it is 🎉`, pushBody(), `/s/${sessionId}`);
     setTold((prev) => new Set([...prev, uid]));
   }
 
@@ -150,50 +153,16 @@ export function PlanScheduler({
     // Anyone not personally told gets the push now — Done means everyone knows.
     for (const p of friends) {
       if (!told.has(p.user_id)) {
-        sendPush(p.user_id, `${venueName} it is 🎉`, pushBody());
+        sendPush(p.user_id, `${venueName} it is 🎉`, pushBody(), `/s/${sessionId}`);
       }
     }
-    // DONE BIRTHS THE NIGHT (Oct 9 doctrine) — no "Locked in" screen, no
-    // album box, no second form. The night object is created here with the
-    // scheduler's answers; the universal card opens as the confirmation.
-    // Session friends ride along as pending tags (NO extra push — the
-    // decide push above already announced it; the ask waits in their
-    // drawer). Anons stay session-side: no account, no card.
-    const { data: act, error: nightErr } = await supabase
-      .from("activities")
-      .insert({
-        user_id: userId,
-        kind: "checkin",
-        venue_id: venue.id,
-        created_at: decidedForIso,
-      })
-      .select("id, created_at, label")
-      .single();
-    if (nightErr || !act) {
-      // The decision stood — only the card birth failed. Say so honestly.
-      console.error("Night birth failed:", nightErr);
-      showToast?.("Locked in. Couldn't open the night card");
-      onClose?.();
-      return;
-    }
-    for (const p of friends) {
-      if (!p.user_id) continue;
-      const { error: tagErr } = await supabase
-        .from("activity_tags")
-        .insert({ activity_id: act.id, tagged_user_id: p.user_id });
-      if (tagErr && tagErr.code !== "23505")
-        console.error("Plan invite failed:", tagErr);
-    }
+    // DECIDE ENDS ON THE BOARD (Nov 23, Mark — reversing the Oct 9 stage 3
+    // after six weeks in the field). No night is born here: the board with
+    // its banner IS the plan, pushes deep-link to it, nobody gets tagged
+    // (the tag read as a check-in, anons got invited, live pins appeared
+    // uninvited). The card is OPT-IN now — the board's "Make it an event?"
+    // prompt opens the prefilled coming-up form, every toggle visible.
     onClose?.();
-    onNightBorn?.({
-      activityId: act.id,
-      ownerId: userId,
-      ownerName: "You",
-      venueName: venue.name,
-      label: act.label || null,
-      venueObj: venue,
-      timestamp: act.created_at,
-    });
   }
 
   if (!venue) return null;
