@@ -19,3 +19,8 @@ yarn-error.log*
 # Playwright e2e artifacts
 /test-results/
 /playwright-report/
+
+# Claude's push token (fine-grained, this repo only) - never committed
+/.claude-push-token
+/.claude-deploy-key
+/.claude-deploy-key.pub
