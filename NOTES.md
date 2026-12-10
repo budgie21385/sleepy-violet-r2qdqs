@@ -30,6 +30,22 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Log
 
+### Dec 10, 2026 · Pick together hidden (not deleted)
+- Mark's call: for now, groups decide by "Send a shortlist" only. The +
+  sheet's fourth option is now "Send a shortlist" and goes straight to the
+  filter page (inside a list: "Send [list] out, friends vote", list already
+  chosen). The With friends tab shows only the shortlist card, opened.
+- One switch brings it all back: `PICK_TOGETHER_ENABLED` in
+  `src/lib/constants.js`. Nothing was deleted; Pick together sessions that
+  already exist, their links and boards keep working.
+- The app's general description (link previews incl. profile invite links,
+  the installed app, fallbacks) no longer sells swiping: it now uses the
+  homepage's line "Discover together, check in, collect the memories.
+  Flanit is you and your friends, unfiltered. No ads, no doomscroll."
+  Shortlist link previews were already right and are unchanged.
+- Knock-on (Mark: fine for now): the desktop e2e test starts with "Pick
+  together", so it fails while this is hidden. It never blocks a push.
+
 ### Dec 10, 2026 · Cloud push setup matches Mark's standard
 - Mark's ruling: he no longer pushes from his PC. Every push comes from the
   cloud chat, so there is one writer and nothing collides.

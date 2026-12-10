@@ -18,6 +18,7 @@ import {
   HeartHandshake,
   ListChecks,
 } from "lucide-react";
+import { PICK_TOGETHER_ENABLED } from "../lib/constants";
 
 // TILT_BY_TAB retired (Oct 15): Coming up is the default everywhere.
 
@@ -168,16 +169,31 @@ export function WhenSheet({
                 pick(onPast),
                 false
               )}
-              {row(
-                "undecided",
-                <Shuffle size={16} />,
-                "Decide together",
-                listContext
-                  ? `Pick from ${listContext.emoji} ${listContext.name} · ${listContext.ids.length} places`
-                  : "Make an unplanned plan. The app helps pick",
-                () => setDeciding(true),
-                !!listContext
-              )}
+              {/* Pick together hidden (Mark, Dec 10): the fourth option
+                  goes straight to Send a shortlist. Flip
+                  PICK_TOGETHER_ENABLED in lib/constants to restore
+                  "Decide together" and its two-choice sub-view. */}
+              {PICK_TOGETHER_ENABLED
+                ? row(
+                    "undecided",
+                    <Shuffle size={16} />,
+                    "Decide together",
+                    listContext
+                      ? `Pick from ${listContext.emoji} ${listContext.name} · ${listContext.ids.length} places`
+                      : "Make an unplanned plan. The app helps pick",
+                    () => setDeciding(true),
+                    !!listContext
+                  )
+                : row(
+                    "shortlist",
+                    <ListChecks size={16} />,
+                    "Send a shortlist",
+                    listContext
+                      ? `Send ${listContext.emoji} ${listContext.name} out, friends vote`
+                      : "You pick a few places, friends vote",
+                    pick(onShortlist),
+                    !!listContext
+                  )}
             </div>
 
             {tab === "map" && (onAddSpot || onImportMap) && (

@@ -44,7 +44,7 @@ export default async function handler(req, res) {
 
   // Branded defaults (match the tags already in index.html).
   let title = "Discover your city with friends";
-  let description = "Swipe, match and decide where to go — together.";
+  let description = "Discover together, check in, collect the memories. Flanit is you and your friends, unfiltered. No ads, no doomscroll.";
   let image = `${origin}/og-default.png`;
   let url = origin;
 
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
         ? (p.display_name && p.display_name.trim()) || `@${p.username}`
         : `@${clean}`;
       title = `${name} invited you to Flanit`;
-      description = "Swipe, match and decide where to go — together.";
+      description = "Discover together, check in, collect the memories. Flanit is you and your friends, unfiltered. No ads, no doomscroll.";
       image = `${origin}/og-invite.png`;
       url = `${origin}/u/@${clean}`;
     } else if (type === "collect" && token) {

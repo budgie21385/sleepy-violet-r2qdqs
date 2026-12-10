@@ -3,6 +3,14 @@
 
 export const ALL = "All";
 
+// PICK TOGETHER SWITCH (Mark, Dec 10, 2026): hidden for now, NOT deleted.
+// While false, nobody can START a new Pick together session: the + sheet's
+// fourth option is "Send a shortlist" straight to the filters, and the With
+// friends tab shows only the shortlist card. Existing Pick together
+// sessions, /s/ links, boards and reminders keep working untouched.
+// Set to true to bring everything back exactly as it was.
+export const PICK_TOGETHER_ENABLED = false;
+
 // 1-3 per Mark (July 9, 2026) — a match target above 3 stops being decisive.
 export const MATCH_OPTIONS = [1, 2, 3];
 // 0 = the suburb itself; >0 extends that far past its border.

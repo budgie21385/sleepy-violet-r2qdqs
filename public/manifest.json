@@ -1,7 +1,7 @@
 {
   "name": "Flanit — find a place, together",
   "short_name": "Flanit",
-  "description": "Swipe, match and decide where to go — together.",
+  "description": "Discover together, check in, collect the memories. Flanit is you and your friends, unfiltered. No ads, no doomscroll.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fdf6f0",

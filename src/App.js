@@ -83,7 +83,12 @@ function localDateStrApp(d = new Date()) {
     d.getDate()
   ).padStart(2, "0")}`;
 }
-import { ALL, MATCH_OPTIONS, RADIUS_OPTIONS } from "./lib/constants";
+import {
+  ALL,
+  MATCH_OPTIONS,
+  RADIUS_OPTIONS,
+  PICK_TOGETHER_ENABLED,
+} from "./lib/constants";
 import { RotateCcw, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import { prefetchVenueDetails } from "./lib/venueDetails";
@@ -8938,30 +8943,38 @@ function LoadingScreen() {
 // FriendAvatar moved to ./components/FriendAvatar.js (imported at the top).
 
 function SessionSetupScreen({ onBack, onPickRightNow, onPickLater }) {
-  const [expanded, setExpanded] = useState(null);
+  // Pick together hidden (Mark, Dec 10): with the shortlist as the only
+  // card, it opens already expanded so Continue is one tap away.
+  const [expanded, setExpanded] = useState(
+    PICK_TOGETHER_ENABLED ? null : "later"
+  );
 
   return (
     <div className="flex items-start justify-center p-4 pb-24">
       <div className="w-full max-w-sm">
-        <SessionSetupCard
-          icon={<HeartHandshake size={18} />}
-          title="Pick together"
-          subtitle="Swipe together and find the perfect match"
-          expanded={expanded === "right_now"}
-          onToggle={() =>
-            setExpanded(expanded === "right_now" ? null : "right_now")
-          }
-          steps={[
-            "Pick your filters",
-            "Invite your friends",
-            "Swipe together",
-            "See your matches",
-          ]}
-          ctaLabel="Continue"
-          onCta={onPickRightNow}
-        />
+        {PICK_TOGETHER_ENABLED && (
+          <>
+            <SessionSetupCard
+              icon={<HeartHandshake size={18} />}
+              title="Pick together"
+              subtitle="Swipe together and find the perfect match"
+              expanded={expanded === "right_now"}
+              onToggle={() =>
+                setExpanded(expanded === "right_now" ? null : "right_now")
+              }
+              steps={[
+                "Pick your filters",
+                "Invite your friends",
+                "Swipe together",
+                "See your matches",
+              ]}
+              ctaLabel="Continue"
+              onCta={onPickRightNow}
+            />
 
-        <div className="h-2" />
+            <div className="h-2" />
+          </>
+        )}
 
         <SessionSetupCard
           icon={<ListChecks size={18} />}
