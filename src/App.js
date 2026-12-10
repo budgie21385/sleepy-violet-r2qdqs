@@ -371,9 +371,9 @@ export default function RestaurantSwipeMVP() {
   // wears the pick. Replaces the old binary All/My-List toggle.
   const [sourceList, setSourceList] = useState(null); // {key?, id?, name, emoji, ids:Set}
   const [sourcePicker, setSourcePicker] = useState(false);
-  // The ▾ on the shortlist's Start swiping button (Dec 10): reveals "Send
-  // all N places", which skips swiping and sends the whole pool.
-  const [sendAllOpen, setSendAllOpen] = useState(false);
+  // The ▾ on the shortlist's Start swiping button (Dec 10): switches that
+  // button to "Send all N places", which skips swiping and sends the pool.
+  const [sendAllMode, setSendAllMode] = useState(false);
   const [sourceCustoms, setSourceCustoms] = useState(null); // customs for the sheet
   const [eventDate, setEventDate] = useState(null);
   const [currentSessionId, setCurrentSessionId] = useState(null);
@@ -2974,6 +2974,11 @@ loadAreas();
     return q;
   }, [filteredVenues, venues, matchSource, sourceList, matchMode, savedVenueIds, expectedOthers, mapViewPool]);
 
+  // Send all (Dec 10): declared AFTER swipeQueue (TDZ). The ▾ only exists in
+  // a shortlist, so the mode only counts there.
+  const sendAllOn = matchMode === "curated" && sendAllMode;
+  const sendAllOverCap = sendAllOn && swipeQueue.length > SEND_ALL_MAX;
+
   const guestQueueRaw = useMemo(() => {
     if (!isGuest || !guestSessionData) return [];
 
@@ -3324,7 +3329,7 @@ loadAreas();
         return;
       }
       setMarkLikes(sendAllIds);
-      setSendAllOpen(false);
+      setSendAllMode(false);
       setScreen("invite_share");
       return;
     }
@@ -4875,60 +4880,57 @@ if (authLoading || guestLoading) {
               <div className="rounded-2xl bg-neutral-50 p-4 text-sm text-neutral-600">
                 {swipeQueue.length} places available with these filters.
               </div>
-              {/* START SWIPING ▾ (Mark, Dec 10): in a shortlist the arrow
-                  reveals "Send all N places", skipping the swipe so the
-                  whole pool (the count above) goes out as the shortlist.
-                  Inline, not a floating menu: nothing fixed to portal. */}
+              {/* START SWIPING ▾ (Mark, Dec 10; reworked the same day after
+                  his phone test: "people are likely to click start swiping
+                  and not the light green"). In a shortlist the arrow SWITCHES
+                  the main button itself between "Start swiping" and "Send
+                  all N places". One button, one action, no second box. Send
+                  all skips the swipe: the whole pool (the count above) goes
+                  out as the shortlist. */}
               <div className="flex w-full overflow-hidden rounded-2xl">
                 <button
                   type="button"
-                  onClick={() => startSwiping()}
+                  onClick={() =>
+                    sendAllOn ? startSwiping({ sendAll: true }) : startSwiping()
+                  }
                   disabled={
                     !swipeQueue.length ||
+                    sendAllOverCap ||
                     (matchMode === "concurrent" && expectedOthers < 1)
                   }
                   className="flex-1 bg-[#455d3b] py-4 font-medium text-white disabled:bg-neutral-300"
                 >
-                  Start swiping
+                  {sendAllOn
+                    ? `Send all ${swipeQueue.length} ${
+                        swipeQueue.length === 1 ? "place" : "places"
+                      }`
+                    : "Start swiping"}
                 </button>
                 {matchMode === "curated" && (
                   <button
                     type="button"
-                    aria-label="More ways to send"
-                    aria-expanded={sendAllOpen}
-                    onClick={() => setSendAllOpen((v) => !v)}
+                    aria-label={
+                      sendAllOn ? "Switch to swiping" : "Switch to send all"
+                    }
+                    aria-pressed={sendAllOn}
+                    onClick={() => setSendAllMode((v) => !v)}
                     disabled={!swipeQueue.length}
                     className="flex w-14 items-center justify-center border-l border-white/30 bg-[#455d3b] text-white disabled:bg-neutral-300"
                   >
                     <ChevronDown
                       size={18}
                       className={`transition-transform ${
-                        sendAllOpen ? "rotate-180" : ""
+                        sendAllOn ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                 )}
               </div>
-              {matchMode === "curated" &&
-                sendAllOpen &&
-                swipeQueue.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => startSwiping({ sendAll: true })}
-                    disabled={swipeQueue.length > SEND_ALL_MAX}
-                    className="w-full rounded-2xl border border-[#c5d4c2] bg-[#edf2eb] px-4 py-3 text-left active:scale-[0.99] transition disabled:opacity-60"
-                  >
-                    <span className="block text-sm font-medium text-[#2f4429]">
-                      Send all {swipeQueue.length}{" "}
-                      {swipeQueue.length === 1 ? "place" : "places"}
-                    </span>
-                    <span className="block text-[11px] text-[#55614d]">
-                      {swipeQueue.length > SEND_ALL_MAX
-                        ? `Narrow it to ${SEND_ALL_MAX} or fewer to send them all`
-                        : "Skip swiping. Friends vote on all of them"}
-                    </span>
-                  </button>
-                )}
+              {sendAllOverCap && (
+                <p className="text-center text-xs text-neutral-500">
+                  Narrow it to {SEND_ALL_MAX} or fewer to send them all
+                </p>
+              )}
               {matchMode === "concurrent" &&
                 expectedOthers < 1 &&
                 swipeQueue.length > 0 && (

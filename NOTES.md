@@ -38,9 +38,11 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ### Dec 10, 2026 · "Send all" on the shortlist's Start swiping button
 - Mark: picking places one by one every time is a chore. In a shortlist,
-  Start swiping now has a ▾. It reveals "Send all N places · Skip swiping.
-  Friends vote on all of them", which sends the whole pool (exactly the
-  "N places available" count above it) and lands on the share screen.
+  Start swiping now has a ▾ that SWITCHES the button to "Send all N
+  places" (tap ▾ again to switch back). Send all sends the whole pool
+  (exactly the "N places available" count above it) and lands on the share
+  screen. First version showed a separate light-green box under the button;
+  Mark rejected it the same day (people would tap Start swiping instead).
 - How: the shortlist IS the host's "like" rows, so it writes a like for
   every place in one go, opens the session, same end state as swiping yes
   to everything. Capped at 30 (`SEND_ALL_MAX` in `src/lib/constants.js`)
