@@ -22,8 +22,14 @@ export function FloatingActionButton({
   onAddSpot,
   onImportMap,
   onAddFriend,
+  hidden = false,
 }) {
   const [open, setOpen] = useState(false);
+
+  // Hidden on pages that already ARE a creation flow with their own main
+  // button at the bottom (Mark, Dec 10: the + sat on top of the shortlist's
+  // "Start swiping ▾"). After the hook, so hook order never changes.
+  if (hidden) return null;
 
   return (
     <>

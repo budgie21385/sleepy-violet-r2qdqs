@@ -4433,7 +4433,9 @@ if (authLoading || guestLoading) {
           />
         )}
         {screen === "filters" && (
-          <div className="rounded-3xl bg-white p-5 shadow-sm border border-neutral-100">
+          // mb-6 (Dec 10): a little extra room under the Start swiping
+          // button so it never ends hard against the tab bar.
+          <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm border border-neutral-100">
             {mapViewPool && (
               <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-[#edf2eb] px-4 py-2.5">
                 <span className="text-xs font-medium text-[#455d3b]">
@@ -5442,6 +5444,9 @@ if (authLoading || guestLoading) {
         )}
       <FloatingActionButton
         tab={tab}
+        // No + on the With friends filter page (Mark, Dec 10): you're already
+        // mid-shortlist, and it covered the "Start swiping ▾" button.
+        hidden={tab === "matches" && screen === "filters"}
         onAddFriend={() => setShowFindFriends(true)}
         onAddSpot={() => setShowSpotForm(true)}
         onImportMap={() => setShowImport(true)}

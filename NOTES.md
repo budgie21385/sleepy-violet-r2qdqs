@@ -36,6 +36,13 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Log
 
+### Dec 10, 2026 · No + on the With friends filter page
+- Mark: the floating + sat on top of "Start swiping ▾". Chosen fix (of
+  four offered): hide the + on that page only (you're already making a
+  shortlist), plus a little extra space under the card. The + comes back
+  the moment you leave the page. Switch: the `hidden` prop on
+  FloatingActionButton in App.js.
+
 ### Dec 10, 2026 · "Send all" on the shortlist's Start swiping button
 - Mark: picking places one by one every time is a chore. In a shortlist,
   Start swiping now has a ▾ that SWITCHES the button to "Send all N
