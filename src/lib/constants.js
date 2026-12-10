@@ -11,6 +11,11 @@ export const ALL = "All";
 // Set to true to bring everything back exactly as it was.
 export const PICK_TOGETHER_ENABLED = false;
 
+// SEND ALL (Mark, Dec 10, 2026): the shortlist's "Start swiping ▾" can skip
+// swiping and send every place in the pool as the shortlist. Capped so an
+// unfiltered "All venues" pool (1,000+) can't become a 1,000-place vote.
+export const SEND_ALL_MAX = 30;
+
 // 1-3 per Mark (July 9, 2026) — a match target above 3 stops being decisive.
 export const MATCH_OPTIONS = [1, 2, 3];
 // 0 = the suburb itself; >0 extends that far past its border.

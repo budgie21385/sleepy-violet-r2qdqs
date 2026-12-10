@@ -17,6 +17,12 @@ history, product rulings and specs live in Mark's desktop notes folder
   the dropped deploy-key plan (Dec 8). If that key was ever added on GitHub
   (repo Settings → Deploy keys), remove it there, then delete the two files.
 
+- **Decide: should filters narrow a LIST in a shortlist?** Today a chosen
+  list ignores the filters entirely (Oct 15 rule, made so Pick together
+  guests swipe the same deck as the host). For shortlists that risk doesn't
+  exist (friends vote on exactly what's sent), so filters could narrow a
+  list there. Asked Dec 10.
+
 ## Where things stand (Dec 9, 2026)
 
 - Live at https://flanit.co. Recent big changes: "Decide ends on the board"
@@ -29,6 +35,18 @@ history, product rulings and specs live in Mark's desktop notes folder
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 10, 2026 · "Send all" on the shortlist's Start swiping button
+- Mark: picking places one by one every time is a chore. In a shortlist,
+  Start swiping now has a ▾. It reveals "Send all N places · Skip swiping.
+  Friends vote on all of them", which sends the whole pool (exactly the
+  "N places available" count above it) and lands on the share screen.
+- How: the shortlist IS the host's "like" rows, so it writes a like for
+  every place in one go, opens the session, same end state as swiping yes
+  to everything. Capped at 30 (`SEND_ALL_MAX` in `src/lib/constants.js`)
+  so an unfiltered "All venues" pool can't become a 1,000-place vote.
+- Note: from a list, filters don't narrow it (Oct 15 rule), so "send all"
+  sends the whole list. See "Waiting on Mark".
 
 ### Dec 10, 2026 · Pick together hidden (not deleted)
 - Mark's call: for now, groups decide by "Send a shortlist" only. The +

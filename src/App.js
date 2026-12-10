@@ -88,8 +88,9 @@ import {
   MATCH_OPTIONS,
   RADIUS_OPTIONS,
   PICK_TOGETHER_ENABLED,
+  SEND_ALL_MAX,
 } from "./lib/constants";
-import { RotateCcw, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon } from "lucide-react";
+import { RotateCcw, ChevronDown, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import { prefetchVenueDetails } from "./lib/venueDetails";
 import { sendPush } from "./lib/push";
@@ -370,6 +371,9 @@ export default function RestaurantSwipeMVP() {
   // wears the pick. Replaces the old binary All/My-List toggle.
   const [sourceList, setSourceList] = useState(null); // {key?, id?, name, emoji, ids:Set}
   const [sourcePicker, setSourcePicker] = useState(false);
+  // The ▾ on the shortlist's Start swiping button (Dec 10): reveals "Send
+  // all N places", which skips swiping and sends the whole pool.
+  const [sendAllOpen, setSendAllOpen] = useState(false);
   const [sourceCustoms, setSourceCustoms] = useState(null); // customs for the sheet
   const [eventDate, setEventDate] = useState(null);
   const [currentSessionId, setCurrentSessionId] = useState(null);
@@ -3151,9 +3155,18 @@ loadAreas();
     setPartnerPasses([]);
   }
  
-  async function startSwiping() {
+  async function startSwiping({ sendAll = false } = {}) {
     // Belt + braces (Aug 21): 0 = unset, must never reach a created session.
     if (matchMode === "concurrent" && expectedOthers < 1) return;
+    // SEND ALL (Mark, Dec 10): shortlist only, and only within the cap.
+    // Snapshot the deck NOW: it is exactly the "N places available" the
+    // host is looking at (list = the whole list; all = the filtered pool).
+    const sendAllIds =
+      sendAll && matchMode === "curated"
+        ? swipeQueue.map((v) => v.id)
+        : null;
+    if (sendAllIds && (!sendAllIds.length || sendAllIds.length > SEND_ALL_MAX))
+      return;
     if (sessionWriteBusy.current) return; // a tap is already in flight
     sessionWriteBusy.current = true;
     try {
@@ -3276,6 +3289,44 @@ loadAreas();
       });
 
       console.log("Session created:", data.id);
+    }
+
+    // SEND ALL: the same end state handleDoneAndSend reaches after a full
+    // swipe, minus the swiping. The shortlist IS the host's "like" rows, so
+    // every place in the pool becomes a like (one insert, all or nothing),
+    // then the session opens and the host lands on the share screen.
+    if (sendAllIds && newSessionId) {
+      const { error: likeError } = await supabase
+        .from("session_swipes")
+        .insert(
+          sendAllIds.map((venueId) => ({
+            session_id: newSessionId,
+            user_id: session.user.id,
+            venue_id: venueId,
+            action: "like",
+          }))
+        );
+      if (likeError) {
+        console.error("Send all: failed to write the shortlist:", likeError);
+        showToast("Couldn't send the shortlist. Try again");
+        return;
+      }
+      const { error: openError } = await supabase
+        .from("match_sessions")
+        .update({
+          status: "open",
+          host_curating_complete_at: new Date().toISOString(),
+        })
+        .eq("id", newSessionId);
+      if (openError) {
+        console.error("Send all: failed to open the session:", openError);
+        showToast("Couldn't send the shortlist. Try again");
+        return;
+      }
+      setMarkLikes(sendAllIds);
+      setSendAllOpen(false);
+      setScreen("invite_share");
+      return;
     }
 
     if (matchMode === "concurrent" && newSessionId) {
@@ -4824,16 +4875,60 @@ if (authLoading || guestLoading) {
               <div className="rounded-2xl bg-neutral-50 p-4 text-sm text-neutral-600">
                 {swipeQueue.length} places available with these filters.
               </div>
-              <button
-                onClick={startSwiping}
-                disabled={
-                  !swipeQueue.length ||
-                  (matchMode === "concurrent" && expectedOthers < 1)
-                }
-                className="w-full rounded-2xl bg-[#455d3b] py-4 font-medium text-white disabled:bg-neutral-300"
-              >
-                Start swiping
-              </button>
+              {/* START SWIPING ▾ (Mark, Dec 10): in a shortlist the arrow
+                  reveals "Send all N places", skipping the swipe so the
+                  whole pool (the count above) goes out as the shortlist.
+                  Inline, not a floating menu: nothing fixed to portal. */}
+              <div className="flex w-full overflow-hidden rounded-2xl">
+                <button
+                  type="button"
+                  onClick={() => startSwiping()}
+                  disabled={
+                    !swipeQueue.length ||
+                    (matchMode === "concurrent" && expectedOthers < 1)
+                  }
+                  className="flex-1 bg-[#455d3b] py-4 font-medium text-white disabled:bg-neutral-300"
+                >
+                  Start swiping
+                </button>
+                {matchMode === "curated" && (
+                  <button
+                    type="button"
+                    aria-label="More ways to send"
+                    aria-expanded={sendAllOpen}
+                    onClick={() => setSendAllOpen((v) => !v)}
+                    disabled={!swipeQueue.length}
+                    className="flex w-14 items-center justify-center border-l border-white/30 bg-[#455d3b] text-white disabled:bg-neutral-300"
+                  >
+                    <ChevronDown
+                      size={18}
+                      className={`transition-transform ${
+                        sendAllOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                )}
+              </div>
+              {matchMode === "curated" &&
+                sendAllOpen &&
+                swipeQueue.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => startSwiping({ sendAll: true })}
+                    disabled={swipeQueue.length > SEND_ALL_MAX}
+                    className="w-full rounded-2xl border border-[#c5d4c2] bg-[#edf2eb] px-4 py-3 text-left active:scale-[0.99] transition disabled:opacity-60"
+                  >
+                    <span className="block text-sm font-medium text-[#2f4429]">
+                      Send all {swipeQueue.length}{" "}
+                      {swipeQueue.length === 1 ? "place" : "places"}
+                    </span>
+                    <span className="block text-[11px] text-[#55614d]">
+                      {swipeQueue.length > SEND_ALL_MAX
+                        ? `Narrow it to ${SEND_ALL_MAX} or fewer to send them all`
+                        : "Skip swiping. Friends vote on all of them"}
+                    </span>
+                  </button>
+                )}
               {matchMode === "concurrent" &&
                 expectedOthers < 1 &&
                 swipeQueue.length > 0 && (
