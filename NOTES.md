@@ -22,6 +22,35 @@ history, product rulings and specs live in Mark's desktop notes folder
   guests swipe the same deck as the host). For shortlists that risk doesn't
   exist (friends vote on exactly what's sent), so filters could narrow a
   list there. Asked Dec 10.
+- **Decide how "Decide for us" picks** (see Next up below). Asked Dec 14.
+
+## Bugs to look at
+
+- **Shortlist board drops a vote (Mark, Dec 14; he can reproduce it).**
+  As a friend voting on a shortlist, Mark voted for TWO places, but the
+  session board showed only ONE of them. Not fixed yet, by Mark's call.
+  Leads for whoever picks it up:
+  - A non-host sees only the places their own vote counted on
+    (`voterView` filter in `CuratedResultsBoard.js`), so one missing vote
+    = one missing row.
+  - The vote-counting RPC (`get_curated_results`, desktop notes folder)
+    reads correctly, so check the two other suspects: (1) was the second
+    vote actually saved (two "like" rows for that guest in
+    `session_swipes`)? (2) did both places load on the board? Rows whose
+    venue details don't resolve are silently dropped
+    (`.filter((x) => x.v)`).
+  - Worth checking whether it only happens on shortlists sent with the
+    new "Send all" (Dec 10) or on swiped ones too.
+
+## Next up (requested)
+
+- **"Decide for us" on the shortlist board (Mark, Dec 14).** A host button
+  at the end of a shortlist that picks the place at random. It existed
+  before as "Pick for us": removed from the end screens Oct 9, but its code
+  still lives on the Pick together board (`pickForUs` in
+  `SessionResultsView.js`: random pick among the matches, opens that
+  place's card, host then taps "We're going here"). The shortlist board
+  (`CuratedResultsBoard.js`) never had it. Open: which places it picks from.
 
 ## Where things stand (Dec 9, 2026)
 
