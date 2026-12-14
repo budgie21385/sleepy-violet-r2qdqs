@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
+import { NoLeafletPrefix } from "./MapCredit";
 import { SlidersHorizontal, Search, X } from "lucide-react";
 import {
   MELBOURNE_CENTER,
@@ -1283,6 +1284,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           <MapResizer />
           <BoundsWatcher onBounds={setMapBounds} />
           <MapRef mapRef={mapRef} />
+          <NoLeafletPrefix />
           {/* Positron with Mark's CARTO basemaps key (Aug 21 — CARTO began
               watermarking keyless tiles). The key is public + domain-
               restricted, so client code is its home. Keyless OSM fallback

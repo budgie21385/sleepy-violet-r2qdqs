@@ -59,6 +59,19 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Log
 
+### Dec 14, 2026 · Shared map landing, v2 (guests)
+- Mark: tapping a place opened a new page (should be a pop-up), the half
+  map / half list felt like a hybrid, and the Leaflet badge showed.
+- Now laid out like the member map: full-screen map, from-chip on top, a
+  "List" button that flips to the list and back. Tapping a pin or a row
+  opens the place as a card OVER the map (the same card a shared /v/ link
+  shows: `PublicVenueCard`, split out of `PublicVenuePage.js`, which looks
+  exactly as before). ✕, the backdrop or the phone's Back closes it; Save
+  goes to sign-up. Bottom bar: "Sign up to save or pick one".
+- Leaflet badge removed on BOTH maps (`components/MapCredit.js`); the
+  OpenStreetMap + CARTO credit their terms require stays, small and faint
+  (`styles.css`).
+
 ### Dec 14, 2026 · Share map (`sql/2026-12-14_shared-maps.sql` run by Mark the same day)
 - Mark's design (mocked + agreed over the day): a "Share map" option on the
   + under "Send a shortlist", on every tab. Same places, two intentions:

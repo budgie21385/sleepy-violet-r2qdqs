@@ -60,3 +60,17 @@ body {
 }
 .flanit-slide-from-right { animation: flanit-slide-from-right 0.22s ease-out; }
 .flanit-slide-from-left { animation: flanit-slide-from-left 0.22s ease-out; }
+
+/* MAP CREDIT (Mark, Dec 14): Leaflet's own badge is removed in code
+   (components/MapCredit.js). The OpenStreetMap + CARTO credit their terms
+   require stays, but small and faint so it doesn't read as a logo. */
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  line-height: 1.4 !important;
+  padding: 0 5px !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+  color: #8a8a8a !important;
+}
+.leaflet-control-attribution a {
+  color: #8a8a8a !important;
+}

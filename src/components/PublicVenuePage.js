@@ -123,35 +123,7 @@ export function PublicVenuePage({ venueId }) {
                 </div>
               );
             })()}
-            <div className={`overflow-hidden rounded-[2rem] bg-white p-5 shadow-sm border border-neutral-100 ${venueHasHero(venue) ? "pt-0" : ""}`}>
-              <VenueHeroCarousel
-                venue={venue}
-                className="-mx-5 mb-5 h-[320px] rounded-none"
-              />
-              {/* Name fallback for venues with no photo (hero renders null). */}
-              {!venue.image_urls?.length && !venue.primary_image && (
-                <div className="mb-3">
-                  <h1 className="text-xl font-semibold leading-tight">
-                    {venue.name}
-                  </h1>
-                  <p className="mt-0.5 flex items-center gap-1 text-sm text-neutral-500">
-                    <MapPin size={13} className="shrink-0" />
-                    {venue.type}
-                    {venue.suburb ? ` · ${venue.suburb}` : ""}
-                  </p>
-                </div>
-              )}
-              <VenueRating venue={venue} />
-              <OpeningHours venue={venue} />
-              <VenueEditorial venue={venue} />
-              <p className="text-sm leading-6 text-neutral-500">
-                {venue.address}
-              </p>
-              <VenueVibes venue={venue} />
-              <VenueAmenities venue={venue} />
-              <VenueReview venue={venue} />
-              <OpenMapsButton url={getMapsUrl(venue)} />
-            </div>
+            <PublicVenueCard venue={venue} />
 
             {/* Carry the venue across so the other side opens THIS card rather
                 than dumping them on whatever tab they were last on. ?save=1
@@ -190,6 +162,45 @@ export function PublicVenuePage({ venueId }) {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+// THE CARD on its own (Dec 14): shared by the /v/ page above and the shared
+// map's guest pop-up (GuestSharedMap), so a place looks the same wherever a
+// stranger meets it. `bare` drops the outer card frame for use inside a
+// sheet; heroClass sizes the photo.
+export function PublicVenueCard({
+  venue,
+  bare = false,
+  heroClass = "-mx-5 mb-5 h-[320px] rounded-none",
+}) {
+  return (
+    <div
+      className={`overflow-hidden bg-white p-5 ${
+        bare ? "" : "rounded-[2rem] shadow-sm border border-neutral-100"
+      } ${venueHasHero(venue) ? "pt-0" : ""}`}
+    >
+      <VenueHeroCarousel venue={venue} className={heroClass} />
+      {/* Name fallback for venues with no photo (hero renders null). */}
+      {!venue.image_urls?.length && !venue.primary_image && (
+        <div className="mb-3">
+          <h1 className="text-xl font-semibold leading-tight">{venue.name}</h1>
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-neutral-500">
+            <MapPin size={13} className="shrink-0" />
+            {venue.type}
+            {venue.suburb ? ` · ${venue.suburb}` : ""}
+          </p>
+        </div>
+      )}
+      <VenueRating venue={venue} />
+      <OpeningHours venue={venue} />
+      <VenueEditorial venue={venue} />
+      <p className="text-sm leading-6 text-neutral-500">{venue.address}</p>
+      <VenueVibes venue={venue} />
+      <VenueAmenities venue={venue} />
+      <VenueReview venue={venue} />
+      <OpenMapsButton url={getMapsUrl(venue)} />
     </div>
   );
 }

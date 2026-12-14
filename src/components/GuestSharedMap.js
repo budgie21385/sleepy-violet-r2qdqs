@@ -1,21 +1,33 @@
 // GUEST SHARED MAP (Mark, Dec 14, 2026): what someone NOT on Flanit sees
 // when they open a shared map link (flanit.co/m/<token>). The anon gate's
 // third door (01-context "two populations": the link IS their channel),
-// next to /s/ and /c/. Same idea as the member map, cut down: the places on
-// a map + a list, no tabs, no +. Tapping a place opens its public card
-// (/v/<id>). The bar at the bottom is the way in: sign up, and App.js lands
-// them on the full map with these places (the token waits in localStorage).
+// next to /s/ and /c/.
+//
+// v2 (same day, Mark: "not loving the landing... it opens the venue as a new
+// page, that should be a modal... kind of a hybrid map/list view"): laid out
+// like the member map. Full-screen map first, the from-chip on top, a List
+// button that flips to the list and back, and a place opens as a card OVER
+// the map (the same card a shared /v/ link shows; ✕ or Back closes it).
+// The bar at the bottom is the way in: sign up, and App.js lands them on the
+// full map with these places (the token waits in localStorage).
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
+import { List, Map as MapIcon, X } from "lucide-react";
 import { supabase } from "../supabaseClient";
+import { NoLeafletPrefix } from "./MapCredit";
+import { PublicVenueCard } from "./PublicVenuePage";
 
-const PIN = L.divIcon({
-  html: '<div style="width:16px;height:16px;border-radius:50%;background:#455d3b;border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>',
-  className: "",
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
-});
+const pinIcon = (on) =>
+  L.divIcon({
+    html: `<div style="width:${on ? 22 : 16}px;height:${on ? 22 : 16}px;border-radius:50%;background:#455d3b;border:${on ? 3 : 2.5}px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3)${on ? ",0 0 0 5px rgba(69,93,59,0.25)" : ""}"></div>`,
+    className: "",
+    iconSize: on ? [22, 22] : [16, 16],
+    iconAnchor: on ? [11, 11] : [8, 8],
+  });
+const PIN = pinIcon(false);
+const PIN_ON = pinIcon(true);
 
 function FitToPins({ points }) {
   const map = useMap();
@@ -25,7 +37,7 @@ function FitToPins({ points }) {
       map.setView(points[0], 15);
       return;
     }
-    map.fitBounds(L.latLngBounds(points), { padding: [28, 28] });
+    map.fitBounds(L.latLngBounds(points), { padding: [48, 48] });
   }, [map, points]);
   return null;
 }
@@ -35,8 +47,94 @@ function thumbSrc(v) {
   return u ? `/api/place-photo?url=${encodeURIComponent(u)}` : null;
 }
 
+// The place card as a sheet over the map. Portaled (rule 6), z 3300 (the
+// sheets rung). Opening pushes a history entry so the phone's Back button
+// closes the card instead of leaving the page; ✕ and the backdrop go Back.
+function GuestPlaceSheet({ venueId, onClose, onSave }) {
+  const [venue, setVenue] = useState(undefined); // undefined loading, null missing
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .rpc("get_public_venue", { p_venue_id: Number(venueId) })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) console.error("get_public_venue failed:", error);
+        setVenue(error ? null : (data && data[0]) || null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [venueId]);
+
+  useEffect(() => {
+    window.history.pushState({ guestPlace: venueId }, "");
+    const onPop = () => onClose();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+    // Once per opened place (the sheet is remounted for each one).
+  }, [venueId]);
+
+  const close = () => window.history.back();
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[3300] flex items-end justify-center bg-black/40"
+      onClick={close}
+    >
+      <div
+        role="dialog"
+        aria-label={venue?.name || "Place"}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md max-h-[88vh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white pb-[calc(1rem+env(safe-area-inset-bottom))]"
+      >
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-neutral-700 shadow active:scale-95"
+        >
+          <X size={18} />
+        </button>
+        {venue === undefined && (
+          <p className="py-16 text-center text-sm text-neutral-500">Loading…</p>
+        )}
+        {venue === null && (
+          <p className="py-16 text-center text-sm text-neutral-600">
+            This place isn't available.
+          </p>
+        )}
+        {venue && (
+          <>
+            <PublicVenueCard
+              venue={venue}
+              bare
+              heroClass="-mx-5 mb-5 h-[260px] rounded-none"
+            />
+            <div className="px-5">
+              <button
+                type="button"
+                onClick={onSave}
+                className="w-full rounded-2xl bg-[#455d3b] py-3.5 font-medium text-white active:scale-[0.98] transition"
+              >
+                Save
+              </button>
+              <p className="mt-2 text-center text-xs text-neutral-500">
+                Saving asks you to sign up first
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 export function GuestSharedMap({ token, onSignUp }) {
   const [state, setState] = useState({ loading: true, map: null });
+  const [listView, setListView] = useState(false);
+  const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +151,7 @@ export function GuestSharedMap({ token, onSignUp }) {
   }, [token]);
 
   const map = state.map;
-  const venues = useMemo(() => (map?.venues || []), [map]);
+  const venues = useMemo(() => map?.venues || [], [map]);
   const points = useMemo(
     () =>
       venues
@@ -94,23 +192,14 @@ export function GuestSharedMap({ token, onSignUp }) {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-[#fdf6f0] text-[#111111]">
-      <div className="bg-white border-b border-neutral-100 px-4 pt-[calc(0.9rem+env(safe-area-inset-top))] pb-3">
-        <p className="text-xs text-neutral-500">
-          From {ownerFirst} · {n} {n === 1 ? "place" : "places"}
-        </p>
-        <h1 className="mt-0.5 text-xl font-semibold tracking-tight truncate">
-          <span className="mr-1.5">{map.emoji || "📍"}</span>
-          {map.title}
-        </h1>
-      </div>
-
-      <div className="h-[38vh] shrink-0 border-b border-neutral-100">
+      <div className="relative flex-1 min-h-0">
         <MapContainer
           center={points[0] || [-37.8136, 144.9631]}
           zoom={13}
           zoomControl={false}
           style={{ height: "100%", width: "100%" }}
         >
+          <NoLeafletPrefix />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
             url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_2i1k_1_fe5697f3857f77adc7cfbe45"
@@ -120,67 +209,96 @@ export function GuestSharedMap({ token, onSignUp }) {
             <Marker
               key={v.id}
               position={[Number(v.latitude), Number(v.longitude)]}
-              icon={PIN}
-              eventHandlers={{
-                click: () =>
-                  document
-                    .getElementById(`shared-place-${v.id}`)
-                    ?.scrollIntoView({ behavior: "smooth", block: "center" }),
-              }}
+              icon={openId === v.id ? PIN_ON : PIN}
+              eventHandlers={{ click: () => setOpenId(v.id) }}
             />
           ))}
         </MapContainer>
-      </div>
 
-      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
-        {n === 0 ? (
-          <p className="mt-6 text-center text-sm text-neutral-500">
-            No places on this map yet.
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {venues.map((v) => (
-              <li key={v.id} id={`shared-place-${v.id}`}>
-                <a
-                  href={`/v/${v.id}`}
-                  className="flex items-center gap-3 rounded-2xl bg-white border border-neutral-100 p-2.5 active:scale-[0.99] transition"
-                >
-                  {thumbSrc(v) ? (
-                    <img
-                      src={thumbSrc(v)}
-                      alt={v.name}
-                      loading="lazy"
-                      className="h-14 w-14 shrink-0 rounded-xl object-cover bg-neutral-100"
-                    />
-                  ) : (
-                    <span className="h-14 w-14 shrink-0 rounded-xl bg-[#edf2eb]" />
-                  )}
-                  <span className="flex-1 min-w-0">
-                    <span className="block truncate font-medium">{v.name}</span>
-                    <span className="block truncate text-xs text-neutral-500">
-                      {[v.type, v.suburb].filter(Boolean).join(" · ")}
-                      {v.rating ? ` · ⭐ ${v.rating}` : ""}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+        {/* The list, over the map (the map stays put underneath). */}
+        {listView && (
+          <div className="absolute inset-0 z-[1050] overflow-y-auto overscroll-contain bg-[#fdf6f0] px-4 pt-[calc(6.5rem+env(safe-area-inset-top))] pb-4">
+            {n === 0 ? (
+              <p className="mt-6 text-center text-sm text-neutral-500">
+                No places on this map yet.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {venues.map((v) => (
+                  <li key={v.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(v.id)}
+                      className="flex w-full items-center gap-3 rounded-2xl bg-white border border-neutral-100 p-2.5 text-left active:scale-[0.99] transition"
+                    >
+                      {thumbSrc(v) ? (
+                        <img
+                          src={thumbSrc(v)}
+                          alt={v.name}
+                          loading="lazy"
+                          className="h-14 w-14 shrink-0 rounded-xl object-cover bg-neutral-100"
+                        />
+                      ) : (
+                        <span className="h-14 w-14 shrink-0 rounded-xl bg-[#edf2eb]" />
+                      )}
+                      <span className="flex-1 min-w-0">
+                        <span className="block truncate font-medium">{v.name}</span>
+                        <span className="block truncate text-xs text-neutral-500">
+                          {[v.type, v.suburb].filter(Boolean).join(" · ")}
+                          {v.rating ? ` · ⭐ ${v.rating}` : ""}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
+
+        {/* The from-chip, like the member map's list chip. */}
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(0.9rem+env(safe-area-inset-top))] z-[1100] flex justify-center px-3">
+          <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-neutral-100 bg-white/95 px-4 py-2 text-xs font-medium text-neutral-800 shadow-lg">
+            <span>{map.emoji || "📍"}</span>
+            <span className="truncate">{map.title}</span>
+            <span className="shrink-0 text-neutral-500">
+              · from {ownerFirst} · {n}
+            </span>
+          </div>
+        </div>
+
+        {/* Map ⇄ List, where the member map keeps its toggle. */}
+        <button
+          type="button"
+          onClick={() => setListView((v) => !v)}
+          aria-label={listView ? "Show the map" : "Show as a list"}
+          className="absolute right-3 top-[calc(3.6rem+env(safe-area-inset-top))] z-[1100] flex items-center gap-1.5 rounded-full border border-neutral-100 bg-white/95 px-3.5 py-2 text-xs font-medium text-[#455d3b] shadow-lg active:scale-95 transition"
+        >
+          {listView ? <MapIcon size={14} /> : <List size={14} />}
+          {listView ? "Map" : "List"}
+        </button>
       </div>
 
       <div className="bg-white border-t border-neutral-100 px-4 pt-3 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
-        <p className="mb-2 text-center text-xs text-neutral-600">
-          Sign up to save these or pick one with friends
-        </p>
         <button
           type="button"
           onClick={onSignUp}
           className="w-full rounded-2xl bg-[#455d3b] py-3.5 font-medium text-white active:scale-[0.98] transition"
         >
-          Sign up
+          Sign up to save or pick one
         </button>
       </div>
+
+      {openId != null && (
+        <GuestPlaceSheet
+          venueId={openId}
+          onClose={() => setOpenId(null)}
+          onSave={() => {
+            setOpenId(null);
+            onSignUp();
+          }}
+        />
+      )}
     </div>
   );
 }
