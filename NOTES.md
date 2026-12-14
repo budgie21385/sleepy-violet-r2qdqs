@@ -17,6 +17,8 @@ history, product rulings and specs live in Mark's desktop notes folder
   the dropped deploy-key plan (Dec 8). If that key was ever added on GitHub
   (repo Settings → Deploy keys), remove it there, then delete the two files.
 
+- **Run `sql/2026-12-14_shared-maps.sql` in Supabase** (asked Dec 14).
+  Shared maps need it; the Share map code goes live only after it's run.
 - **Decide: should filters narrow a LIST in a shortlist?** Today a chosen
   list ignores the filters entirely (Oct 15 rule, made so Pick together
   guests swipe the same deck as the host). For shortlists that risk doesn't
