@@ -45,7 +45,8 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Next up (requested)
 
-- Nothing queued right now.
+- **Shared maps: a place to see yours and switch a link off** (Profile,
+  probably). The database supports it already (`revoked`).
 
 ## Where things stand (Dec 9, 2026)
 
@@ -59,6 +60,32 @@ history, product rulings and specs live in Mark's desktop notes folder
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 14, 2026 · Share map (needs `sql/2026-12-14_shared-maps.sql` run first)
+- Mark's design (mocked + agreed over the day): a "Share map" option on the
+  + under "Send a shortlist", on every tab. Same places, two intentions:
+  a shortlist = friends vote; a shared map = friends browse.
+- What it shares (rules + tests in `src/lib/shareMap.js`): inside a list →
+  that list; on the map → what's on screen (with the list on the map, if
+  any); anywhere else → a "Which list?" picker (Saved + your lists). A
+  whole custom list or Saved is LIVE (link follows the list); a narrowed
+  view is a SNAPSHOT (capped at 30). When a list on the map is narrowed,
+  the panel offers both ("Just these N" / "The whole list"). Been and
+  Haven't been share as snapshots. Personal places are never included.
+- The panel (`ShareMapSheet.js`): name (snapshots), thumbnails, then
+  "Create link" (the link only exists after that tap; also avoids iOS
+  copy/share problems), then Send to Flanit friends (push + Activity item,
+  kind `map_shared`) and copy / share / QR. A live list keeps one link.
+- Opening `flanit.co/m/<token>`: members land on their Map tab with the
+  places as a lens (chip "name · from Mark · N", ✕ clears, Save copies it
+  into their lists), with the normal + (shortlist, event, share onwards).
+  People not signed in or on a guest session get `GuestSharedMap.js`: the
+  places on a map + list, tap → the public place card, "Sign up" bar; after
+  signing up they land on the full map (token kept 2 hours). This is the
+  anon gate's third door, by Mark's call. WhatsApp/iMessage previews via
+  `api/share.js` (type `map`) + the `/m/:token` rewrite in vercel.json.
+- Not built yet: a place to see your shared maps and switch a link off
+  (the database already supports switching off: `revoked`).
 
 ### Dec 14, 2026 · Add people to a shortlist after it's sent
 - Mark: the host should be able to send a shortlist to more people from the

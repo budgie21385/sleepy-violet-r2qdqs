@@ -326,6 +326,7 @@ export function ListsScreen({
         not_been: { name: "Haven't Been", emoji: "⏳", rows: notBeenList },
       }[list];
       ctx = {
+        key: list, // "saved" | "been" | "not_been" (Share map, Dec 14)
         name: sys.name,
         emoji: sys.emoji,
         ids: sys.rows.map((v) => v.id),
@@ -334,6 +335,7 @@ export function ListsScreen({
       const l = (customs || []).find((x) => x.id === list);
       if (l)
         ctx = {
+          key: l.id, // custom list id: Share map shares it live (Dec 14)
           name: l.name,
           emoji: l.emoji || "📍",
           ids: customItems.get(l.id) || [],
@@ -890,7 +892,8 @@ export function ListsScreen({
               </div>
             )}
             {actionPills(
-              { name: activeCustom.name, emoji: activeCustom.emoji },
+              // id rides to the map lens so Share map knows the list (Dec 14)
+              { id: activeCustom.id, name: activeCustom.name, emoji: activeCustom.emoji },
               customItems.get(activeCustom.id) || []
             )}
             {members.length > 0 && (
@@ -1033,7 +1036,7 @@ export function ListsScreen({
               </span>
             </h1>
             {actionPills(
-              { name: active.name, emoji: active.emoji },
+              { id: list, name: active.name, emoji: active.emoji },
               active.rows.map((v) => v.id)
             )}
             {active.rows.map(row)}

@@ -11,6 +11,7 @@
 //   /v/:id     -> /api/share?type=venue&id=:id
 //   /s/:id     -> /api/share?type=session&id=:id
 //   /u/:handle -> /api/share?type=profile&handle=:handle
+//   /m/:token  -> /api/share?type=map&token=:token   (shared maps, Dec 14)
 
 const SUPABASE_URL =
   process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL || "";
@@ -111,6 +112,28 @@ export default async function handler(req, res) {
       description = "Discover together, check in, collect the memories. Flanit is you and your friends, unfiltered. No ads, no doomscroll.";
       image = `${origin}/og-invite.png`;
       url = `${origin}/u/@${clean}`;
+    } else if (type === "map" && token) {
+      // Shared map (Dec 14): "Coffee in Fitzroy · Mark shared 8 places".
+      // get_shared_map is anon-callable; the first place's photo is the
+      // preview image. og:url is the /m/ page itself (Messenger taps go there).
+      url = `${origin}/m/${token}`;
+      title = "A map of places on Flanit";
+      description = "Places a friend shared with you on Flanit.";
+      const r = await sb("rpc/get_shared_map", {
+        method: "POST",
+        body: JSON.stringify({ p_token: String(token) }),
+      });
+      const m = await r.json();
+      if (m && m.title && !m.revoked) {
+        const n = Array.isArray(m.venues) ? m.venues.length : 0;
+        const who = (m.owner_name || "A friend").split(" ")[0];
+        title = `${m.emoji ? m.emoji + " " : ""}${m.title}`;
+        description = `${who} shared ${n} ${n === 1 ? "place" : "places"} on Flanit.`;
+        const first = (m.venues || []).find((v) => v.primary_image);
+        if (first) {
+          image = `${origin}/api/place-photo?url=${encodeURIComponent(first.primary_image)}`;
+        }
+      }
     } else if (type === "collect" && token) {
       // Collect link (July 25): og:url MUST be the /c/ page itself —
       // Messenger sends preview-card taps to og:url, and the old static

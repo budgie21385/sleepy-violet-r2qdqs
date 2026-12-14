@@ -24,6 +24,8 @@ export function FloatingActionButton({
   onImportMap,
   onAddFriend,
   hidden = false,
+  onShareMap,
+  getShareSubtitle,
 }) {
   const [open, setOpen] = useState(false);
   // Screens can also hide it themselves while mounted (lib/fabVisibility):
@@ -50,6 +52,8 @@ export function FloatingActionButton({
           onAddSpot={onAddSpot}
           onImportMap={onImportMap}
           onAddFriend={onAddFriend}
+          onShareMap={onShareMap}
+          getShareSubtitle={getShareSubtitle}
         />
       )}
       <button

@@ -1,8 +1,24 @@
 {
   "rewrites": [
-    { "source": "/v/:id", "destination": "/api/share?type=venue&id=:id" },
-    { "source": "/s/:id", "destination": "/api/share?type=session&id=:id" },
-    { "source": "/u/:handle", "destination": "/api/share?type=profile&handle=:handle" },
-    { "source": "/c/:token", "destination": "/api/share?type=collect&token=:token" }
+    {
+      "source": "/v/:id",
+      "destination": "/api/share?type=venue&id=:id"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/api/share?type=session&id=:id"
+    },
+    {
+      "source": "/u/:handle",
+      "destination": "/api/share?type=profile&handle=:handle"
+    },
+    {
+      "source": "/c/:token",
+      "destination": "/api/share?type=collect&token=:token"
+    },
+    {
+      "source": "/m/:token",
+      "destination": "/api/share?type=map&token=:token"
+    }
   ]
 }

@@ -95,6 +95,9 @@ import { supabase } from "./supabaseClient";
 import { prefetchVenueDetails } from "./lib/venueDetails";
 import { sendPush } from "./lib/push";
 import { useSessionInvites } from "./components/AddPeopleSheet";
+import { ShareMapSheet } from "./components/ShareMapSheet";
+import { GuestSharedMap } from "./components/GuestSharedMap";
+import { guessShareTitle } from "./lib/shareMap";
 import { QRCodeSVG } from "qrcode.react";
 import { Turnstile } from "@marsidev/react-turnstile";
 
@@ -426,6 +429,33 @@ export default function RestaurantSwipeMVP() {
     });
     setTab("map");
   }
+
+  // SHARED MAPS (Mark, Dec 14): flanit.co/m/<token>. The token is read once
+  // from the path (and stashed, so a guest who signs up lands back on it —
+  // the stash only counts for 2 hours, the sign-up round trip). Members get
+  // the places as a map lens (effect below, once signed in); guests and
+  // signed-out visitors get GuestSharedMap (render branch before !session).
+  const [sharedMapToken, setSharedMapToken] = useState(() => {
+    const KEY = "flanit_pending_shared_map";
+    const m = window.location.pathname.match(
+      /^\/m\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i
+    );
+    if (m) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ t: m[1], at: Date.now() }));
+      } catch {}
+      return m[1];
+    }
+    try {
+      const p = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (p?.t && Date.now() - p.at < 2 * 60 * 60 * 1000) return p.t;
+      localStorage.removeItem(KEY);
+    } catch {}
+    return null;
+  });
+  const [sharedMapSignIn, setSharedMapSignIn] = useState(false);
+  // The + sheet's "Share map" (null = closed; else the share source).
+  const [shareMapSource, setShareMapSource] = useState(null);
   // LIST CONTEXT for the + (Oct 12, Mark: "on the list, click the plus and
   // it goes to the filters with that list inputted") — the open list tells
   // the app about itself; the when-sheet's We-can't-decide wears it and
@@ -664,6 +694,148 @@ export default function RestaurantSwipeMVP() {
   // the FAB stubs for "Coming soon" actions in D.1.
   const [toastMessage, setToastMessage] = useState(null);
   const showToast = (msg) => setToastMessage(msg);
+
+  // SHARED MAP → MEMBER (Dec 14): once a real member is signed in, a pending
+  // /m/ token opens their Map tab with the shared places as a lens (the same
+  // list lens "View on map" uses: filters work on top, ✕ clears it). The
+  // chip says who it's from and offers Save. Runs once per token.
+  useEffect(() => {
+    if (!sharedMapToken || !session?.user?.id || session.user.is_anonymous)
+      return;
+    const token = sharedMapToken;
+    const me = session.user.id;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.rpc("get_shared_map", {
+        p_token: token,
+      });
+      if (cancelled) return;
+      try {
+        localStorage.removeItem("flanit_pending_shared_map");
+      } catch {}
+      if (/^\/m\//.test(window.location.pathname)) {
+        window.history.replaceState(null, "", "/");
+      }
+      setSharedMapToken(null);
+      if (error || !data) {
+        if (error) console.error("get_shared_map failed:", error);
+        showToast("Couldn't open that map");
+        return;
+      }
+      if (data.revoked) {
+        showToast("This map isn't shared any more");
+        return;
+      }
+      const shared = data.venues || [];
+      setVenues((prev) => {
+        const have = new Set(prev.map((v) => v.id));
+        const add = shared.filter((v) => !have.has(v.id));
+        return add.length ? [...prev, ...add] : prev;
+      });
+      setListMapFilter({
+        id: `shared:${token}`,
+        name: data.title,
+        emoji: data.emoji || "📍",
+        ids: new Set(shared.map((v) => v.id)),
+        sharedBy: data.owner_id === me ? null : data.owner_name || "A friend",
+      });
+      setTab("map");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [sharedMapToken, session?.user?.id, session?.user?.is_anonymous]);
+
+  // SHARE MAP from the + (Dec 14): what the tap shares, decided where you
+  // are. Inside a list → that list. On the map → what's on screen (and the
+  // list on the map, if any). Anywhere else → a "Which list?" picker.
+  // Rules for live vs snapshot live in lib/shareMap.js.
+  function buildShareSource() {
+    if (listContext?.ids?.length) {
+      return {
+        from: "list",
+        list: {
+          key: listContext.key ?? null,
+          name: listContext.name,
+          emoji: listContext.emoji,
+          ids: listContext.ids,
+        },
+      };
+    }
+    if (tab === "map") {
+      const f = mapFiltersRef.current || {};
+      return {
+        from: "map",
+        viewIds: f.viewIds || [],
+        lens: listMapFilter
+          ? {
+              key: listMapFilter.id,
+              name: listMapFilter.name,
+              emoji: listMapFilter.emoji,
+              ids: listMapFilter.ids,
+              sharedBy: listMapFilter.sharedBy || null,
+            }
+          : null,
+        titleGuess: guessShareTitle({
+          occasions: f.occasions,
+          cuisines: f.cuisines,
+          areas: f.areas,
+        }),
+      };
+    }
+    return { from: "pick" };
+  }
+  function shareMapSubtitle() {
+    const s = buildShareSource();
+    if (s.from === "list") return `${s.list.emoji || "📍"} ${s.list.name} · friends browse`;
+    if (s.from === "map") {
+      const n = s.viewIds.length;
+      return `These ${n} ${n === 1 ? "place" : "places"} · friends browse`;
+    }
+    return "Pick a list · friends browse";
+  }
+  function openShareMap() {
+    const s = buildShareSource();
+    if (s.from === "pick") loadSourceCustoms();
+    setShareMapSource(s);
+  }
+  // "Save" on a shared map's chip: copies it into the member's own lists,
+  // then the lens becomes that list (theirs now, editable, shareable live).
+  async function saveSharedLensAsList(f) {
+    const uid = session?.user?.id;
+    if (!uid || !f) return;
+    const { data: l, error } = await supabase
+      .from("venue_lists")
+      .insert({
+        owner_id: uid,
+        name: (f.name || "Shared map").slice(0, 60),
+        emoji: f.emoji || "📍",
+      })
+      .select("id")
+      .single();
+    if (error || !l) {
+      console.error("Save shared map as list failed:", error);
+      showToast("Couldn't save the list");
+      return;
+    }
+    const rows = Array.from(f.ids || []).map((venue_id) => ({
+      list_id: l.id,
+      venue_id,
+      added_by: uid,
+    }));
+    if (rows.length) {
+      const { error: itemsErr } = await supabase
+        .from("venue_list_items")
+        .insert(rows);
+      if (itemsErr) {
+        console.error("Save shared map items failed:", itemsErr);
+        showToast("Saved the list, but some places didn't copy");
+      }
+    }
+    setSourceCustoms(null); // pickers reload with the new list
+    setListMapFilter({ id: l.id, name: f.name, emoji: f.emoji, ids: f.ids });
+    showToast("Saved to your lists");
+  }
   // Lifted from ProfileTab so the FAB on either Profile or Map can trigger
   // the same Import from Google Maps overlay. The overlay itself renders at
   // App level (below) and is full-screen, so it covers whatever tab is active.
@@ -4334,6 +4506,24 @@ if (authLoading || guestLoading) {
     );
   }
 
+  // SHARED MAP, NOT A MEMBER (Mark, Dec 14): the anon gate's third door,
+  // next to /s/ (above) and /c/ (index.js). Signed-out visitors and guest
+  // sessions see the shared places; "Sign up" drops through to the normal
+  // sign-in (or GuestHome's convert box for a guest session), and once
+  // they're a member the shared-map effect opens it on their own map.
+  if (
+    sharedMapToken &&
+    !sharedMapSignIn &&
+    (!session || session.user?.is_anonymous)
+  ) {
+    return (
+      <GuestSharedMap
+        token={sharedMapToken}
+        onSignUp={() => setSharedMapSignIn(true)}
+      />
+    );
+  }
+
   if (!session) {
     return <SignInScreen inviteHandle={friendInviteHandle} />;
   }
@@ -5260,6 +5450,7 @@ if (authLoading || guestLoading) {
           listFilter={listMapFilter}
           onClearListFilter={() => setListMapFilter(null)}
           onSetListFilter={(f) => setListMapFilter(f)}
+          onSaveListFilter={saveSharedLensAsList}
           onOpenProfile={(uid) => setLookupUserId(uid)}
           userId={session?.user?.id}
           searchOpen={mapSearchOpen}
@@ -5448,6 +5639,9 @@ if (authLoading || guestLoading) {
         // No + on the With friends filter page (Mark, Dec 10): you're already
         // mid-shortlist, and it covered the "Start swiping ▾" button.
         hidden={tab === "matches" && screen === "filters"}
+        // "Share map" (Dec 14): on every tab, under Send a shortlist.
+        onShareMap={openShareMap}
+        getShareSubtitle={shareMapSubtitle}
         onAddFriend={() => setShowFindFriends(true)}
         onAddSpot={() => setShowSpotForm(true)}
         onImportMap={() => setShowImport(true)}
@@ -5495,6 +5689,34 @@ if (authLoading || guestLoading) {
           setTab("matches");
         }}
       />
+      {shareMapSource && (
+        <ShareMapSheet
+          source={shareMapSource}
+          userId={session?.user?.id}
+          myName={realName(profile?.display_name)}
+          venues={venues}
+          pickLists={
+            sourceCustoms === null
+              ? null
+              : [
+                  {
+                    key: "saved",
+                    name: "Saved",
+                    emoji: "🔖",
+                    ids: Array.from(savedVenueIds || []),
+                  },
+                  ...sourceCustoms.map((l) => ({
+                    key: l.id,
+                    name: l.name,
+                    emoji: l.emoji,
+                    ids: Array.from(l.ids || []),
+                  })),
+                ]
+          }
+          showToast={showToast}
+          onClose={() => setShareMapSource(null)}
+        />
+      )}
       {checkinSheet && (
         <CheckinSheet
           venue={checkinSheet.venue}

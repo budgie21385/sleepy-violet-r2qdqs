@@ -17,6 +17,7 @@ import {
   UserPlus,
   HeartHandshake,
   ListChecks,
+  Share2,
 } from "lucide-react";
 import { PICK_TOGETHER_ENABLED } from "../lib/constants";
 
@@ -34,6 +35,11 @@ export function WhenSheet({
   onAddSpot,
   onImportMap,
   onAddFriend,
+  // SHARE MAP (Mark, Dec 14): under Send a shortlist on every tab: same
+  // places, friends browse instead of vote. The subtitle is worked out at
+  // open time (what's on screen / the open list / "Pick a list").
+  onShareMap,
+  getShareSubtitle,
 }) {
   // "We can't decide" swaps the core list for the two session starters.
   const [deciding, setDeciding] = useState(false);
@@ -194,6 +200,15 @@ export function WhenSheet({
                     pick(onShortlist),
                     !!listContext
                   )}
+              {onShareMap &&
+                row(
+                  "share_map",
+                  <Share2 size={16} />,
+                  "Share map",
+                  getShareSubtitle?.() || "Friends browse, no vote",
+                  pick(onShareMap),
+                  false
+                )}
             </div>
 
             {tab === "map" && (onAddSpot || onImportMap) && (

@@ -237,7 +237,7 @@ function MapRef({ mapRef }) {
   return null;
 }
 
-export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckIn, onOpenThread, onOpenProfile, hiddenIds, areas = [], onVenueAdded, showToast, searchOpen, onSearchOpenChange, userId, personFilter = null, onPersonFilter, onClearPersonFilter, listFilter = null, onClearListFilter, onSetListFilter, onFiltersSnapshot, onOpenSpot, spotsRefresh = 0 }) {
+export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckIn, onOpenThread, onOpenProfile, hiddenIds, areas = [], onVenueAdded, showToast, searchOpen, onSearchOpenChange, userId, personFilter = null, onPersonFilter, onClearPersonFilter, listFilter = null, onClearListFilter, onSetListFilter, onSaveListFilter, onFiltersSnapshot, onOpenSpot, spotsRefresh = 0 }) {
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [mapFilter, setMapFilter] = useState("all");
   const [mapBounds, setMapBounds] = useState(null); // current Leaflet viewport
@@ -1705,18 +1705,35 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           ✕ returns to the normal lenses. */}
       {listFilter && !personFilter && (
         <div
-          className="absolute left-1/2 -translate-x-1/2 z-[2100]"
+          className="absolute left-1/2 -translate-x-1/2 z-[2100] flex items-center gap-1.5 max-w-[calc(100vw-24px)]"
           style={{ top: 120 }}
         >
+          {/* A SHARED map (Dec 14) says who it's from and offers Save:
+              copies it into your own lists (then it's yours, live). */}
           <button
             type="button"
             onClick={onClearListFilter}
-            className="flex items-center gap-2 rounded-full bg-white/95 border border-neutral-100 shadow-lg px-4 py-2 text-xs font-medium text-neutral-800 active:scale-95 transition"
+            className="min-w-0 flex items-center gap-2 rounded-full bg-white/95 border border-neutral-100 shadow-lg px-4 py-2 text-xs font-medium text-neutral-800 active:scale-95 transition"
           >
             <span>{listFilter.emoji}</span>
-            {listFilter.name} · {displayedPlottable.length}
+            <span className="truncate">{listFilter.name}</span>
+            {listFilter.sharedBy && (
+              <span className="shrink-0 text-neutral-500">
+                · from {String(listFilter.sharedBy).split(" ")[0]}
+              </span>
+            )}
+            <span className="shrink-0">· {displayedPlottable.length}</span>
             <span className="text-neutral-400">✕</span>
           </button>
+          {listFilter.sharedBy && onSaveListFilter && (
+            <button
+              type="button"
+              onClick={() => onSaveListFilter(listFilter)}
+              className="shrink-0 rounded-full bg-[#455d3b] px-3.5 py-2 text-xs font-medium text-white shadow-lg active:scale-95 transition"
+            >
+              Save
+            </button>
+          )}
         </div>
       )}
       {personFilter && (

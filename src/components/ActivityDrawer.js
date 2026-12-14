@@ -24,7 +24,8 @@ import {
 // no dupes, history preserved. Every other kind's rows accumulate silently
 // until that kind is flipped over in a later pass.
 const INBOX_EPOCH_MS = new Date("2026-09-23T00:00:00Z").getTime();
-const INBOX_RENDER_KINDS = new Set(["comment", "photos", "venue_share"]);
+// map_shared (Dec 14): "Mark shared a map", taps through to /m/<token>.
+const INBOX_RENDER_KINDS = new Set(["comment", "photos", "venue_share", "map_shared"]);
 
 const KIND_WEIGHT = {
   tag_nudge: 0, // someone checked you in — answer them
