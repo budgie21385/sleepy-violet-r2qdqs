@@ -17,8 +17,6 @@ history, product rulings and specs live in Mark's desktop notes folder
   the dropped deploy-key plan (Dec 8). If that key was ever added on GitHub
   (repo Settings → Deploy keys), remove it there, then delete the two files.
 
-- **Run `sql/2026-12-14_shared-maps.sql` in Supabase** (asked Dec 14).
-  Shared maps need it; the Share map code goes live only after it's run.
 - **Decide: should filters narrow a LIST in a shortlist?** Today a chosen
   list ignores the filters entirely (Oct 15 rule, made so Pick together
   guests swipe the same deck as the host). For shortlists that risk doesn't
@@ -61,7 +59,7 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Log
 
-### Dec 14, 2026 · Share map (needs `sql/2026-12-14_shared-maps.sql` run first)
+### Dec 14, 2026 · Share map (`sql/2026-12-14_shared-maps.sql` run by Mark the same day)
 - Mark's design (mocked + agreed over the day): a "Share map" option on the
   + under "Send a shortlist", on every tab. Same places, two intentions:
   a shortlist = friends vote; a shared map = friends browse.
