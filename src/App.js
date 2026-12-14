@@ -785,14 +785,12 @@ export default function RestaurantSwipeMVP() {
     }
     return { from: "pick" };
   }
-  function shareMapSubtitle() {
+  // The + sheet's "With friends" note (Dec 15): what Shortlist and Share
+  // map would use from here. Inside a list the sheet names the list itself.
+  function shareMapContext() {
     const s = buildShareSource();
-    if (s.from === "list") return `${s.list.emoji || "📍"} ${s.list.name} · friends browse`;
-    if (s.from === "map") {
-      const n = s.viewIds.length;
-      return `These ${n} ${n === 1 ? "place" : "places"} · friends browse`;
-    }
-    return "Pick a list · friends browse";
+    if (s.from === "map") return `${s.viewIds.length} on screen`;
+    return null;
   }
   function openShareMap() {
     const s = buildShareSource();
@@ -5641,7 +5639,7 @@ if (authLoading || guestLoading) {
         hidden={tab === "matches" && screen === "filters"}
         // "Share map" (Dec 14): on every tab, under Send a shortlist.
         onShareMap={openShareMap}
-        getShareSubtitle={shareMapSubtitle}
+        getShareContext={shareMapContext}
         onAddFriend={() => setShowFindFriends(true)}
         onAddSpot={() => setShowSpotForm(true)}
         onImportMap={() => setShowImport(true)}

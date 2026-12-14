@@ -1,10 +1,12 @@
 // THE WHEN-SHEET (Oct 9 doctrine; order RULED Oct 15) — one + per tab, one
-// question: "When?". Four core options on every tab; "Coming up" sits at
-// the TOP and wears the sage tint in ALL situations (Mark's Oct 15 ruling —
-// the per-tab tilt system is retired; planning ahead is the default act).
-// An open list hands the tint to "We can't decide" instead. Map adds "Map
-// it out", Profile adds "People". Contextual shortcuts elsewhere skip this
-// sheet. "We can't decide" expands IN PLACE to the two session starters.
+// question: "When?". "Coming up" leads and wears the sage tint (Mark's Oct 15
+// ruling); an open list hands the tint to the with-friends option instead.
+// GROUPED TILES (Mark, Dec 15 — the sheet had grown to 7 rows on the map):
+//   A NIGHT OUT    Coming up · Now · Been   (one night, three tenses)
+//   WITH FRIENDS   Shortlist (they vote) · Share map (they browse)
+//   + the tab's extras: Map it out (map), People (profile).
+// Still one tap to any action. When Pick together is switched back on, the
+// shortlist tile becomes "Decide", which opens the two-starter sub-view.
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -35,11 +37,11 @@ export function WhenSheet({
   onAddSpot,
   onImportMap,
   onAddFriend,
-  // SHARE MAP (Mark, Dec 14): under Send a shortlist on every tab: same
-  // places, friends browse instead of vote. The subtitle is worked out at
-  // open time (what's on screen / the open list / "Pick a list").
+  // SHARE MAP (Mark, Dec 14): next to the shortlist on every tab: same
+  // places, friends browse instead of vote. getShareContext names what both
+  // would use ("☕ Coffee", "8 on screen"), worked out at open time.
   onShareMap,
-  getShareSubtitle,
+  getShareContext,
 }) {
   // "We can't decide" swaps the core list for the two session starters.
   const [deciding, setDeciding] = useState(false);
@@ -86,6 +88,57 @@ export function WhenSheet({
     </button>
   );
 
+  // GROUPED TILES (Dec 15): icon over a short label, optional tiny sub.
+  const tile = (key, icon, label, sub, action, tinted) => (
+    <button
+      key={key}
+      type="button"
+      onClick={action}
+      className={`flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-center active:scale-[0.97] transition ${
+        tinted
+          ? "border-[#c5d4c2] bg-[#edf2eb]"
+          : "border-neutral-100 bg-white"
+      }`}
+    >
+      <span
+        className={`flex h-9 w-9 items-center justify-center rounded-full ${
+          tinted ? "bg-white text-[#455d3b]" : "bg-[#f5f1ea] text-neutral-500"
+        }`}
+      >
+        {icon}
+      </span>
+      <span
+        className={`block text-[13px] font-medium leading-tight ${
+          tinted ? "text-[#2f4429]" : "text-neutral-900"
+        }`}
+      >
+        {label}
+      </span>
+      {sub && (
+        <span
+          className={`block text-[11px] leading-tight ${
+            tinted ? "text-[#55614d]" : "text-neutral-500"
+          }`}
+        >
+          {sub}
+        </span>
+      )}
+    </button>
+  );
+  const groupLabel = (text, aside) => (
+    <div className="mt-4 mb-1.5 flex items-baseline justify-between gap-3">
+      <p className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+        {text}
+      </p>
+      {aside && (
+        <p className="min-w-0 truncate text-[11px] text-neutral-500">{aside}</p>
+      )}
+    </div>
+  );
+  const friendsContext = listContext
+    ? `${listContext.emoji || "📍"} ${listContext.name}`
+    : getShareContext?.() || null;
+
   return createPortal(
     <div className="fixed inset-0 z-[3300]">
       <button
@@ -104,7 +157,10 @@ export function WhenSheet({
           {deciding ? (
             <h2 className="text-base font-semibold">Make an unplanned plan</h2>
           ) : (
-            <span />
+            // The first group's label rides the close button's line (Dec 15).
+            <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+              A night out
+            </p>
           )}
           <button
             type="button"
@@ -148,64 +204,49 @@ export function WhenSheet({
           </div>
         ) : (
           <>
-            <div className="space-y-2">
-              {row(
+            <div className="grid grid-cols-3 gap-2">
+              {tile(
                 "coming_up",
                 <CalendarDays size={16} />,
                 "Coming up",
-                "Make the plan, invite people after",
+                null,
                 pick(onComingUp),
                 // The default everywhere (Oct 15 ruling) — unless an open
-                // list makes We-can't-decide THE contextual option.
+                // list makes the with-friends option THE contextual one.
                 !listContext
               )}
-              {row(
-                "now",
-                <MapPin size={16} />,
-                "Happening now",
-                "Friends can see it and join you",
-                pick(onNow),
-                false
-              )}
-              {row(
-                "past",
-                <Moon size={16} />,
-                "Already happened",
-                "Add it from the camera roll",
-                pick(onPast),
-                false
-              )}
-              {/* Pick together hidden (Mark, Dec 10): the fourth option
-                  goes straight to Send a shortlist. Flip
-                  PICK_TOGETHER_ENABLED in lib/constants to restore
-                  "Decide together" and its two-choice sub-view. */}
+              {tile("now", <MapPin size={16} />, "Now", null, pick(onNow), false)}
+              {tile("past", <Moon size={16} />, "Been", null, pick(onPast), false)}
+            </div>
+
+            {groupLabel("With friends", friendsContext)}
+            <div className="grid grid-cols-2 gap-2">
+              {/* Pick together hidden (Mark, Dec 10): flip
+                  PICK_TOGETHER_ENABLED in lib/constants to restore "Decide"
+                  and its two-starter sub-view. */}
               {PICK_TOGETHER_ENABLED
-                ? row(
+                ? tile(
                     "undecided",
                     <Shuffle size={16} />,
-                    "Decide together",
-                    listContext
-                      ? `Pick from ${listContext.emoji} ${listContext.name} · ${listContext.ids.length} places`
-                      : "Make an unplanned plan. The app helps pick",
+                    "Decide",
+                    "the app helps",
                     () => setDeciding(true),
                     !!listContext
                   )
-                : row(
+                : tile(
                     "shortlist",
                     <ListChecks size={16} />,
-                    "Send a shortlist",
-                    listContext
-                      ? `Send ${listContext.emoji} ${listContext.name} out, friends vote`
-                      : "You pick a few places, friends vote",
+                    "Shortlist",
+                    "they vote",
                     pick(onShortlist),
                     !!listContext
                   )}
               {onShareMap &&
-                row(
+                tile(
                   "share_map",
                   <Share2 size={16} />,
                   "Share map",
-                  getShareSubtitle?.() || "Friends browse, no vote",
+                  "they browse",
                   pick(onShareMap),
                   false
                 )}
@@ -213,25 +254,23 @@ export function WhenSheet({
 
             {tab === "map" && (onAddSpot || onImportMap) && (
               <>
-                <p className="mt-4 mb-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
-                  Map it out
-                </p>
-                <div className="space-y-2">
+                {groupLabel("Map it out")}
+                <div className="grid grid-cols-2 gap-2">
                   {onAddSpot &&
-                    row(
+                    tile(
                       "add_spot",
                       <MapPin size={16} />,
                       "Add a spot",
-                      "Toilets, parking, study spots. Friends only",
+                      null,
                       pick(onAddSpot),
                       false
                     )}
                   {onImportMap &&
-                    row(
+                    tile(
                       "import_map",
                       <Upload size={16} />,
                       "Import a map",
-                      "Bring your saved Google Maps places in",
+                      null,
                       pick(onImportMap),
                       false
                     )}
@@ -241,15 +280,13 @@ export function WhenSheet({
 
             {tab === "profile" && onAddFriend && (
               <>
-                <p className="mt-4 mb-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
-                  People
-                </p>
-                <div className="space-y-2">
-                  {row(
+                {groupLabel("People")}
+                <div className="grid grid-cols-2 gap-2">
+                  {tile(
                     "add_friend",
                     <UserPlus size={16} />,
                     "Add a friend",
-                    "Nights are better shared",
+                    null,
                     pick(onAddFriend),
                     false
                   )}

@@ -59,6 +59,20 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Log
 
+### Dec 15, 2026 · The + menu as grouped tiles
+- Mark: the + menu had grown to 7 rows on the map. He picked "grouped
+  tiles" (option 2 of 3 mocked): A NIGHT OUT = Coming up · Now · Been (one
+  night, three tenses; "Now" and "Been" are the short labels he accepted),
+  WITH FRIENDS = Shortlist "they vote" · Share map "they browse", then the
+  tab's extras as tiles (Map it out on the map, People on Profile). Still
+  one tap to any action; about half the old height.
+- "With friends" shows what both would use on the right: the open list
+  ("☕ Coffee") or "N on screen" on the map. Coming up keeps the sage tint;
+  inside a list the tint moves to Shortlist (the Oct 15 rule). The first
+  label shares the close button's line.
+- Checked visually: rendered the sheet alone at phone size in headless
+  Chrome (map, list and profile cases) before pushing.
+
 ### Dec 14, 2026 · Shared map landing, v2 (guests)
 - Mark: tapping a place opened a new page (should be a pop-up), the half
   map / half list felt like a hybrid, and the Leaflet badge showed.
