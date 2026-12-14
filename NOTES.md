@@ -22,7 +22,6 @@ history, product rulings and specs live in Mark's desktop notes folder
   guests swipe the same deck as the host). For shortlists that risk doesn't
   exist (friends vote on exactly what's sent), so filters could narrow a
   list there. Asked Dec 10.
-- **Decide how "Decide for us" picks** (see Next up below). Asked Dec 14.
 
 ## Bugs to look at
 
@@ -44,13 +43,12 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Next up (requested)
 
-- **"Decide for us" on the shortlist board (Mark, Dec 14).** A host button
-  at the end of a shortlist that picks the place at random. It existed
-  before as "Pick for us": removed from the end screens Oct 9, but its code
-  still lives on the Pick together board (`pickForUs` in
-  `SessionResultsView.js`: random pick among the matches, opens that
-  place's card, host then taps "We're going here"). The shortlist board
-  (`CuratedResultsBoard.js`) never had it. Open: which places it picks from.
+- **"Send to more people" from the shortlist board (Mark, Dec 14; mocked,
+  waiting on his go).** A cog in the board's top corner (host only, until
+  decided) opens "Session settings": Flanit friends not yet in the session
+  with Invite (notification + Activity item) and the link (copy, share,
+  QR) for people not on Flanit. Reuses the share screen's pieces. Also hide
+  the floating + on the board. Mark likes the cog as a future settings home.
 
 ## Where things stand (Dec 9, 2026)
 
@@ -64,6 +62,17 @@ history, product rulings and specs live in Mark's desktop notes folder
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 14, 2026 · "Decide for us" on the shortlist board
+- Mark: bring back the random picker for shortlists. (It existed as "Pick
+  for us", but only on the Pick together board, which is hidden since
+  Dec 10; the shortlist board never had it.)
+- His rulings: it picks only among the places TIED for the most votes, and
+  the host still confirms with "We're going here". So the button shows only
+  for the host, before deciding, when 2+ places share the top count (with
+  "N places tied on N votes" above it). Tapping it highlights the chosen row
+  with a "Picked for you" tag and scrolls to it; tap again to re-roll. If
+  new votes break the tie, the highlight drops. In `CuratedResultsBoard.js`.
 
 ### Dec 10, 2026 · No + on the With friends filter page
 - Mark: the floating + sat on top of "Start swiping ▾". Chosen fix (of

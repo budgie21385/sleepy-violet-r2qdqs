@@ -5,7 +5,7 @@
 // Extracted from App.js.
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../supabaseClient";
-import { Check } from "lucide-react";
+import { Check, Shuffle } from "lucide-react";
 import { ParticipantsStrip } from "./ParticipantsStrip";
 import { MapVenueSheet } from "./MapVenueSheet";
 import { PlanScheduler } from "./PlanScheduler";
@@ -23,6 +23,10 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [detailVenue, setDetailVenue] = useState(null);
+  // DECIDE FOR US (Mark, Dec 14): the random pick among the places TIED for
+  // the most votes. Highlights that row; the host still confirms with its
+  // "We're going here". Declared up here: hooks before the loading return.
+  const [pickedId, setPickedId] = useState(null);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -109,6 +113,29 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
   // (e.g. everything on 1) has no standout → no badge.
   const leaderCount = list.filter((r) => r.vote_count === topCount).length;
   const hasClearLeader = topCount > 0 && leaderCount === 1;
+
+  // Decide for us (Mark, Dec 14): only when 2+ places share the top vote
+  // count (a clear leader needs no coin toss; zero votes isn't a tie worth
+  // breaking). Host only, until decided. Only places that loaded on the
+  // board can win. If new votes break the tie, the highlight lets go.
+  const tiedTopIds =
+    topCount > 0
+      ? list
+          .filter((r) => r.vote_count === topCount && venueById[r.venue_id])
+          .map((r) => r.venue_id)
+      : [];
+  const showDecideForUs = canDecide && !decidedVenueId && tiedTopIds.length >= 2;
+  const pickedLive =
+    showDecideForUs && tiedTopIds.includes(pickedId) ? pickedId : null;
+  function decideForUs() {
+    const pick = tiedTopIds[Math.floor(Math.random() * tiedTopIds.length)];
+    setPickedId(pick);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`curated-row-${pick}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" })
+    );
+  }
 
   // Pre-decision, a non-host is a VOTER, not a viewer of the plan (Aug,
   // Mark) — they see only the venues they voted for.
@@ -255,19 +282,36 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
             </div>
           )}
 
+          {showDecideForUs && (
+            <div className="mb-3 flex flex-col items-center gap-1.5">
+              <p className="text-xs text-neutral-500">
+                {tiedTopIds.length} places tied on {topCount}{" "}
+                {topCount === 1 ? "vote" : "votes"}
+              </p>
+              <button
+                type="button"
+                onClick={decideForUs}
+                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-medium text-neutral-700 active:scale-95 transition"
+              >
+                <Shuffle size={14} /> Decide for us
+              </button>
+            </div>
+          )}
+
           <ul className="space-y-2">
             {rows.map(({ r, v }) => {
               const isTop = hasClearLeader && r.vote_count === topCount && !voterView;
               const isDecided = decidedVenueId === r.venue_id;
+              const isPicked = pickedLive === r.venue_id;
               const isSelected = selectedIds.has(v.id);
               const voterNames = (r.voter_user_ids || []).map(
                 (id) => names[id] || "Friend"
               );
               return (
-                <li key={r.venue_id}>
+                <li key={r.venue_id} id={`curated-row-${r.venue_id}`}>
                   <div
                     className={`flex items-start gap-3 rounded-2xl bg-white p-3 border ${
-                      isDecided
+                      isDecided || isPicked
                         ? "border-[#455d3b] ring-1 ring-[#455d3b]"
                         : isTop
                         ? "border-[#cdd9c6]"
@@ -305,6 +349,11 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
                         {isTop && (
                           <span className="shrink-0 text-[10px] uppercase tracking-wide bg-[#edf2eb] text-[#455d3b] rounded-full px-2 py-0.5">
                             Top pick
+                          </span>
+                        )}
+                        {isPicked && (
+                          <span className="shrink-0 text-[10px] uppercase tracking-wide bg-[#455d3b] text-white rounded-full px-2 py-0.5">
+                            Picked for you
                           </span>
                         )}
                       </div>
