@@ -3,9 +3,12 @@
 // leader, multi-select + bulk save-to-list, tap a row to open its card, and
 // "We're going here" to lock a decision. Reused read-only in Your Sessions.
 // Extracted from App.js.
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "../supabaseClient";
-import { Check, Shuffle } from "lucide-react";
+import { Check, Shuffle, Settings, UserPlus } from "lucide-react";
+import { AddPeopleSheet } from "./AddPeopleSheet";
+import { useHideFab } from "../lib/fabVisibility";
 import { ParticipantsStrip } from "./ParticipantsStrip";
 import { MapVenueSheet } from "./MapVenueSheet";
 import { PlanScheduler } from "./PlanScheduler";
@@ -27,6 +30,16 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
   // the most votes. Highlights that row; the host still confirms with its
   // "We're going here". Declared up here: hooks before the loading return.
   const [pickedId, setPickedId] = useState(null);
+  // ADD PEOPLE (Mark, Dec 14): two doors to one sheet, the "Add" chip next
+  // to the faces and the cog's drop-down (the cog is the board's future
+  // settings home). Host only, until decided. menuRect = the cog's position
+  // while its drop-down is open (portaled, so it needs coordinates).
+  const [addOpen, setAddOpen] = useState(false);
+  const [menuRect, setMenuRect] = useState(null);
+  const cogRef = useRef(null);
+  // No floating + on the board (Mark, Dec 14): it clashed with "Add", and
+  // the board is a focused screen wherever it was opened from.
+  useHideFab(true);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -171,6 +184,31 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
     (id) => !savedIds?.has(id)
   ).length;
 
+  // Add people: the host, before the decision (after it there's nothing
+  // left to vote on). The invite push names the host, read from the
+  // session's own people list, so no extra prop plumbing.
+  const canAddPeople =
+    canDecide && !!userId && userId === hostUserId && !decidedVenueId;
+  const hostName = participantsList.find(
+    (p) => p.user_id === hostUserId
+  )?.display_name;
+  const cog = canAddPeople ? (
+    <button
+      ref={cogRef}
+      type="button"
+      aria-label="Session settings"
+      aria-expanded={!!menuRect}
+      onClick={() =>
+        setMenuRect(
+          menuRect ? null : cogRef.current?.getBoundingClientRect() || null
+        )
+      }
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white text-[#455d3b] active:scale-95 transition"
+    >
+      <Settings size={16} />
+    </button>
+  ) : null;
+
   return (
     <div className="flex-1 overflow-y-auto px-4 py-4">
       <div className="mb-4 -mx-4">
@@ -180,8 +218,53 @@ export function CuratedResultsBoard({ sessionId, venues, hostUserId, userId, onD
           hostUserId={hostUserId}
           onOpenProfile={onOpenProfile}
           showToast={showToast}
+          onAdd={canAddPeople ? () => setAddOpen(true) : null}
+          headerAction={cog}
         />
       </div>
+      {/* The cog's drop-down (portaled: rule 6). Tap outside to close. One
+          item for now; the board's future settings land here too. */}
+      {menuRect &&
+        canAddPeople &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[3300]"
+            onClick={() => setMenuRect(null)}
+          >
+            <div
+              role="menu"
+              onClick={(e) => e.stopPropagation()}
+              className="absolute min-w-[190px] rounded-2xl border border-neutral-100 bg-white py-1 shadow-lg"
+              style={{
+                top: menuRect.bottom + 6,
+                right: Math.max(8, window.innerWidth - menuRect.right),
+              }}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuRect(null);
+                  setAddOpen(true);
+                }}
+                className="flex w-full items-center gap-2.5 px-4 py-3 text-sm text-neutral-800 active:bg-neutral-50"
+              >
+                <UserPlus size={16} className="text-[#455d3b]" /> Add people
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+      {addOpen && canAddPeople && (
+        <AddPeopleSheet
+          sessionId={sessionId}
+          userId={userId}
+          inviterName={hostName}
+          showToast={showToast}
+          participantIds={participantsList.map((p) => p.user_id)}
+          onClose={() => setAddOpen(false)}
+        />
+      )}
       {decidedVenueId && (
         <div className="mb-4 rounded-2xl bg-[#edf2eb] border border-[#cdd9c6] p-4 text-center">
           <p className="text-xs uppercase tracking-wide text-[#455d3b]">

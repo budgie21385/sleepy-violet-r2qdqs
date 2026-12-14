@@ -43,12 +43,7 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Next up (requested)
 
-- **"Send to more people" from the shortlist board (Mark, Dec 14; mocked,
-  waiting on his go).** A cog in the board's top corner (host only, until
-  decided) opens "Session settings": Flanit friends not yet in the session
-  with Invite (notification + Activity item) and the link (copy, share,
-  QR) for people not on Flanit. Reuses the share screen's pieces. Also hide
-  the floating + on the board. Mark likes the cog as a future settings home.
+- Nothing queued right now.
 
 ## Where things stand (Dec 9, 2026)
 
@@ -62,6 +57,23 @@ history, product rulings and specs live in Mark's desktop notes folder
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 14, 2026 · Add people to a shortlist after it's sent
+- Mark: the host should be able to send a shortlist to more people from the
+  board. Mocked three ways; he chose all of it together: an "Add" chip
+  (person icon) after the faces, AND a cog at the right of the "N people"
+  line whose drop-down has "Add people" (the cog is the board's future
+  settings home). Both open one "Add people" sheet: Flanit friends not yet
+  in the session with Invite (push + Activity item, same as the share
+  screen), and the link (copy, share, QR) for people not on Flanit. Host
+  only, until a place is decided. Works on the board wherever it's opened.
+- The floating + no longer shows on the shortlist board (it clashed with
+  "Add"). New `src/lib/fabVisibility.js`: a screen calls `useHideFab()`
+  while mounted, since the board opens from three places App.js can't see.
+- The invite + link logic now lives once, in `useSessionInvites`
+  (`src/components/AddPeopleSheet.js`), shared by the post-send share
+  screen and the new sheet. Moved verbatim (98 lines), so the share screen
+  behaves exactly as before.
 
 ### Dec 14, 2026 · "Decide for us" on the shortlist board
 - Mark: bring back the random picker for shortlists. (It existed as "Pick

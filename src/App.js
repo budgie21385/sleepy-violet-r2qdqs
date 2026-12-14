@@ -94,6 +94,7 @@ import { RotateCcw, ChevronDown, Heart, X, Search, Locate, LogOut, Users, Check,
 import { supabase } from "./supabaseClient";
 import { prefetchVenueDetails } from "./lib/venueDetails";
 import { sendPush } from "./lib/push";
+import { useSessionInvites } from "./components/AddPeopleSheet";
 import { QRCodeSVG } from "qrcode.react";
 import { Turnstile } from "@marsidev/react-turnstile";
 
@@ -9173,105 +9174,19 @@ function InviteShareScreen({
   onContinue,
   onDone,
 }) {
-  const [copied, setCopied] = useState(false);
-  const [friends, setFriends] = useState([]);
-  const [invitedIds, setInvitedIds] = useState(() => new Set());
-  const [invitingId, setInvitingId] = useState(null);
-  const shareUrl = sessionId
-    ? `${window.location.origin}/s/${sessionId}`
-    : "";
+  // The invite + link logic lives in ONE place (Dec 14): shared with the
+  // shortlist board's Add people sheet so the two can't drift apart.
+  const {
+    friends,
+    invitedIds,
+    invitingId,
+    inviteFriend,
+    shareUrl,
+    copied,
+    copyLink,
+    shareLink,
+  } = useSessionInvites({ sessionId, userId, mode, inviterName, showToast });
   const isCurated = mode === "curated";
-
-  // The host's accepted friends + who's already been invited to this session.
-  useEffect(() => {
-    if (!userId || !sessionId) return;
-    let cancelled = false;
-    (async () => {
-      const { data: fr } = await supabase
-        .from("friendships")
-        .select("requester_id, addressee_id, status")
-        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
-        .eq("status", "accepted");
-      const otherIds = (fr || []).map((f) =>
-        f.requester_id === userId ? f.addressee_id : f.requester_id
-      );
-      if (otherIds.length === 0) {
-        if (!cancelled) setFriends([]);
-        return;
-      }
-      const [profsRes, invRes] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("id, display_name, username, avatar_url")
-          .in("id", otherIds),
-        supabase
-          .from("session_invites")
-          .select("invitee_id")
-          .eq("session_id", sessionId),
-      ]);
-      if (cancelled) return;
-      setFriends(profsRes.data || []);
-      setInvitedIds(new Set((invRes.data || []).map((r) => r.invitee_id)));
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, sessionId]);
-
-  async function inviteFriend(friendId) {
-    setInvitingId(friendId);
-    const { error } = await supabase.rpc("invite_to_session", {
-      p_session_id: sessionId,
-      p_invitee_id: friendId,
-    });
-    setInvitingId(null);
-    if (error) {
-      console.error("invite_to_session failed:", error);
-      showToast?.("Couldn't send invite");
-      return;
-    }
-    // A session invite is the most time-sensitive thing in the app — a Right
-    // Now session is over in ten minutes — and until July 31 it created an
-    // in-app Activity item and NOTHING else, so it only reached people who
-    // happened to open Flanit. Deep-links straight to the join screen.
-    sendPush(
-      friendId,
-      mode === "curated" ? "A shortlist for you" : "Pick a place together",
-      inviterName
-        ? `${inviterName} wants you in`
-        : "A friend wants you in",
-      `/s/${sessionId}`
-    );
-    setInvitedIds((prev) => new Set([...prev, friendId]));
-    showToast?.("Invite sent");
-  }
-
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Copy failed:", err);
-    }
-  }
-
-  async function shareLink() {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "Join my session",
-          text: "Help me pick a place",
-          url: shareUrl,
-        });
-      } catch (err) {
-        // user cancelled or share failed; no-op
-      }
-    } else {
-      copyLink();
-    }
-  }
-
   return (
     <div className="flex items-start justify-center p-4 pb-24">
       <div className="w-full max-w-sm">

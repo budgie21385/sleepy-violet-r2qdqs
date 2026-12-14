@@ -12,7 +12,7 @@
 // "N yet to join" chip. Ended sessions render the flat row of who came.
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../supabaseClient";
-import { Check } from "lucide-react";
+import { Check, UserPlus } from "lucide-react";
 import {
   sendFriendRequest,
   acceptFriendRequest,
@@ -29,6 +29,11 @@ export function ParticipantsStrip({
   expectedTotal = 0,
   sessionId = null,
   voteSplit = false,
+  // Shortlist board (Mark, Dec 14): an "Add" chip after the faces, and a
+  // slot at the right of the "N people" line for the board's cog. Both
+  // optional; the plain strip renders exactly as before without them.
+  onAdd = null,
+  headerAction = null,
 }) {
   const [friendshipByOtherId, setFriendshipByOtherId] = useState(() => new Map());
   const [profileExistsSet, setProfileExistsSet] = useState(() => new Set());
@@ -263,13 +268,28 @@ export function ParticipantsStrip({
   if (!voteSplit) {
     return (
       <div className="bg-white border-b border-neutral-100 px-4 py-3">
-        <p className="text-xs text-neutral-500 mb-1.5">
-          {participants.length === 1
-            ? "Just you"
-            : `${participants.length} people`}
-        </p>
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <p className="text-xs text-neutral-500">
+            {participants.length === 1
+              ? "Just you"
+              : `${participants.length} people`}
+          </p>
+          {headerAction}
+        </div>
         <div className="flex items-center gap-2 flex-wrap">
           {participants.map(renderChip)}
+          {onAdd && (
+            <button
+              type="button"
+              onClick={onAdd}
+              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#455d3b] bg-white pl-1.5 pr-2.5 py-1 text-[#455d3b] active:scale-95 transition"
+            >
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#edf2eb]">
+                <UserPlus size={13} />
+              </span>
+              <span className="text-xs font-medium">Add</span>
+            </button>
+          )}
         </div>
       </div>
     );

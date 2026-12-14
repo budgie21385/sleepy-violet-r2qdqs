@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 // "Why did you not update all the instances" — all-surfaces rule).
 import { MapPin, X, Plus, Heart, Bell, User } from "lucide-react";
 import { WhenSheet } from "./WhenSheet";
+import { useFabHidden } from "../lib/fabVisibility";
 
 // THE ONE + (Oct 9 doctrine): the FAB's option menu RETIRED — the + now
 // lives on EVERY tab and opens the when-sheet, the single create door
@@ -25,11 +26,14 @@ export function FloatingActionButton({
   hidden = false,
 }) {
   const [open, setOpen] = useState(false);
+  // Screens can also hide it themselves while mounted (lib/fabVisibility):
+  // the shortlist board does (Mark, Dec 14).
+  const hiddenByScreen = useFabHidden();
 
   // Hidden on pages that already ARE a creation flow with their own main
   // button at the bottom (Mark, Dec 10: the + sat on top of the shortlist's
-  // "Start swiping ▾"). After the hook, so hook order never changes.
-  if (hidden) return null;
+  // "Start swiping ▾"). After the hooks, so hook order never changes.
+  if (hidden || hiddenByScreen) return null;
 
   return (
     <>
