@@ -6,6 +6,7 @@ import {
   darkroomStamp,
   darkroomPlaceLine,
   printTilt,
+  needsLooksSql,
   TAGLINE_MAX,
   CAPTION_MAX,
 } from "./looks";
@@ -66,4 +67,16 @@ test("place line joins the trail and adds SINCE only when live", () => {
 test("print tilts are stable and small", () => {
   expect(printTilt(0)).toBe(printTilt(9));
   for (let i = 0; i < 20; i++) expect(Math.abs(printTilt(i))).toBeLessThanOrEqual(3);
+});
+
+// Field bug, Dec 16 (Mark: "when I select it the album doesn't apply"): a
+// missing-SQL failure must read as "needs the database update", not a
+// vague "couldn't".
+test("missing looks SQL is recognised; other errors are not", () => {
+  expect(needsLooksSql({ code: "PGRST204", message: "Could not find the 'look' column of 'activities' in the schema cache" })).toBe(true);
+  expect(needsLooksSql({ code: "PGRST202", message: "Could not find the function public.set_photo_caption" })).toBe(true);
+  expect(needsLooksSql({ code: "42703", message: 'column "tagline" does not exist' })).toBe(true);
+  expect(needsLooksSql({ code: "42501", message: "permission denied for table activities" })).toBe(false);
+  expect(needsLooksSql({ code: "P0001", message: "only the host can caption photos" })).toBe(false);
+  expect(needsLooksSql(null)).toBe(false);
 });

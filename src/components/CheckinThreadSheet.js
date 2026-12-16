@@ -27,6 +27,7 @@ import {
   darkroomStamp,
   darkroomPlaceLine,
   printTilt,
+  needsLooksSql,
   TAGLINE_MAX,
   CAPTION_MAX,
 } from "../lib/looks";
@@ -842,7 +843,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     });
     if (error) {
       console.error("Caption save failed:", error);
-      showToast?.("Couldn't save that caption");
+      showToast?.(
+        needsLooksSql(error)
+          ? "Captions need the database update first"
+          : "Couldn't save that caption"
+      );
       return false;
     }
     const saved = typeof data === "string" && data ? data : null;
@@ -869,7 +874,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     if (error || !rows || rows.length === 0) {
       console.error("Look change failed:", error);
       setNightLook((cur) => ({ ...cur, look: prev }));
-      showToast?.("Couldn't change the look");
+      showToast?.(
+        needsLooksSql(error)
+          ? "Looks need the database update first"
+          : "Couldn't change the look"
+      );
       return;
     }
     showToast?.(val === "darkroom" ? "Darkroom on" : "Back to plain");
@@ -890,7 +899,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     setLookBusy(false);
     if (error || !rows || rows.length === 0) {
       console.error("Tagline save failed:", error);
-      showToast?.("Couldn't save that");
+      showToast?.(
+        needsLooksSql(error)
+          ? "Looks need the database update first"
+          : "Couldn't save that"
+      );
       return;
     }
     setNightLook((cur) => ({ ...cur, tagline: text }));
@@ -1741,11 +1754,13 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     }
   }
 
-  // DARKROOM (Dec 16, Mark): the night's look, applied to the CARD face only
-  // (card + comments). Settings / people / place stay plain: they're tools.
-  // Declared here, after photos / pending / trail / nightPeople (TDZ).
-  const drOn =
-    nightLook.look === "darkroom" && (view === "card" || view === "comments");
+  // DARKROOM (Dec 16, Mark): the night's look. The shell + header wear it in
+  // EVERY view, so picking it behind the cog shows at once (Mark, Dec 16:
+  // "when I select it the album doesn't apply", because settings used to stay
+  // all-white until Back). Settings / people / place bodies sit on a white
+  // panel: they're tools. Declared here, after photos / pending / trail /
+  // nightPeople (TDZ).
+  const drOn = nightLook.look === "darkroom";
   const drFace = darkroomFace(tense, photos.length + pending.length);
   const drStamp = darkroomStamp(tense, thread.timestamp);
   const drPlaces =
@@ -2201,7 +2216,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {/* ADD A PLACE — same search as the add-a-night form (lib/venueSearch),
             so anywhere Google knows counts, not just venues already on Flanit. */}
         {view === "place" && (isOwner || uploadTargetId) && (
-          <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <div
+            className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
+              drOn ? "bg-white" : ""
+            }`}
+          >
             <button
               type="button"
               onClick={() => setView("card")}
@@ -2320,7 +2339,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             link lives here, plus the owner's two guest switches. Check-ins
             are mini-events: most people never open this. */}
         {view === "settings" && (
-          <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <div
+            className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
+              drOn ? "bg-white" : ""
+            }`}
+          >
             <button
               type="button"
               onClick={() => setView("card")}
@@ -3207,7 +3230,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             "others in the album" with Add friend (graph growth, per mock).
             Lives OUTSIDE the card/comments scroller (own view, own scroll). */}
         {view === "people" && (
-          <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <div
+            className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
+              drOn ? "bg-white" : ""
+            }`}
+          >
             <button
               type="button"
               onClick={() => setView("card")}

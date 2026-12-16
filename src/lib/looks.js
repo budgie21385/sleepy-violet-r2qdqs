@@ -78,3 +78,14 @@ const TILTS = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1];
 export function printTilt(i) {
   return TILTS[((i % TILTS.length) + TILTS.length) % TILTS.length];
 }
+
+// True when Supabase says the looks columns / caption function don't exist
+// yet, i.e. sql/2026-12-16_night-looks.sql hasn't been run. PostgREST:
+// PGRST204 = unknown column, PGRST202 = unknown function; Postgres 42703 =
+// undefined column, 42883 = undefined function.
+export function needsLooksSql(error) {
+  if (!error) return false;
+  if (["PGRST204", "PGRST202", "42703", "42883"].includes(error.code)) return true;
+  return /\b(look|tagline|caption|set_photo_caption)\b/i.test(error.message || "") &&
+    /(could not find|does not exist|schema cache)/i.test(error.message || "");
+}

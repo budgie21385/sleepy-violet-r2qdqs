@@ -114,6 +114,18 @@ build:
 
 ## Log
 
+### Dec 16, 2026 · Darkroom: show the pick at once + clearer "needs SQL" message
+
+- Mark: "When I select it the album doesn't apply." Two causes, both
+  handled: (1) the settings view used to stay all-white, so picking
+  Darkroom changed nothing visible until Back. Now the card's shell +
+  header wear the look in EVERY view (settings / people / place bodies sit
+  on a white panel), so the pick shows instantly, and headline / line edits
+  show live in the header. (2) If `sql/2026-12-16_night-looks.sql` hasn't
+  run, the toast now says "Looks need the database update first" (and the
+  same for captions) instead of "Couldn't change the look".
+  `needsLooksSql()` in `lib/looks.js`, with a regression test.
+
 ### Dec 16, 2026 · Darkroom look v1: card, Look settings, captions
 
 - **Where it shows:** inside the check-in card only (card + comments
