@@ -87,7 +87,11 @@ waiting on Mark.
 1. ONE OBJECT: check-in, plan, event, album are the same "night" object in
    different tenses. Tense derives from the CLOCK (lib/checkins nightTense):
    coming_up → now at the start time → past at ~4am. Tense is never a stored
-   status. No "end night" buttons.
+   status. No "end night" buttons. Every tense can collect photos ("Add
+   photos" on the card; first photo = the album). ONE PEOPLE LIST per night:
+   coming up = guest list / RSVP, now = who's here, past = who was there;
+   the same people are the album's members. (Guest list for non-members is
+   not built yet.) Plain-words version: NOTES.md "How Flanit works".
 2. DECIDE ENDS ON THE BOARD (Nov 23, reversed an earlier doctrine): a session
    decision creates NO card, NO tags, touches NO map. The board + banner is
    the plan; pushes deep-link to /s/<sessionId>; the card is opt-in via the

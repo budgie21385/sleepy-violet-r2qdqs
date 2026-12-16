@@ -56,6 +56,31 @@ build:
 - **Shared maps: a place to see yours and switch a link off** (Profile,
   probably). The database supports it already (`revoked`).
 
+## How Flanit works: the night (Mark, Dec 16, plain words)
+
+- **One thing: a night.** A check-in, a plan, an event and an album are the
+  same night at different points in time. The clock decides the tense:
+  coming up → now (at its start time) → been (at 4am the next morning). A
+  check-in starts at "now". Nobody ends a night by hand.
+- **The live map is a choice, not a tense.** With "Show on map" on, a
+  coming-up night goes on the live map when it starts; off, it never does.
+  After it's been, the same switch puts it on the memory map (or not).
+- **Every night can collect photos, in every tense** (before the day, during,
+  after). "Add photos" on the card is the only way in; the first photo is
+  what makes it an album. The photo-collection link for people not on
+  Flanit lives in the night's settings, the same in every tense.
+- **One people list per night** (the faces on the card, "View / add"). Its
+  meaning follows the tense: coming up = the guest list (invited, "I'm in",
+  can't make it), now = who's there, been = who was there. The same people
+  are the album's members (see and add photos).
+- **People not on Flanit** join the same list through a link, by name (add
+  photos today; RSVP once the guest list exists), shown by name next to the
+  link, never as members, and never notified by the app.
+- **Not built yet:** the guest list / RSVP for people not on Flanit (the
+  "guest package": public invite page, RSVP by name, guest-list view,
+  cover photo, shipped together). Members can already say "I'm in" / "Can't
+  make it" to an invite to a coming-up night.
+
 ## Where things stand (Dec 9, 2026)
 
 - Live at https://flanit.co. Recent big changes: "Decide ends on the board"
