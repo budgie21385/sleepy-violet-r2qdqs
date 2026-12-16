@@ -8,6 +8,9 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-16_night-looks.sql` in Supabase (SQL Editor).** Adds
+  the night's look + "line under it" and photo captions. Needed before the
+  Darkroom code goes live. Safe to run twice. Asked Dec 16.
 - **Decide whether to make this repo private.** It is public today, so anyone
   can read the code and its history. A check on Dec 9 found no secret keys in
   the code or in any past commit, so nothing has leaked. Private is safer
@@ -104,6 +107,19 @@ build:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 16, 2026 · Night looks: the database change (SQL only, no app change yet)
+
+- New file `sql/2026-12-16_night-looks.sql`: `activities.look` (NULL =
+  Plain, `'darkroom'`), `activities.tagline` (the line under the headline,
+  max 120), `activity_photos.caption` (max 60) and `set_photo_caption()`
+  (host only: owner of the night's root, whoever uploaded the photo).
+- Decisions behind it (Mark, Dec 16, on the design canvas
+  https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei): the look is picked by
+  the HOST, behind the cog, in every tense; nothing opens differently (same
+  check-in card, same Activity row); Add photos / comments / reactions stay
+  for everyone; guests' cog only shows what the host unlocked, never the
+  look; the create form doesn't change.
 
 ### Dec 16, 2026 · "With friends" tab removed
 - Mark: with Pick together hidden and Shortlist on the +, the tab was just
