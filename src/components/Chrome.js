@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 // HeartHandshake/ListChecks = the mode icons everywhere (Aug 21, Mark:
 // "Why did you not update all the instances" — all-surfaces rule).
-import { MapPin, X, Plus, Heart, Bell, User } from "lucide-react";
+import { MapPin, X, Plus, Bell, User } from "lucide-react";
 import { WhenSheet } from "./WhenSheet";
 import { useFabHidden } from "../lib/fabVisibility";
 
@@ -127,7 +127,7 @@ export function BottomTabBar({ tab, setTab, unreadCount = 0, profileDot = false 
       <div className="mb-4 flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#455d3b]">
         <MapPin size={15} className="text-[#fdf6ef]" fill="#fdf6ef" />
       </div>
-      {railItem("matches", "With friends", <Heart size={20} fill={tab === "matches" ? "#455d3b" : "none"} />)}
+      {/* With friends rail item retired Dec 16: shortlists start from the +. */}
       {railItem("map", "Map", <MapPin size={20} fill={tab === "map" ? "#455d3b" : "none"} />)}
       {railItem("activity", "Activity", <Bell size={20} fill={tab === "activity" ? "#455d3b" : "none"} />)}
       {/* Events rail item retired Oct 11 — the profile timeline owns it. */}
@@ -135,19 +135,8 @@ export function BottomTabBar({ tab, setTab, unreadCount = 0, profileDot = false 
     </div>
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[3000] bg-white border-t border-neutral-100 shadow-lg">
       <div className="flex max-w-md mx-auto">
-        <button
-          type="button"
-          onClick={() => setTab("matches")}
-          className={`flex-1 flex flex-col items-center gap-1 py-3 transition ${
-            tab === "matches" ? "text-[#455d3b]" : "text-neutral-400"
-          }`}
-        >
-          <Heart
-            size={20}
-            fill={tab === "matches" ? "#455d3b" : "none"}
-          />
-          <span className="text-xs font-medium">With friends</span>
-        </button>
+        {/* With friends tab retired Dec 16 (Mark): shortlists start from
+            the +, and in-progress ones live on Profile's Next list. */}
         <button
           type="button"
           onClick={() => setTab("map")}

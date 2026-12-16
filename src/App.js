@@ -357,16 +357,37 @@ export default function RestaurantSwipeMVP() {
   const [tab, setTab] = useState(() => {
     const saved =
       (typeof window !== "undefined" && localStorage.getItem("flanit_tab")) ||
-      "matches";
+      "map";
     // Events tab retired Oct 11 — a persisted "events" would strand the
     // user on a blank screen; their nights live on Profile now.
-    return saved === "events" ? "profile" : saved;
+    if (saved === "events") return "profile";
+    // With friends tab retired Dec 16 (Mark): "matches" is now only the
+    // shortlist FLOW's host (opened from the +), never a place to land.
+    if (saved === "matches") return "map";
+    return saved;
   });
+  // The tab the shortlist flow was opened from: leaving the flow goes back
+  // there (Dec 16). See enterShortlistFlow + the session_setup redirect.
+  const [flowReturnTab, setFlowReturnTab] = useState("map");
   // Persist the active tab so a page refresh stays on the current tab.
   useEffect(() => {
     if (typeof window !== "undefined") localStorage.setItem("flanit_tab", tab);
   }, [tab]);
   const [screen, setScreen] = useState("session_setup");
+  // WITH FRIENDS TAB RETIRED (Mark, Dec 16). The shortlist steps (filters →
+  // swipe → share → board) still run on the internal "matches" tab, opened
+  // from the + (or a list). Its old start screen ("session_setup") is no
+  // longer a place: every exit that resets to it goes back to the tab the
+  // flow was opened from.
+  function enterShortlistFlow() {
+    if (tab !== "matches") setFlowReturnTab(tab);
+    setTab("matches");
+  }
+  useEffect(() => {
+    if (tab === "matches" && screen === "session_setup") {
+      setTab(flowReturnTab || "map");
+    }
+  }, [tab, screen, flowReturnTab]);
   const [matchMode, setMatchMode] = useState("solo");
   const [matchSource, setMatchSource] = useState("all"); // "all" | "list"
   // THE POOL PICKER (Oct 12, Mark: "click my list toggle and see the other
@@ -473,7 +494,7 @@ export default function RestaurantSwipeMVP() {
     setMatchMode(mode);
     setEventDate(null);
     setScreen("filters");
-    setTab("matches");
+    enterShortlistFlow();
   }
   function systemSourceOptions() {
     const been = new Set([
@@ -3968,7 +3989,7 @@ if (authLoading || guestLoading) {
                     type="button"
                     onClick={() => {
                       const sid = guestSessionId;
-                      goToMainApp("matches");
+                      goToMainApp("map"); // With friends tab retired (Dec 16)
                       setNotifSessionId(sid); // open this session's results, not the map
                     }}
                     className="mt-6 w-full rounded-2xl bg-[#455d3b] py-3 font-medium text-white active:scale-[0.98] transition shadow-md"
@@ -4291,7 +4312,7 @@ if (authLoading || guestLoading) {
                 // sessions board"). A still-running game just exits to the map.
                 if (decidedName || matchName || resultsAreVotes) {
                   const sid = guestSessionId;
-                  goToMainApp("matches");
+                  goToMainApp("map"); // With friends tab retired (Dec 16)
                   setNotifSessionId(sid);
                 } else {
                   goToMainApp("map");
@@ -4561,7 +4582,7 @@ if (authLoading || guestLoading) {
     // fixed inner-scroll container the document never scrolls, so the bug
     // has nothing to grab. See 05-log.
     <div className="fixed inset-0 overflow-y-auto overscroll-y-contain bg-[#fdf6f0] text-[#111111] lg:pl-[84px]">
-      {tab === "matches" && (
+      {tab === "matches" && screen !== "session_setup" && (
           <div className="flex items-start justify-center p-4 pb-24">
             <div className="w-full max-w-sm">
               <div className="mb-5 flex items-center justify-between gap-3">
@@ -4569,10 +4590,11 @@ if (authLoading || guestLoading) {
                   {screen === "filters" && (
                     <button
                       type="button"
+                      // Leaves the flow: back to the tab it was opened from.
                       onClick={() =>
                         setScreen("session_setup")
                       }
-                      aria-label="Back to mode"
+                      aria-label="Back"
                       className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm border border-neutral-100 text-neutral-600 shrink-0"
                     >
                       <ArrowLeft size={18} />
@@ -4580,7 +4602,9 @@ if (authLoading || guestLoading) {
                   )}
                   <div className="min-w-0">
                     <h1 className="text-2xl font-semibold tracking-tight">
-                      Match with friends
+                      {matchMode === "curated"
+                        ? "Send a shortlist"
+                        : "Pick together"}
                     </h1>
                     {/* One line on what this tab IS (Mark, Aug 20) — setup
                         screen only; deeper screens explain themselves. */}
@@ -5673,7 +5697,7 @@ if (authLoading || guestLoading) {
           setMatchMode("concurrent");
           setEventDate(null);
           setScreen("filters");
-          setTab("matches");
+          enterShortlistFlow();
         }}
         onShortlist={() => {
           if (listContext?.ids?.length) {
@@ -5684,7 +5708,7 @@ if (authLoading || guestLoading) {
           setMatchMode("curated");
           setEventDate(null);
           setScreen("filters");
-          setTab("matches");
+          enterShortlistFlow();
         }}
       />
       {shareMapSource && (

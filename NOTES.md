@@ -43,6 +43,16 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Next up (requested)
 
+Mark's next three topics (Dec 16), each a design conversation before any
+build:
+1. **Different album designs** (how a night's photos look).
+2. **Getting a feed happening** (the Feed tab was discussed Dec 16 and held
+   back for now: Activity = about you, Feed = what friends are up to; risk
+   of an empty feed with few users, so mix in filler and keep Map as the
+   opening tab until there's enough going on).
+3. **RSVP** (the "guest package" in the desktop notes, 04-next: public
+   invite page, anon RSVP, guest list, cover image, Who back in the form).
+
 - **Shared maps: a place to see yours and switch a link off** (Profile,
   probably). The database supports it already (`revoked`).
 
@@ -58,6 +68,18 @@ history, product rulings and specs live in Mark's desktop notes folder
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 16, 2026 · "With friends" tab removed
+- Mark: with Pick together hidden and Shortlist on the +, the tab was just
+  a door the + already opens. Bottom bar is now Map · Activity · Profile
+  (and the same on the desktop side rail). The app opens on Map.
+- The shortlist steps (filters → swipe → share → board) still run on the
+  internal "matches" tab, opened from the + or a list (`enterShortlistFlow`
+  in App.js). Every exit that used to land on the old start screen now
+  goes back to the tab you came from. The filter page's heading says "Send
+  a shortlist". Guests finishing a session land on the map.
+- In-progress shortlists: Profile's Next list, notifications, and Profile
+  → Your sessions, as before.
 
 ### Dec 15, 2026 · The + menu as grouped tiles
 - Mark: the + menu had grown to 7 rows on the map. He picked "grouped
