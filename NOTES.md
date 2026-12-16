@@ -146,6 +146,12 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · Darkroom: softer light leaks
+
+- Mark: "lens flare is too strong". Leaks now on ~45% of prints (was 60%),
+  smaller (60-95% of the photo, was 85-135%) and about half the strength
+  (opacity 0.28-0.45, was 0.68-0.98). `printDecor` in `lib/looks.js`.
+
 ### Dec 17, 2026 · Darkroom gallery: the scrapbook collage, photo-real prints
 
 - Mark picked option 6 ("scrapbook") from the 7 gallery options on the

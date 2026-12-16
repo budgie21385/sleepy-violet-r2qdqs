@@ -205,13 +205,14 @@ export function scrapbookLayout(n, width, seed) {
 // with the photo: light leak, tape, and where its caption is scrawled.
 export function printDecor(id) {
   const r = seededRandom(`decor:${id}`);
+  // Leaks toned down Dec 17 (Mark: "lens flare is too strong").
   const leak =
-    r() < 0.6
+    r() < 0.45
       ? {
           x: Math.round(10 + r() * 80),
           y: Math.round(10 + r() * 80),
-          size: Math.round(85 + r() * 50),
-          opacity: Math.round((0.68 + r() * 0.3) * 100) / 100,
+          size: Math.round(60 + r() * 35),
+          opacity: Math.round((0.28 + r() * 0.17) * 100) / 100,
           tone: r() < 0.6 ? "pink" : "violet",
         }
       : null;
