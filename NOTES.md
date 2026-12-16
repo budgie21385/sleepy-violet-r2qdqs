@@ -146,6 +146,34 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · Darkroom gallery: the scrapbook collage, photo-real prints
+
+- Mark picked option 6 ("scrapbook") from the 7 gallery options on the
+  canvas, plus his reference image (a darkroom scrapbook: B&W prints with
+  pink/yellow light leaks, scrawled handwriting, crayon, a red binder strip
+  reading "Open in Dark Room Only").
+- New `src/components/DarkroomCollage.js` replaces the 3-column grid on
+  Darkroom nights only (Plain is byte-for-byte the old grid). Prints are
+  bigger, packed edge to edge in mixed sizes (three repeating collage
+  blocks, alternately mirrored), slightly crooked, overlapping a little.
+  Same night = same collage every time (seeded by the night's root id).
+  The "+N more" pile, uploads in progress ("DEVELOPING 40%") and the
+  add tile ("yours go here") take collage slots too.
+- Photo-real treatment, DISPLAY ONLY (files untouched; the full-screen
+  viewer shows the original in colour): black and white with contrast,
+  a pink or violet light leak on ~60% of prints, film grain + soft
+  vignette, off-white borders, coloured tape on ~1 in 3, crayon hatching
+  peeking out from behind. Per-photo touches are seeded by the photo id.
+- Captions are scrawled ACROSS the photo, not on the border: top, up the
+  side (vertical), across the middle at an angle, or low in a corner; red
+  marker or black pen. Corner captions stay on the photo so the next print
+  can't cover them.
+- Binder strip: 16px, punched holes, "OPEN IN DARK ROOM ONLY" up it.
+- `lib/looks.js`: `seededRandom`, `scrapbookLayout`, `printDecor` (+5 tests,
+  incl. "every print's centre stays tappable" for 1 to 30 photos).
+- Checked by rendering the real card with real photos (the homepage's own
+  images, screenshot only, nothing added to the app).
+
 ### Dec 17, 2026 · SQL ran: night looks are live
 
 - Mark ran `sql/2026-12-16_night-looks.sql` (Dec 17 morning). The look,

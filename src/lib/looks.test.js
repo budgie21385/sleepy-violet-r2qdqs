@@ -7,6 +7,9 @@ import {
   darkroomPlaceLine,
   printTilt,
   needsLooksSql,
+  seededRandom,
+  scrapbookLayout,
+  printDecor,
   TAGLINE_MAX,
   CAPTION_MAX,
 } from "./looks";
@@ -79,4 +82,53 @@ test("missing looks SQL is recognised; other errors are not", () => {
   expect(needsLooksSql({ code: "42501", message: "permission denied for table activities" })).toBe(false);
   expect(needsLooksSql({ code: "P0001", message: "only the host can caption photos" })).toBe(false);
   expect(needsLooksSql(null)).toBe(false);
+});
+
+
+test("seeded random repeats for the same seed and differs between seeds", () => {
+  const a = seededRandom("night-1");
+  const b = seededRandom("night-1");
+  const c = seededRandom("night-2");
+  const sa = [a(), a(), a()];
+  expect([b(), b(), b()]).toEqual(sa);
+  expect([c(), c(), c()]).not.toEqual(sa);
+  sa.forEach((v) => expect(v >= 0 && v < 1).toBe(true));
+});
+
+test("collage: same night, same layout; stays inside the card width", () => {
+  const one = scrapbookLayout(9, 326, "root-abc");
+  expect(scrapbookLayout(9, 326, "root-abc")).toEqual(one);
+  expect(one.prints).toHaveLength(9);
+  for (const p of one.prints) {
+    expect(p.x).toBeGreaterThanOrEqual(-4);
+    expect(p.x + p.w).toBeLessThanOrEqual(326 + 4);
+    expect(p.w).toBeGreaterThan(80);
+    expect(p.h).toBeGreaterThan(80);
+  }
+  expect(one.height).toBeGreaterThan(Math.max(...one.prints.map((p) => p.y + p.h)));
+});
+
+test("collage: every print's centre stays tappable (not under a later print)", () => {
+  for (const n of [1, 2, 5, 9, 14, 30]) {
+    for (const seed of ["a", "b", "c", "root-123"]) {
+      const { prints } = scrapbookLayout(n, 330, seed);
+      prints.forEach((p, i) => {
+        const cx = p.x + p.w / 2;
+        const cy = p.y + p.h / 2;
+        for (let j = i + 1; j < prints.length; j++) {
+          const q = prints[j];
+          // Shrink the later print a little (rotation slack) before testing.
+          const inside =
+            cx > q.x + 8 && cx < q.x + q.w - 8 && cy > q.y + 8 && cy < q.y + q.h - 8;
+          expect(inside).toBe(false);
+        }
+      });
+    }
+  }
+});
+
+test("photo decor is stable per photo", () => {
+  expect(printDecor("p1")).toEqual(printDecor("p1"));
+  const d = printDecor("p1");
+  expect(["top", "side", "across", "corner"]).toContain(d.caption.spot);
 });

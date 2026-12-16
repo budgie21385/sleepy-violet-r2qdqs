@@ -26,7 +26,6 @@ import {
   darkroomFace,
   darkroomStamp,
   darkroomPlaceLine,
-  printTilt,
   needsLooksSql,
   TAGLINE_MAX,
   CAPTION_MAX,
@@ -57,6 +56,7 @@ import {
   toggleReaction,
 } from "../lib/reactions";
 import { Camera } from "lucide-react";
+import { DarkroomCollage } from "./DarkroomCollage";
 import { sendPush } from "../lib/push";
 
 // Always-visible palette (Mark's design, July 24): all six emojis render as
@@ -1827,7 +1827,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {/* DARKROOM shell (Dec 16): the red binder strip on paper, the
             photo-lab envelope flap on a past night with no photos yet. */}
         {drOn && drFace === "paper" && (
-          <span className="dr-strip" aria-hidden="true" />
+          <span className="dr-strip" aria-hidden="true">
+            <span className="dr-strip-text">
+              {"OPEN IN DARK ROOM ONLY · ".repeat(24)}
+            </span>
+          </span>
         )}
         {drOn && drFace === "envelope" && (
           <svg
@@ -2922,47 +2926,45 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             died with the Create-album tile; a night with photos is the
             album, full stop. */}
         {view === "card" && (photos.length > 0 || pending.length > 0) && (
-          <div className={drOn ? "pl-6 pr-4 pt-4" : "px-4 pt-3"}>
-            <div className={`grid grid-cols-3 ${drOn ? "gap-x-3 gap-y-4" : "gap-1.5"}`}>
+          drOn ? (
+          // DARKROOM COLLAGE (Dec 17, Mark: option 6 + his reference).
+          <div className="pl-6 pr-4 pt-5">
+            <DarkroomCollage
+              photos={
+                photosExpanded
+                  ? photos
+                  : photos.slice(
+                      0,
+                      photos.length > GRID_CAP ? GRID_CAP - 1 : GRID_CAP
+                    )
+              }
+              moreCount={
+                !photosExpanded && photos.length > GRID_CAP
+                  ? photos.length - (GRID_CAP - 1)
+                  : 0
+              }
+              morePhoto={photos[GRID_CAP - 1] || null}
+              pending={pending}
+              showAdd={!!uploadTargetId}
+              addLabel={
+                myPhotoCount + pending.length === 0 ? "+ ADD PHOTOS" : "+ MORE"
+              }
+              seed={nightPerms?.rootId || thread.activityId}
+              onOpen={(p) => setLightbox(p)}
+              onMore={() => setPhotosExpanded(true)}
+              onAdd={() => fileInputRef.current?.click()}
+            />
+          </div>
+          ) : (
+          <div className="px-4 pt-3">
+            <div className="grid grid-cols-3 gap-1.5">
               {(photosExpanded
                 ? photos
                 : photos.slice(
                     0,
                     photos.length > GRID_CAP ? GRID_CAP - 1 : GRID_CAP
                   )
-              ).map((p, i) =>
-                drOn ? (
-                  // DARKROOM print (Dec 16): the same photo, untouched, in a
-                  // white border at a slight angle; the host's caption is
-                  // written on the border in marker.
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setLightbox(p)}
-                    className="dr-print relative self-start active:scale-95 transition"
-                    style={{ transform: `rotate(${printTilt(i)}deg)` }}
-                  >
-                    <span className="relative block aspect-square overflow-hidden">
-                      <img
-                        src={p.url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                      {p.kind === "video" && (
-                        <span className="absolute inset-0 flex items-center justify-center">
-                          <span className="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center text-sm">
-                            ▶
-                          </span>
-                        </span>
-                      )}
-                    </span>
-                    {p.caption && (
-                      <span className="dr-marker absolute bottom-0.5 left-1.5 right-1.5 truncate text-left text-[10px] leading-[16px] text-[#c8321f]">
-                        {p.caption}
-                      </span>
-                    )}
-                  </button>
-                ) : (
+              ).map((p) => (
                 <button
                   key={p.id}
                   type="button"
@@ -2985,8 +2987,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                     <FriendAvatar profile={mediaProfiles[p.user_id]} small />
                   </span>
                 </button>
-                )
-              )}
+              ))}
               {!photosExpanded && photos.length > GRID_CAP && (
                 <button
                   type="button"
@@ -3045,6 +3046,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   — the grid itself is album-only now.) */}
             </div>
           </div>
+          )
         )}
         {view === "card" && joinEligible && joined === false && (
           <div className="px-5 pt-3">
