@@ -76,10 +76,11 @@ build:
 - **People not on Flanit** join the same list through a link, by name (add
   photos today; RSVP once the guest list exists), shown by name next to the
   link, never as members, and never notified by the app.
-- **Not built yet:** the guest list / RSVP for people not on Flanit (the
-  "guest package": public invite page, RSVP by name, guest-list view,
-  cover photo, shipped together). Members can already say "I'm in" / "Can't
-  make it" to an invite to a coming-up night.
+- **Guest list today: members only.** A coming-up night's people screen
+  lists invited friends as "Invited" until they accept ("I'm in"), then
+  "Added ✓"; "Can't make it" declines. **Not built yet:** people NOT on
+  Flanit on that list (the "guest package": a public invite page, RSVP by
+  name onto the same list, a cover photo, shipped together).
 
 ## Where things stand (Dec 9, 2026)
 
