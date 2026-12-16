@@ -71,6 +71,10 @@ export function MediaViewer({
   downloading,
   onSave,
   isIOS,
+  // CAPTIONS (Dec 16, Mark): everyone sees a photo's caption; only the
+  // night's host (canCaption) gets "+ caption" / tap-to-edit.
+  canCaption = false,
+  onSaveCaption, // async (photo, text) => boolean
   // deep-link: open with the comments sheet already up
   initialSheet = null,
 }) {
@@ -106,6 +110,8 @@ export function MediaViewer({
   const gesture = useRef(null); // {mode:'pinch'|'pan', ...} while fingers are down
   const touch = useRef(null);
   const inputRef = useRef(null);
+  const [captionDraft, setCaptionDraft] = useState(null); // null = not editing
+  const [captionSaving, setCaptionSaving] = useState(false);
 
   const idx = photos.findIndex((p) => p.id === photo.id);
   const total = photos.length;
@@ -124,10 +130,15 @@ export function MediaViewer({
     setPickerFor(null);
     setZoom({ s: 1, x: 0, y: 0 });
     setLandscape(false);
+    setCaptionDraft(null);
   }, [photo.id]);
 
   useEffect(() => {
     function onKey(e) {
+      if (captionDraft !== null) {
+        if (e.key === "Escape") setCaptionDraft(null);
+        return;
+      }
       if (e.key === "Escape") {
         if (desktop) {
           if (railView.kind === "who") setRailView({ kind: "thread" });
@@ -139,7 +150,7 @@ export function MediaViewer({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sheet, desktop, railView.kind, hasPrev, hasNext, onStep, onClose]);
+  }, [sheet, desktop, railView.kind, hasPrev, hasNext, onStep, onClose, captionDraft]);
 
   // Focus the input when the comments sheet opens so the keyboard is one tap
   // fewer away — but not on the deep-link open (the person came to READ).
@@ -283,6 +294,66 @@ export function MediaViewer({
         })
       : [];
 
+  async function commitCaption() {
+    if (captionDraft === null || captionSaving || !onSaveCaption) return;
+    setCaptionSaving(true);
+    const ok = await onSaveCaption(photo, captionDraft);
+    setCaptionSaving(false);
+    if (ok) setCaptionDraft(null);
+  }
+  const captionUi =
+    captionDraft !== null ? (
+      <div className="flex items-center gap-2">
+        <input
+          autoFocus
+          value={captionDraft}
+          onChange={(e) => setCaptionDraft(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && commitCaption()}
+          maxLength={60}
+          placeholder="Write a caption"
+          className="min-w-0 flex-1 rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-base text-white placeholder-white/40 focus:border-white/60 focus:outline-none"
+        />
+        <button
+          type="button"
+          disabled={captionSaving}
+          onClick={commitCaption}
+          className="h-[42px] shrink-0 rounded-full bg-[#455d3b] px-4 text-sm font-semibold text-white disabled:opacity-60"
+        >
+          {captionSaving ? "Saving…" : "Save"}
+        </button>
+        <button
+          type="button"
+          aria-label="Cancel caption"
+          onClick={() => setCaptionDraft(null)}
+          className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-white/10"
+        >
+          <X size={16} strokeWidth={1.9} />
+        </button>
+      </div>
+    ) : photo.caption ? (
+      canCaption ? (
+        <button
+          type="button"
+          onClick={() => setCaptionDraft(photo.caption)}
+          className="text-left text-[15px] font-medium leading-snug text-white"
+        >
+          {photo.caption}
+        </button>
+      ) : (
+        <p className="text-[15px] font-medium leading-snug text-white">
+          {photo.caption}
+        </p>
+      )
+    ) : canCaption ? (
+      <button
+        type="button"
+        onClick={() => setCaptionDraft("")}
+        className="rounded-full bg-white/10 px-3 py-1.5 text-[12.5px] font-medium text-white/80"
+      >
+        + caption
+      </button>
+    ) : null;
+
   if (desktop) {
     return (
       <div
@@ -359,7 +430,12 @@ export function MediaViewer({
         {/* THE RAIL — everything the mobile sheets hide, visible at once. */}
         <div className="flex w-[380px] shrink-0 flex-col border-l border-white/10 bg-[#16161a]">
           {/* header: author · download / delete / close */}
-          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-[22px] pt-5 pb-4">
+          {captionUi && (
+            <div className="-order-1 shrink-0 border-b border-white/10 px-[22px] py-3">
+              {captionUi}
+            </div>
+          )}
+          <div className="order-first flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-[22px] pt-5 pb-4">
             <button
               type="button"
               onClick={() => onOpenProfile?.(photo.user_id)}
@@ -785,6 +861,20 @@ export function MediaViewer({
         </button>
       )}
 
+      {/* CAPTION (Dec 16) — above the bottom row; while the host writes
+          one it moves up top so the keyboard can't cover it. */}
+      {!sheetOpen && captionUi && (
+        <div
+          className="absolute inset-x-0 z-[3] px-5"
+          style={
+            captionDraft !== null
+              ? { top: "calc(env(safe-area-inset-top) + 64px)" }
+              : { bottom: "calc(max(22px, env(safe-area-inset-bottom)) + 52px)" }
+          }
+        >
+          {captionUi}
+        </div>
+      )}
       {/* BOTTOM ROW — author line · reactions pill · comments pill */}
       {!sheetOpen && (
         <div

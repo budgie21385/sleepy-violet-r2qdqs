@@ -21,6 +21,16 @@ import { FriendAvatar } from "./FriendAvatar";
 import { MediaViewer } from "./MediaViewer";
 import { timeAgoShort, whenAgo, FRESH_MS, nightTense } from "../lib/checkins";
 import {
+  normalizeLook,
+  cleanLine,
+  darkroomFace,
+  darkroomStamp,
+  darkroomPlaceLine,
+  printTilt,
+  TAGLINE_MAX,
+  CAPTION_MAX,
+} from "../lib/looks";
+import {
   searchPlaces,
   addGooglePlace,
   createPersonalPlace,
@@ -146,9 +156,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     };
   }, [thread.activityId]);
 
-  async function saveLabel() {
-    if (labelSaving) return;
-    const text = labelDraft.trim().slice(0, 80);
+  async function saveLabel(textArg) {
+    if (labelSaving) return false;
+    const text = (typeof textArg === "string" ? textArg : labelDraft)
+      .trim()
+      .slice(0, 80);
     setLabelSaving(true);
     const { error } = await supabase
       .from("activities")
@@ -158,10 +170,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     if (error) {
       console.error("Label update failed:", error);
       showToast?.("Couldn't save that");
-      return;
+      return false;
     }
     setLabelValue(text);
     setLabelEdit(false);
+    return true;
   }
 
   // Owner's from-the-card tagging (Add a night / forgot in the moment).
@@ -415,6 +428,12 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // so they share a switch (Mark's call). Owner opens it from the cog.
   const [nightPerms, setNightPerms] = useState(null); // {rootId, ownerId, canInvite}
   const [permBusy, setPermBusy] = useState(false);
+  // NIGHT LOOK (Dec 16, Mark): the host's pick behind the cog, on the ROOT
+  // like the other night settings. look null = Plain (today's card).
+  const [nightLook, setNightLook] = useState({ look: null, tagline: null });
+  const [lookBusy, setLookBusy] = useState(false);
+  const [taglineDraft, setTaglineDraft] = useState(null); // null = not editing
+  const [headlineDraft, setHeadlineDraft] = useState(null); // null = not editing
   // Street address of a personal-place night — RLS returns it only to the
   // guest list, so non-null means this viewer is allowed to see it.
   const [privateAddress, setPrivateAddress] = useState(null);
@@ -639,6 +658,23 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         .eq("activity_id", rootId)
         .maybeSingle();
       if (!cancelled) setPrivateAddress(priv?.address || null);
+      // Separate, error-tolerant read: before sql/2026-12-16_night-looks.sql
+      // runs the columns don't exist, and the card must still open (Plain).
+      const { data: lookRow, error: lookErr } = await supabase
+        .from("activities")
+        .select("look, tagline")
+        .eq("id", rootId)
+        .maybeSingle();
+      if (!cancelled) {
+        setNightLook(
+          lookErr || !lookRow
+            ? { look: null, tagline: null }
+            : {
+                look: normalizeLook(lookRow.look),
+                tagline: lookRow.tagline || null,
+              }
+        );
+      }
       if (!cancelled && root) {
         setNightPerms({
           rootId: root.id,
@@ -793,6 +829,77 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         ? { ...prev, showMap: next, ...(tense !== "past" ? { showLive: next } : {}) }
         : prev
     );
+  }
+
+  // CAPTIONS (Dec 16): host only, through set_photo_caption (the RPC checks
+  // the caller owns the night's root, whoever uploaded the photo).
+  async function saveCaption(photo, text) {
+    if (!photo || !iAmRootOwner) return false;
+    const clean = cleanLine(text, CAPTION_MAX);
+    const { data, error } = await supabase.rpc("set_photo_caption", {
+      p_photo_id: photo.id,
+      p_caption: clean || "",
+    });
+    if (error) {
+      console.error("Caption save failed:", error);
+      showToast?.("Couldn't save that caption");
+      return false;
+    }
+    const saved = typeof data === "string" && data ? data : null;
+    setPhotos((ps) => ps.map((x) => (x.id === photo.id ? { ...x, caption: saved } : x)));
+    setLightbox((l) => (l && l.id === photo.id ? { ...l, caption: saved } : l));
+    return true;
+  }
+
+  // LOOK + LINE UNDER IT (Dec 16): host only, one update on the root. The
+  // card re-skins immediately; on failure it snaps back.
+  async function setLook(next) {
+    if (!nightPerms || lookBusy || !iAmRootOwner) return;
+    const prev = nightLook.look;
+    const val = normalizeLook(next);
+    if (val === prev) return;
+    setLookBusy(true);
+    setNightLook((cur) => ({ ...cur, look: val }));
+    const { data: rows, error } = await supabase
+      .from("activities")
+      .update({ look: val })
+      .eq("id", nightPerms.rootId)
+      .select("id");
+    setLookBusy(false);
+    if (error || !rows || rows.length === 0) {
+      console.error("Look change failed:", error);
+      setNightLook((cur) => ({ ...cur, look: prev }));
+      showToast?.("Couldn't change the look");
+      return;
+    }
+    showToast?.(val === "darkroom" ? "Darkroom on" : "Back to plain");
+  }
+  async function saveTagline() {
+    if (!nightPerms || lookBusy || !iAmRootOwner || taglineDraft === null) return;
+    const text = cleanLine(taglineDraft, TAGLINE_MAX);
+    if (text === (nightLook.tagline || null)) {
+      setTaglineDraft(null);
+      return;
+    }
+    setLookBusy(true);
+    const { data: rows, error } = await supabase
+      .from("activities")
+      .update({ tagline: text })
+      .eq("id", nightPerms.rootId)
+      .select("id");
+    setLookBusy(false);
+    if (error || !rows || rows.length === 0) {
+      console.error("Tagline save failed:", error);
+      showToast?.("Couldn't save that");
+      return;
+    }
+    setNightLook((cur) => ({ ...cur, tagline: text }));
+    setTaglineDraft(null);
+  }
+  async function saveHeadline() {
+    if (headlineDraft === null) return;
+    const ok = await saveLabel(headlineDraft);
+    if (ok) setHeadlineDraft(null);
   }
 
   async function togglePerm() {
@@ -1634,6 +1741,36 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     }
   }
 
+  // DARKROOM (Dec 16, Mark): the night's look, applied to the CARD face only
+  // (card + comments). Settings / people / place stay plain: they're tools.
+  // Declared here, after photos / pending / trail / nightPeople (TDZ).
+  const drOn =
+    nightLook.look === "darkroom" && (view === "card" || view === "comments");
+  const drFace = darkroomFace(tense, photos.length + pending.length);
+  const drStamp = darkroomStamp(tense, thread.timestamp);
+  const drPlaces =
+    trail.length > 1 ? trail.map((v) => v.name) : [thread.venueName];
+  const drPlaceLine = darkroomPlaceLine(drPlaces, tense, thread.timestamp);
+  const drOthers = Math.max(0, nightPeople.length - 1);
+  const drOwnerUp = String(thread.ownerName || "").toUpperCase();
+  const drKicker =
+    tense !== "now"
+      ? null
+      : thread.ownerName === "You"
+      ? drOthers
+        ? `YOU + ${drOthers} ARE AT`
+        : "YOU'RE AT"
+      : drOthers
+      ? `${drOwnerUp} + ${drOthers} ARE AT`
+      : `${drOwnerUp} IS AT`;
+  // The line under the headline: the host's, else the first comment (the
+  // album cover line rule, Aug 21), else nothing.
+  const drLine =
+    nightLook.tagline ||
+    (comments && comments.length > 0 && comments[0].body
+      ? comments[0].body
+      : null);
+
   // PORTAL to body: rendered inside a parent overlay (e.g. Been at z-2500)
   // this card's z-3600 would only count within that parent's stacking
   // context — root-level chrome like the +FAB (z-3060) would draw over it.
@@ -1648,7 +1785,13 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       {/* Floating card, same geometry as the venue card — a check-in is a
           first-class object and its view should carry itself like one. */}
       <div
-        className="absolute left-0 right-0 mx-auto max-w-sm flex flex-col bg-white rounded-3xl border border-neutral-100 shadow-2xl overflow-hidden"
+        className={`absolute left-0 right-0 mx-auto max-w-sm flex flex-col rounded-3xl border shadow-2xl overflow-hidden ${
+          drOn
+            ? drFace === "envelope"
+              ? "dr-envelope border-[#b8935f]"
+              : "dr-paper border-[#e3dccf]"
+            : "bg-white border-neutral-100"
+        }`}
         style={{
           width: "calc(100% - 1.5rem)",
           // ALBUM nights keep the venue-card FIXED, bottom-anchored height.
@@ -1666,12 +1809,130 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             : { bottom: 80, height: "calc(100% - 100px)" }),
         }}
       >
-        <div className="px-5 pt-3 pb-2.5 border-b border-neutral-100">
+        {/* DARKROOM shell (Dec 16): the red binder strip on paper, the
+            photo-lab envelope flap on a past night with no photos yet. */}
+        {drOn && drFace === "paper" && (
+          <span className="dr-strip" aria-hidden="true" />
+        )}
+        {drOn && drFace === "envelope" && (
+          <svg
+            className="dr-flap"
+            viewBox="0 0 100 30"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 0 L50 27 L100 0"
+              fill="#cda877"
+              stroke="#b8935f"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        )}
+        <div
+          className={
+            drOn
+              ? `relative pl-6 pr-5 ${
+                  drFace === "envelope" ? "pt-9" : "pt-3"
+                } pb-2.5 border-b border-black/10`
+              : "px-5 pt-3 pb-2.5 border-b border-neutral-100"
+          }
+        >
           <div className="flex items-start justify-between">
             <div className="min-w-0 flex-1">
+              {/* DARKROOM HEADER (Dec 16, Mark): stamp or tape by tense, the
+                  headline in marker (the same title: the owner taps it to
+                  edit), the place line in mono, the line under it in hand
+                  (host's tagline, else the first comment). */}
+              {drOn && (
+                <div className="relative">
+                  {drFace === "envelope" && (
+                    <div className="mb-1 flex items-center justify-between pr-2">
+                      <span className="dr-mono text-[10px] font-bold tracking-[0.18em] text-[#4f3b24]">
+                        PHOTO LAB
+                      </span>
+                      <span className="dr-mono flex items-center gap-1.5 text-[9px] tracking-[0.14em] text-[#6e5536]">
+                        PRINTS
+                        <span className="dr-marker relative px-1.5 text-lg leading-none text-[#111]">
+                          0
+                          <span
+                            aria-hidden="true"
+                            className="absolute -inset-x-0.5 -inset-y-1 -rotate-6 rounded-[50%] border-2 border-[#c8321f]"
+                          />
+                        </span>
+                      </span>
+                    </div>
+                  )}
+                  {(drKicker || drStamp.kind === "stamp" ||
+                    (drStamp.kind === "tape" && drFace !== "envelope")) && (
+                    <div className="flex items-center gap-2">
+                      {drKicker && (
+                        <span className="dr-marker text-[14px] leading-tight text-[#c8321f]">
+                          {drKicker}
+                        </span>
+                      )}
+                      {drStamp.kind === "stamp" && (
+                        <span className="dr-marker dr-stamp ml-auto mr-1 rotate-6 px-1.5 text-[12px] leading-snug">
+                          {drStamp.text}
+                        </span>
+                      )}
+                      {drStamp.kind === "tape" && drFace !== "envelope" && (
+                        <span className="dr-mono dr-tape -rotate-3 px-2 py-0.5 text-[10px] font-bold">
+                          {drStamp.text}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={!isOwner}
+                    onClick={() => {
+                      setLabelDraft(labelValue);
+                      setLabelEdit((v) => !v);
+                    }}
+                    className="dr-marker mt-1 block w-full origin-left -rotate-2 text-left text-[34px] leading-[1.02] text-[#111] break-words"
+                  >
+                    {labelValue || thread.venueName}
+                  </button>
+                  {drPlaceLine &&
+                    (trail.length <= 1 &&
+                    thread.venueObj &&
+                    onOpenVenue &&
+                    thread.venueObj.source !== "personal" ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenVenue(thread.venueObj)}
+                        className="dr-mono mt-1.5 block text-left text-[10.5px] tracking-[0.08em] text-[#4a4a4a] underline decoration-black/20 underline-offset-2"
+                      >
+                        {drPlaceLine}
+                        {drFace === "envelope" && drStamp.text
+                          ? ` · ${drStamp.text}`
+                          : ""}
+                      </button>
+                    ) : (
+                      <p className="dr-mono mt-1.5 text-[10.5px] tracking-[0.08em] text-[#4a4a4a]">
+                        {drPlaceLine}
+                        {drFace === "envelope" && drStamp.text
+                          ? ` · ${drStamp.text}`
+                          : ""}
+                      </p>
+                    ))}
+                  {drLine && (
+                    <p className="dr-hand mt-0.5 line-clamp-2 text-[20px] leading-tight text-[#3a3a3a]">
+                      {drLine}
+                    </p>
+                  )}
+                  {avgRating != null && tense === "past" && (
+                    <span className="text-sm font-semibold text-[#f4a820]">
+                      ★ {avgRating}
+                    </span>
+                  )}
+                </div>
+              )}
               {/* Title as the headline (Mark's mock): the label leads; a
                   bare card shows the owner's tiny "add a title" instead. */}
-              {labelValue ? (
+              {!drOn && (labelValue ? (
                 <button
                   type="button"
                   disabled={!isOwner}
@@ -1694,13 +1955,13 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 <span className="text-sm font-semibold text-[#f4a820]">
                   ★ {avgRating}
                 </span>
-              ) : null}
+              ) : null)}
               {/* "add a title" RESTORED as a quiet link (Oct 10, Mark: "if
                   you don't initially add a title there is no way to do
                   that again later") — owner-only, neutral, one line. The
                   Aug 21 removal assumed the form always asked; it does,
                   but skipping it left no second chance. */}
-              {!labelValue && isOwner && !labelEdit && (
+              {!drOn && !labelValue && isOwner && !labelEdit && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1736,6 +1997,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   </button>
                 </div>
               )}
+              {!drOn && (
               <p className="text-sm font-semibold">
                 {thread.ownerName} at{" "}
                 {trail.length > 1 ? (
@@ -1773,6 +2035,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   thread.venueName
                 )}
               </p>
+              )}
               {/* Personal-place address — only ever fetched for the guest
                   list (RLS), so rendering it here is already gated. */}
               {privateAddress && (
@@ -1925,7 +2188,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
               {/* COVER LINE (Aug 21, Mark): in album mode, the night's first
                   comment doubles as the album's cover copy — the words that
                   were said become the caption of the memory. */}
-              {albumNight && comments && comments.length > 0 && comments[0].body && (
+              {!drOn && albumNight && comments && comments.length > 0 && comments[0].body && (
                 <p className="mt-1 text-xs italic text-neutral-600 truncate">
                   “{comments[0].body}”
                 </p>
@@ -2065,6 +2328,130 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             >
               ‹ Back
             </button>
+            {/* LOOK (Dec 16, Mark): how the night shows, picked by the HOST
+                here in every tense (coming up, now, long after). Guests'
+                cog never shows it: theirs is only what the host unlocked.
+                Switching never touches photos; words are kept. */}
+            {iAmRootOwner && nightPerms && (
+              <div className="mb-5">
+                <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+                  Look
+                </p>
+                <p className="mb-2.5 text-xs text-neutral-500">
+                  How it shows on the card, for everyone who opens it.
+                </p>
+                <div className="flex gap-3">
+                  {[
+                    { key: null, name: "Plain", sub: "the look you have now" },
+                    { key: "darkroom", name: "Darkroom", sub: "prints, marker, tape" },
+                  ].map((opt) => {
+                    const on = nightLook.look === opt.key;
+                    return (
+                      <button
+                        key={opt.name}
+                        type="button"
+                        aria-pressed={on}
+                        disabled={lookBusy}
+                        onClick={() => setLook(opt.key)}
+                        className={`relative flex-1 rounded-2xl bg-white p-2 text-left active:scale-[0.98] transition disabled:opacity-60 ${
+                          on
+                            ? "border-2 border-[#455d3b]"
+                            : "border border-neutral-200"
+                        }`}
+                      >
+                        {opt.key === "darkroom" ? (
+                          <span className="dr-paper relative block h-24 overflow-hidden rounded-lg">
+                            <span className="absolute inset-y-0 left-0 w-1.5 bg-[#d4462c]" />
+                            <span className="dr-marker absolute left-3.5 right-2 top-2 -rotate-3 truncate text-[17px] leading-tight text-[#111]">
+                              {labelValue || thread.venueName}
+                            </span>
+                            <span className="absolute left-4 top-10 -rotate-6 bg-white p-[3px] pb-2 shadow">
+                              <span className="block h-8 w-8 bg-neutral-400" />
+                            </span>
+                            <span className="absolute left-12 top-9 rotate-6 bg-white p-[3px] pb-2 shadow">
+                              <span className="block h-8 w-8 bg-neutral-500" />
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="relative block h-24 overflow-hidden rounded-lg border border-neutral-100 bg-white">
+                            <span className="absolute left-2.5 right-2 top-2 truncate text-[12px] font-semibold text-neutral-900">
+                              {labelValue || thread.venueName}
+                            </span>
+                            <span className="absolute left-2.5 right-2.5 bottom-2.5 grid grid-cols-3 gap-1">
+                              <span className="h-7 rounded bg-neutral-300" />
+                              <span className="h-7 rounded bg-neutral-300" />
+                              <span className="h-7 rounded bg-neutral-300" />
+                            </span>
+                          </span>
+                        )}
+                        <span className="mt-1.5 block text-sm font-semibold text-neutral-900">
+                          {opt.name}
+                        </span>
+                        <span className="block text-[11px] text-neutral-500">
+                          {opt.sub}
+                        </span>
+                        {on && (
+                          <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#455d3b] text-[11px] text-white">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                {nightLook.look === "darkroom" && (
+                  <div className="mt-4">
+                    {isOwner && (
+                      <>
+                        <label className="mb-1 block px-1 text-[11px] font-medium text-neutral-500">
+                          Headline
+                        </label>
+                        <input
+                          value={headlineDraft ?? labelValue}
+                          onFocus={() => {
+                            if (headlineDraft === null) setHeadlineDraft(labelValue);
+                          }}
+                          onChange={(e) => setHeadlineDraft(e.target.value)}
+                          onBlur={saveHeadline}
+                          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                          placeholder={thread.venueName || "What was on?"}
+                          maxLength={80}
+                          className="w-full rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b]"
+                        />
+                        <p className="mb-3 mt-1 px-1.5 text-[11px] text-neutral-500">
+                          Same as the title.
+                        </p>
+                      </>
+                    )}
+                    <label className="mb-1 block px-1 text-[11px] font-medium text-neutral-500">
+                      Line under it <span className="text-neutral-400">(optional)</span>
+                    </label>
+                    <input
+                      value={taglineDraft ?? (nightLook.tagline || "")}
+                      onFocus={() => {
+                        if (taglineDraft === null) setTaglineDraft(nightLook.tagline || "");
+                      }}
+                      onChange={(e) => setTaglineDraft(e.target.value)}
+                      onBlur={saveTagline}
+                      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                      placeholder="come for one, stay for three"
+                      maxLength={TAGLINE_MAX}
+                      className="w-full rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b]"
+                    />
+                    <p className="mt-1 px-1.5 text-[11px] text-neutral-500">
+                      Leave it empty and the first comment goes here.
+                    </p>
+                    <p className="mt-3 flex items-center gap-2 rounded-2xl bg-[#faf8f4] px-3.5 py-2.5 text-xs text-neutral-600">
+                      <Camera size={14} className="shrink-0 text-[#455d3b]" />
+                      <span>
+                        <span className="font-medium text-neutral-800">Captions:</span>{" "}
+                        open any photo and tap + caption.
+                      </span>
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
             {/* THIS NIGHT (Oct 9 doctrine): When shows the real date and is
                 editable in every tense; one Show-on-map switch covers the
                 live map now and the memory pin after. Root owner only. */}
@@ -2455,14 +2842,44 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           uploadTargetId &&
           photos.length === 0 &&
           pending.length === 0 && (
-            <div className="px-5 pt-3">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#455d3b] active:scale-95 transition"
-              >
-                <Camera size={14} /> Add photos
-              </button>
+            <div className={drOn ? "pl-6 pr-5 pt-3" : "px-5 pt-3"}>
+              {/* Darkroom: same link, dressed as the darkroom button; the
+                  envelope adds its "develop the roll" note (Dec 16). */}
+              {drOn ? (
+                <div
+                  className={`flex items-center gap-3 ${
+                    drFace === "envelope"
+                      ? "rounded-md border-2 border-dashed border-[#9c7d52] p-3"
+                      : ""
+                  }`}
+                >
+                  {drFace === "envelope" && (
+                    <span className="dr-hand flex-1 text-[19px] leading-tight text-[#3b2c1b]">
+                      pics on your camera roll? develop the roll any time
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="dr-mono h-11 shrink-0 rounded-[10px] bg-[#111] px-4 text-[11px] font-bold tracking-wide text-white active:scale-95 transition"
+                  >
+                    + ADD PHOTOS
+                  </button>
+                  {drFace !== "envelope" && tense === "now" && (
+                    <span className="dr-hand text-[19px] text-[#6b665e]">
+                      developing...
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#455d3b] active:scale-95 transition"
+                >
+                  <Camera size={14} /> Add photos
+                </button>
+              )}
             </div>
           )}
         {/* COLLECT-LINK SIGNPOST (Aug 30, Mark: "the collect link is hidden
@@ -2482,15 +2899,47 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             died with the Create-album tile; a night with photos is the
             album, full stop. */}
         {view === "card" && (photos.length > 0 || pending.length > 0) && (
-          <div className="px-4 pt-3">
-            <div className="grid grid-cols-3 gap-1.5">
+          <div className={drOn ? "pl-6 pr-4 pt-4" : "px-4 pt-3"}>
+            <div className={`grid grid-cols-3 ${drOn ? "gap-x-3 gap-y-4" : "gap-1.5"}`}>
               {(photosExpanded
                 ? photos
                 : photos.slice(
                     0,
                     photos.length > GRID_CAP ? GRID_CAP - 1 : GRID_CAP
                   )
-              ).map((p) => (
+              ).map((p, i) =>
+                drOn ? (
+                  // DARKROOM print (Dec 16): the same photo, untouched, in a
+                  // white border at a slight angle; the host's caption is
+                  // written on the border in marker.
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setLightbox(p)}
+                    className="dr-print relative self-start active:scale-95 transition"
+                    style={{ transform: `rotate(${printTilt(i)}deg)` }}
+                  >
+                    <span className="relative block aspect-square overflow-hidden">
+                      <img
+                        src={p.url}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                      {p.kind === "video" && (
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          <span className="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center text-sm">
+                            ▶
+                          </span>
+                        </span>
+                      )}
+                    </span>
+                    {p.caption && (
+                      <span className="dr-marker absolute bottom-0.5 left-1.5 right-1.5 truncate text-left text-[10px] leading-[16px] text-[#c8321f]">
+                        {p.caption}
+                      </span>
+                    )}
+                  </button>
+                ) : (
                 <button
                   key={p.id}
                   type="button"
@@ -2513,7 +2962,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                     <FriendAvatar profile={mediaProfiles[p.user_id]} small />
                   </span>
                 </button>
-              ))}
+                )
+              )}
               {!photosExpanded && photos.length > GRID_CAP && (
                 <button
                   type="button"
@@ -2988,6 +3438,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           deleting={deleting}
           downloading={downloading}
           onSave={downloadOriginal}
+          canCaption={iAmRootOwner}
+          onSaveCaption={saveCaption}
           isIOS={isIOS}
           initialSheet={
             thread.photoId === lightbox.id && thread.openComments

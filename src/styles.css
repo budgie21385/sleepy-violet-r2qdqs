@@ -74,3 +74,17 @@ body {
 .leaflet-control-attribution a {
   color: #8a8a8a !important;
 }
+
+/* DARKROOM LOOK (Dec 16, Mark) — lib/looks.js. Only used when a host picks
+   Darkroom behind the cog; every class is dr-prefixed so Plain cards are
+   untouched. Fonts are declared in public/index.html (self-hosted). */
+.dr-marker { font-family: 'Permanent Marker', 'Comic Sans MS', cursive; font-weight: 400; }
+.dr-hand { font-family: 'Caveat', cursive; font-weight: 700; }
+.dr-mono { font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.dr-paper { background-color: #f4f1ea; }
+.dr-envelope { background-color: #d8b78a; }
+.dr-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: #d4462c; pointer-events: none; z-index: 1; }
+.dr-flap { position: absolute; left: 0; right: 0; top: 0; height: 30px; pointer-events: none; }
+.dr-print { background: #fff; padding: 5px 5px 18px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); }
+.dr-tape { background: #ff6f91; color: #2b0a12; }
+.dr-stamp { border: 2px solid #d4462c; color: #d4462c; }

@@ -9,8 +9,10 @@ history, product rulings and specs live in Mark's desktop notes folder
 ## Waiting on Mark
 
 - **Run `sql/2026-12-16_night-looks.sql` in Supabase (SQL Editor).** Adds
-  the night's look + "line under it" and photo captions. Needed before the
-  Darkroom code goes live. Safe to run twice. Asked Dec 16.
+  the night's look + "line under it" and photo captions. The Darkroom code
+  is live but does nothing until this runs (cards stay Plain; picking a
+  look or saving a caption shows "Couldn't..."). Safe to run twice. Asked
+  Dec 16.
 - **Decide whether to make this repo private.** It is public today, so anyone
   can read the code and its history. A check on Dec 9 found no secret keys in
   the code or in any past commit, so nothing has leaked. Private is safer
@@ -57,8 +59,12 @@ build:
    two themes: "Darkroom" (prints, B&W + light leaks, marker captions,
    binder strip; from Mark's scrapbook reference) and "Magazine" (serif
    masthead, editorial spread, pull quote). Mock-ups on the design canvas:
-   https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei (waiting on Mark's
-   reaction before any build).
+   https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei. **Darkroom v1 BUILT
+   Dec 16** (see the log): the card, the cog's Look section, captions.
+   Still to do for looks: the profile FEED (a friend's profile as a feed
+   of their nights, each post the night's card in its look; designed on
+   the canvas), the look on the Been list and the guest (no-account)
+   album page, and Magazine if Mark wants it.
 2. **Getting a feed happening** (the Feed tab was discussed Dec 16 and held
    back for now: Activity = about you, Feed = what friends are up to; risk
    of an empty feed with few users, so mix in filler and keep Map as the
@@ -107,6 +113,46 @@ build:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 16, 2026 · Darkroom look v1: card, Look settings, captions
+
+- **Where it shows:** inside the check-in card only (card + comments
+  views). Nothing opens differently: same Activity row, same pop-up card,
+  same geometry (receipt card centred, album card tall). Settings, people
+  and place views stay plain: they're tools.
+- **Darkroom card:** red binder strip on cream paper; headline in marker
+  (it IS the title: the owner taps it to edit, as before); place line in
+  mono (tappable to the venue, as before); the line under it in hand (the
+  host's tagline, else the first comment, the Aug 21 cover-line rule).
+  By tense: now = "RESHA + 2 ARE AT" + red ON NOW stamp + "SINCE 8:40PM";
+  coming up = pink date tape ("SUN 20 DEC · 7PM"); past with photos =
+  date tape and photos as white-bordered prints, slightly crooked, with
+  the caption in marker; past with NO photos = the photo-lab envelope
+  (kraft, flap, PRINTS 0 circled, "develop the roll any time" next to
+  + ADD PHOTOS). Photos are shown untouched (full colour).
+- **Cog → Look (host only = root owner, every tense):** Plain / Darkroom
+  tiles; picking one re-skins at once (toast "Darkroom on" / "Back to
+  plain"; snaps back on failure). With Darkroom on: Headline (= the title)
+  and Line under it (optional). Guests' cog is unchanged: only what the
+  host unlocked, never the Look.
+- **Captions:** in the photo viewer, the host gets "+ caption" (or taps the
+  caption to edit); everyone sees it above the author line. Writes go
+  through `set_photo_caption` (host check in the database). The editor
+  sits at the top so the keyboard can't cover it; Escape cancels.
+- **Safe before the SQL:** the look is read in a separate, error-tolerant
+  query, so cards open Plain until the columns exist. Photos already load
+  with `select("*")`, so captions appear the moment the column does.
+- **Fonts:** Permanent Marker, Caveat (700), Space Mono (400/700),
+  self-hosted in `public/fonts/darkroom/` with their licences, declared
+  in `public/index.html`; only downloaded when a Darkroom card is shown.
+- Code: `src/lib/looks.js` (+ 7 tests in `looks.test.js`),
+  `CheckinThreadSheet.js` (nightLook state, setLook / saveTagline /
+  saveHeadline / saveCaption, the Darkroom header/shell/prints, the Look
+  section), `MediaViewer.js` (canCaption / onSaveCaption), `styles.css`
+  (`dr-*` classes only).
+- Checked by rendering the real card against a pretend database (Plain
+  unchanged; Darkroom in each tense; host vs guest settings; viewer
+  captions host vs guest).
 
 ### Dec 16, 2026 · Night looks: the database change (SQL only, no app change yet)
 
