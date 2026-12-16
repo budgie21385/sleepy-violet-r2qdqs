@@ -75,6 +75,40 @@ build:
 - **Shared maps: a place to see yours and switch a link off** (Profile,
   probably). The database supports it already (`revoked`).
 
+## Design direction (Mark, Dec 16): the app should look like the homepage
+
+The homepage (`public/home/index.html`) is the brand. The app (olive
+#455d3b, cream #fdf6f0, Inter) should come to look and feel like it.
+Rules for any chat doing design:
+
+1. **Kit first.** Before touching screens, capture the homepage as a design
+   system: colours (deep green #1a3025, off-white #fdfbf9, lime #90f972,
+   pink #D64FD1), type (League Spartan for UI, League Gothic for big
+   headlines, More Sugar for hand-written notes), buttons, cards, chips,
+   icons, spacing, and how the words sound. Every screen is built from it.
+2. **Journeys, not single screens.** Design what people actually do, start
+   to finish, today's version next to the new one: first open + sign in;
+   find a place on the map, open its card; check in (coming up / now /
+   been); Activity, open a friend's night; your profile and a friend's.
+3. **Restyle the inside, keep how it works.** Same flows, same pop-ups,
+   same places for buttons (lesson, Dec 16: don't invent new ways for
+   things to open). If a flow should change, ask Mark as its own question.
+4. **Canvas first.** Mock it up on a design canvas, Mark reacts, then
+   build. Nothing goes live until Mark says so.
+5. **Small steps.** One area per push (e.g. tab bar + buttons, then cards,
+   then the map), each checked on Mark's phone before the next.
+6. **Show, don't describe.** Screenshots of apps Mark likes are the fastest
+   way to the feel (his scrapbook picture set Darkroom's direction).
+7. **Watch real people.** Field-test with Resha / SayIdo; note where people
+   pause or get lost.
+8. **Write it down.** Settled design decisions go in this section, so every
+   later chat follows them instead of reinventing them.
+9. **Existing laws still hold:** no em-dashes in copy; no logos on forms,
+   modals or sign-in; fixed overlays portal to body; the z-index ladder in
+   CLAUDE.md. Phone first: 390px wide, touch targets 44px+, readable
+   contrast. Night looks (Darkroom) are per-night skins INSIDE the card;
+   the app restyle is the frame around them.
+
 ## How Flanit works: the night (Mark, Dec 16, plain words)
 
 - **One thing: a night.** A check-in, a plan, an event and an album are the
@@ -113,6 +147,12 @@ build:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 16, 2026 · Notes: design direction (app → homepage look)
+
+- New "Design direction" section: Mark wants the app to look like the
+  homepage. Rules for design chats (kit first, journeys, keep how things
+  work, canvas first, small steps). Docs only.
 
 ### Dec 16, 2026 · Darkroom: show the pick at once + clearer "needs SQL" message
 
