@@ -8,11 +8,9 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Run `sql/2026-12-16_night-looks.sql` in Supabase (SQL Editor).** Adds
-  the night's look + "line under it" and photo captions. The Darkroom code
-  is live but does nothing until this runs (cards stay Plain; picking a
-  look or saving a caption shows "Couldn't..."). Safe to run twice. Asked
-  Dec 16.
+- **Try Darkroom on one of your own nights** (cog → Look → Darkroom) and
+  say if anything looks off. Also open: should a past night with no photos
+  be the photo-lab envelope, or just the cream page?
 - **Decide whether to make this repo private.** It is public today, so anyone
   can read the code and its history. A check on Dec 9 found no secret keys in
   the code or in any past commit, so nothing has leaked. Private is safer
@@ -147,6 +145,11 @@ Rules for any chat doing design:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · SQL ran: night looks are live
+
+- Mark ran `sql/2026-12-16_night-looks.sql` (Dec 17 morning). The look,
+  the line under it and photo captions now save. No code change.
 
 ### Dec 16, 2026 · Notes: design direction (app → homepage look)
 
