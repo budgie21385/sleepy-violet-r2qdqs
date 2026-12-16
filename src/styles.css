@@ -82,7 +82,6 @@ body {
 .dr-hand { font-family: 'Caveat', cursive; font-weight: 700; }
 .dr-mono { font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 .dr-paper { background-color: #f4f1ea; }
-.dr-envelope { background-color: #d8b78a; }
 /* The binder strip, Dec 17: wider, punched holes, "OPEN IN DARK ROOM ONLY"
    running up it (Mark's reference). */
 .dr-strip {
@@ -98,7 +97,6 @@ body {
   font: 700 7px 'Space Mono', ui-monospace, monospace; letter-spacing: 0.22em;
   color: rgba(255, 255, 255, 0.78); white-space: nowrap;
 }
-.dr-flap { position: absolute; left: 0; right: 0; top: 0; height: 30px; pointer-events: none; }
 .dr-print {
   background: #f8f6f0; border: none; margin: 0; display: block; text-align: left;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.22);

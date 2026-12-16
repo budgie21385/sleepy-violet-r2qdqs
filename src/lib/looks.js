@@ -23,13 +23,6 @@ export function cleanLine(s, max) {
   return t || null;
 }
 
-// Darkroom has two faces: "paper" (cream sheet, photos as prints) and
-// "envelope" (a PAST night with no photos yet: the photo-lab envelope,
-// PRINTS 0, "develop the roll any time").
-export function darkroomFace(tense, photoCount) {
-  return tense === "past" && !photoCount ? "envelope" : "paper";
-}
-
 const WD = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MO = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const pad = (n) => String(n).padStart(2, "0");

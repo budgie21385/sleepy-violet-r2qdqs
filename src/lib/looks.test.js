@@ -1,7 +1,6 @@
 import {
   normalizeLook,
   cleanLine,
-  darkroomFace,
   clockLabel,
   darkroomStamp,
   darkroomPlaceLine,
@@ -33,13 +32,6 @@ test("host lines are trimmed, capped, and empty means unset", () => {
   expect(cleanLine("   ", TAGLINE_MAX)).toBe(null);
   expect(cleanLine(null, CAPTION_MAX)).toBe(null);
   expect(cleanLine("x".repeat(200), CAPTION_MAX)).toHaveLength(CAPTION_MAX);
-});
-
-test("only a past night with no photos is the envelope", () => {
-  expect(darkroomFace("past", 0)).toBe("envelope");
-  expect(darkroomFace("past", 3)).toBe("paper");
-  expect(darkroomFace("now", 0)).toBe("paper");
-  expect(darkroomFace("coming_up", 0)).toBe("paper");
 });
 
 test("clock labels drop :00 and use AM/PM", () => {

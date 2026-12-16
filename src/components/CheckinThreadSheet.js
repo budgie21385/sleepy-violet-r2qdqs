@@ -23,7 +23,6 @@ import { timeAgoShort, whenAgo, FRESH_MS, nightTense } from "../lib/checkins";
 import {
   normalizeLook,
   cleanLine,
-  darkroomFace,
   darkroomStamp,
   darkroomPlaceLine,
   needsLooksSql,
@@ -1761,7 +1760,6 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // panel: they're tools. Declared here, after photos / pending / trail /
   // nightPeople (TDZ).
   const drOn = nightLook.look === "darkroom";
-  const drFace = darkroomFace(tense, photos.length + pending.length);
   const drStamp = darkroomStamp(tense, thread.timestamp);
   const drPlaces =
     trail.length > 1 ? trail.map((v) => v.name) : [thread.venueName];
@@ -1801,11 +1799,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           first-class object and its view should carry itself like one. */}
       <div
         className={`absolute left-0 right-0 mx-auto max-w-sm flex flex-col rounded-3xl border shadow-2xl overflow-hidden ${
-          drOn
-            ? drFace === "envelope"
-              ? "dr-envelope border-[#b8935f]"
-              : "dr-paper border-[#e3dccf]"
-            : "bg-white border-neutral-100"
+          drOn ? "dr-paper border-[#e3dccf]" : "bg-white border-neutral-100"
         }`}
         style={{
           width: "calc(100% - 1.5rem)",
@@ -1824,37 +1818,20 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             : { bottom: 80, height: "calc(100% - 100px)" }),
         }}
       >
-        {/* DARKROOM shell (Dec 16): the red binder strip on paper, the
-            photo-lab envelope flap on a past night with no photos yet. */}
-        {drOn && drFace === "paper" && (
+        {/* DARKROOM shell (Dec 16): the red binder strip. (The photo-lab
+            envelope for a past night with no photos was retired Dec 17,
+            Mark: "make it just a slim version of when photos are added".) */}
+        {drOn && (
           <span className="dr-strip" aria-hidden="true">
             <span className="dr-strip-text">
               {"OPEN IN DARK ROOM ONLY · ".repeat(24)}
             </span>
           </span>
         )}
-        {drOn && drFace === "envelope" && (
-          <svg
-            className="dr-flap"
-            viewBox="0 0 100 30"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M0 0 L50 27 L100 0"
-              fill="#cda877"
-              stroke="#b8935f"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        )}
         <div
           className={
             drOn
-              ? `relative pl-6 pr-5 ${
-                  drFace === "envelope" ? "pt-9" : "pt-3"
-                } pb-2.5 border-b border-black/10`
+              ? "relative pl-6 pr-5 pt-3 pb-2.5 border-b border-black/10"
               : "px-5 pt-3 pb-2.5 border-b border-neutral-100"
           }
         >
@@ -1866,25 +1843,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   (host's tagline, else the first comment). */}
               {drOn && (
                 <div className="relative">
-                  {drFace === "envelope" && (
-                    <div className="mb-1 flex items-center justify-between pr-2">
-                      <span className="dr-mono text-[10px] font-bold tracking-[0.18em] text-[#4f3b24]">
-                        PHOTO LAB
-                      </span>
-                      <span className="dr-mono flex items-center gap-1.5 text-[9px] tracking-[0.14em] text-[#6e5536]">
-                        PRINTS
-                        <span className="dr-marker relative px-1.5 text-lg leading-none text-[#111]">
-                          0
-                          <span
-                            aria-hidden="true"
-                            className="absolute -inset-x-0.5 -inset-y-1 -rotate-6 rounded-[50%] border-2 border-[#c8321f]"
-                          />
-                        </span>
-                      </span>
-                    </div>
-                  )}
-                  {(drKicker || drStamp.kind === "stamp" ||
-                    (drStamp.kind === "tape" && drFace !== "envelope")) && (
+                  {(drKicker || drStamp.kind !== "none") && (
                     <div className="flex items-center gap-2">
                       {drKicker && (
                         <span className="dr-marker text-[14px] leading-tight text-[#c8321f]">
@@ -1896,7 +1855,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                           {drStamp.text}
                         </span>
                       )}
-                      {drStamp.kind === "tape" && drFace !== "envelope" && (
+                      {drStamp.kind === "tape" && (
                         <span className="dr-mono dr-tape -rotate-3 px-2 py-0.5 text-[10px] font-bold">
                           {drStamp.text}
                         </span>
@@ -1925,16 +1884,10 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                         className="dr-mono mt-1.5 block text-left text-[10.5px] tracking-[0.08em] text-[#4a4a4a] underline decoration-black/20 underline-offset-2"
                       >
                         {drPlaceLine}
-                        {drFace === "envelope" && drStamp.text
-                          ? ` · ${drStamp.text}`
-                          : ""}
                       </button>
                     ) : (
                       <p className="dr-mono mt-1.5 text-[10.5px] tracking-[0.08em] text-[#4a4a4a]">
                         {drPlaceLine}
-                        {drFace === "envelope" && drStamp.text
-                          ? ` · ${drStamp.text}`
-                          : ""}
                       </p>
                     ))}
                   {drLine && (
@@ -2870,21 +2823,11 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           photos.length === 0 &&
           pending.length === 0 && (
             <div className={drOn ? "pl-6 pr-5 pt-3" : "px-5 pt-3"}>
-              {/* Darkroom: same link, dressed as the darkroom button; the
-                  envelope adds its "develop the roll" note (Dec 16). */}
+              {/* Darkroom: same link, dressed as the darkroom button. With
+                  no photos yet the card is just a slim version of the
+                  album (Dec 17). */}
               {drOn ? (
-                <div
-                  className={`flex items-center gap-3 ${
-                    drFace === "envelope"
-                      ? "rounded-md border-2 border-dashed border-[#9c7d52] p-3"
-                      : ""
-                  }`}
-                >
-                  {drFace === "envelope" && (
-                    <span className="dr-hand flex-1 text-[19px] leading-tight text-[#3b2c1b]">
-                      pics on your camera roll? develop the roll any time
-                    </span>
-                  )}
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
@@ -2892,7 +2835,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   >
                     + ADD PHOTOS
                   </button>
-                  {drFace !== "envelope" && tense === "now" && (
+                  {tense === "now" && (
                     <span className="dr-hand text-[19px] text-[#6b665e]">
                       developing...
                     </span>
