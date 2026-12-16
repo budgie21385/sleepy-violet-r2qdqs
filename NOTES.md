@@ -45,7 +45,17 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 Mark's next three topics (Dec 16), each a design conversation before any
 build:
-1. **Different album designs** (how a night's photos look).
+1. **Different album designs** (how a night's photos look). Decided Dec 16:
+   per-night THEMES (a whole look: layout, photo treatment, type,
+   decorations) + a headline and line under it + photo captions; the HOST
+   decides all of it; the same look carries through coming up, now and
+   been; photos are never changed (display only, originals untouched);
+   layouts arrange themselves; today's plain grid stays the default. First
+   two themes: "Darkroom" (prints, B&W + light leaks, marker captions,
+   binder strip; from Mark's scrapbook reference) and "Magazine" (serif
+   masthead, editorial spread, pull quote). Mock-ups on the design canvas:
+   https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei (waiting on Mark's
+   reaction before any build).
 2. **Getting a feed happening** (the Feed tab was discussed Dec 16 and held
    back for now: Activity = about you, Feed = what friends are up to; risk
    of an empty feed with few users, so mix in filler and keep Map as the
