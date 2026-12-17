@@ -16,10 +16,11 @@ const lbl =
   "text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b665e]";
 
 // FRIENDS card (Mark, Dec 17: "regardless of whether someone has added top
-// friends, their friend list should show"). Top friends on top when they've
-// picked some; their friends row always shows below (you first, then
-// mutuals, as the See all list sorts them), skipping anyone already in the
-// top row. `friends` is the friends_of() list ProfileLookupScreen already
+// friends, their friend list should show", then "should be combined"): ONE
+// header ("Resha's top friends · See all 15 friends ›", like your own
+// profile's shelf) and ONE sideways row: top friends first (#1 gold ring,
+// "you're #N"), then the rest of their friends (you first, then mutuals, as
+// the See all list sorts them). `friends` is the friends_of() list ProfileLookupScreen already
 // loads (null while loading).
 const ROW_MAX = 10;
 export function TheirFriends({ topIds, friends, viewerId, ownerFirst, onOpenProfile, onSeeAll }) {
@@ -56,103 +57,83 @@ export function TheirFriends({ topIds, friends, viewerId, ownerFirst, onOpenProf
   const first = (p) =>
     p.id === viewerId ? "You" : (p.display_name || p.username || "Someone").split(" ")[0];
 
+  const person = (p, rank) => {
+    const me = p.id === viewerId;
+    return (
+      <button
+        key={p.id}
+        type="button"
+        onClick={() => !me && onOpenProfile?.(p.id)}
+        className="relative flex w-14 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
+      >
+        {me && rank != null && (
+          <span className="dr-hand absolute -top-4 left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap text-[15px] text-[#c8321f]">
+            you're #{rank + 1}
+          </span>
+        )}
+        <span
+          className="rounded-full"
+          style={
+            rank === 0
+              ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px #e0b23c" }
+              : undefined
+          }
+        >
+          <FriendAvatar profile={p} />
+        </span>
+        <span
+          className={`w-full truncate text-center text-[11px] ${
+            me ? "font-semibold text-neutral-900" : "text-neutral-700"
+          }`}
+        >
+          {first(p)}
+        </span>
+      </button>
+    );
+  };
+
   return (
     <div className="mb-3 rounded-2xl border border-[#efe8dc] bg-white px-2.5 pb-2.5 pt-3">
-      {topList.length > 0 && (
-        <>
-          <p className={`${lbl} mb-4 px-1`}>{ownerFirst}'s top friends</p>
-          <div className="flex justify-around">
-            {topList.map((p, i) => {
-              const me = p.id === viewerId;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => !me && onOpenProfile?.(p.id)}
-                  className="relative flex w-16 flex-col items-center gap-1 active:scale-95 transition"
-                >
-                  {me && (
-                    <span className="dr-hand absolute -top-4 left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap text-[15px] text-[#c8321f]">
-                      you're #{i + 1}
-                    </span>
-                  )}
-                  <span
-                    className="rounded-full"
-                    style={
-                      i === 0
-                        ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px #e0b23c" }
-                        : undefined
-                    }
-                  >
-                    <FriendAvatar profile={p} />
-                  </span>
-                  <span
-                    className={`w-full truncate text-center text-[11px] ${
-                      me ? "font-semibold text-neutral-900" : "text-neutral-700"
-                    }`}
-                  >
-                    {first(p)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
-      {total !== null && total > 0 && (
-        <div className={topList.length > 0 ? "mt-3 border-t border-[#f3eee6] pt-3" : ""}>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <p className={lbl}>
-              {topList.length > 0 ? "Friends" : `${ownerFirst}'s friends`} · {total}
-            </p>
-            {onSeeAll && (
-              <button
-                type="button"
-                onClick={onSeeAll}
-                className="text-xs font-medium text-[#455d3b]"
-              >
-                See all ›
-              </button>
-            )}
-          </div>
-          {shown.length > 0 && (
-            <div className="-mx-1 flex gap-1 overflow-x-auto overscroll-x-contain px-1 pb-0.5">
-              {shown.map((p) => {
-                const me = p.id === viewerId;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => !me && onOpenProfile?.(p.id)}
-                    className="flex w-14 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
-                  >
-                    <FriendAvatar profile={p} small />
-                    <span
-                      className={`w-full truncate text-center text-[10px] ${
-                        me ? "font-semibold text-neutral-900" : "text-neutral-600"
-                      }`}
-                    >
-                      {first(p)}
-                    </span>
-                  </button>
-                );
-              })}
-              {more > 0 && onSeeAll && (
-                <button
-                  type="button"
-                  onClick={onSeeAll}
-                  className="flex w-14 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f3eee6] text-[11px] font-semibold text-[#455d3b]">
-                    +{more}
-                  </span>
-                  <span className="text-[10px] text-neutral-500">more</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      <div className="mb-1 flex items-center justify-between px-1">
+        <p className={lbl}>
+          {ownerFirst}'s {topList.length > 0 ? "top friends" : "friends"}
+        </p>
+        {onSeeAll && total > 0 && (
+          <button
+            type="button"
+            onClick={onSeeAll}
+            className="text-xs font-medium text-[#455d3b]"
+          >
+            See all {total} friend{total === 1 ? "" : "s"} ›
+          </button>
+        )}
+      </div>
+      {/* ONE row (Mark: "should be combined"): top friends lead, then the
+          rest of their friends carry on sideways. pt-5 when you're in the
+          top keeps "you're #N" inside the scroll box; pt-2 fits the ring. */}
+      <div
+        className={`-mx-1 flex items-start gap-1.5 overflow-x-auto overscroll-x-contain px-2 pb-0.5 ${
+          topList.some((p) => p.id === viewerId) ? "pt-5" : "pt-2"
+        }`}
+      >
+        {topList.map((p, i) => person(p, i))}
+        {topList.length > 0 && shown.length > 0 && (
+          <span aria-hidden className="mx-1 mt-2 h-6 w-px shrink-0 bg-[#e0d8ca]" />
+        )}
+        {shown.map((p) => person(p, null))}
+        {more > 0 && onSeeAll && (
+          <button
+            type="button"
+            onClick={onSeeAll}
+            className="flex w-14 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3eee6] text-xs font-semibold text-[#455d3b]">
+              +{more}
+            </span>
+            <span className="text-[11px] text-neutral-500">more</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -149,6 +149,13 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · Friend profile: top friends + friends in ONE section
+
+- Mark: the two sections "should be combined". `TheirFriends` is now one
+  header ("Resha's top friends", or "Resha's friends" when none picked,
+  with "See all N friends ›" like your own profile's shelf) and one
+  sideways row: top friends first, a hairline, then everyone else.
+
 ### Dec 17, 2026 · Friend profile: friends always show
 
 - Mark: "regardless of whether someone has added top friends, their friend
