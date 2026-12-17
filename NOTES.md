@@ -226,6 +226,20 @@ The steps, in order:
 
 ## Log
 
+### Dec 17, 2026 · End all "Still deciding" sessions
+
+- Mark: "we need a way that we can end all sessions that are still
+  deciding". Your profile's Coming up now has "End all N" above the Still
+  deciding cards (only sessions YOU started; inline confirm, "End them" /
+  "Keep them"). Ending sets `match_sessions.status = 'closed'` (already
+  allowed by the table's check, and the dead-link guard treats it as over:
+  nobody can join or swipe) and stops any running clock (expires_at → now).
+- Still deciding no longer shows closed sessions, and sessions you only
+  JOINED drop off once their clock runs out (only the host has anything
+  left to decide). Sessions screen says "Ended, nothing picked" for them.
+- `api/cron.js` time's-up push skips closed sessions, so ending a batch
+  doesn't send you a pile of "Time's up" pushes. No SQL.
+
 ### Dec 17, 2026 · Your profile: no "Account / Profile" title
 
 - Mark: "do we need the words account and profile up the top of the

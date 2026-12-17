@@ -279,11 +279,15 @@ export function ProfileNights({
   onOpenThread,
   onOpenSession, // own profile only: still-deciding / decided sessions
   refreshSignal = 0,
+  showToast,
 }) {
   const isMe = !!subjectId && subjectId === viewerId;
   const meName = isMe ? "You" : subjectName;
   const [coming, setComing] = useState(null);
   const [sessions, setSessions] = useState([]);
+  // END ALL (Dec 17, Mark: "we need a way that we can end all sessions that
+  // are still deciding"): idle | confirm | busy.
+  const [endAll, setEndAll] = useState("idle");
   const [decidedPlans, setDecidedPlans] = useState([]);
   const [past, setPast] = useState([]);
   const [hasMore, setHasMore] = useState(true);
@@ -372,9 +376,10 @@ export function ProfileNights({
           await Promise.all([
             supabase
               .from("match_sessions")
-              .select("id, mode, created_at, decided_venue_id")
+              .select("id, mode, created_at, decided_venue_id, expires_at, host_user_id")
               .eq("host_user_id", subjectId)
               .is("decided_venue_id", null)
+              .neq("status", "closed")
               .gte("created_at", sinceIso)
               .order("created_at", { ascending: false })
               .limit(10),
@@ -399,9 +404,10 @@ export function ProfileNights({
           const [{ data: js }, { data: jd }] = await Promise.all([
             supabase
               .from("match_sessions")
-              .select("id, mode, created_at, decided_venue_id")
+              .select("id, mode, created_at, decided_venue_id, expires_at, host_user_id")
               .in("id", joinIds)
               .is("decided_venue_id", null)
+              .neq("status", "closed")
               .gte("created_at", sinceIso)
               .limit(10),
             supabase
@@ -412,7 +418,14 @@ export function ProfileNights({
               .gte("decided_for", nowIso)
               .limit(10),
           ]);
-          joined = js || [];
+          // A guest's part ends when the clock does: only the HOST still has
+          // something to decide after time's up (Dec 17).
+          joined = (js || []).filter(
+            (s) =>
+              s.host_user_id === subjectId ||
+              !s.expires_at ||
+              new Date(s.expires_at).getTime() > Date.now()
+          );
           joinedDecided = jd || [];
         }
         const sS = new Set();
@@ -539,6 +552,43 @@ export function ProfileNights({
   }, [hasMore, loadingMore, loadPage, past.length]);
 
   const items = withMonthBreaks(past, new Date(), (n) => nightTense(n.created_at) === "now");
+  // Sessions YOU host can be ended; ones you only joined end with their host.
+  const hostedDeciding = isMe ? sessions.filter((s) => s.host_user_id === subjectId) : [];
+
+  // status 'closed' = over without a pick (allowed by the table's check;
+  // the dead-link guard already treats it as over, so nobody can join or
+  // swipe). Running clocks also stop now, so every device shows it ended.
+  async function endAllDeciding() {
+    const ids = hostedDeciding.map((s) => s.id);
+    if (!ids.length) return;
+    setEndAll("busy");
+    const nowIso = new Date().toISOString();
+    const running = hostedDeciding
+      .filter((s) => s.expires_at && new Date(s.expires_at).getTime() > Date.now())
+      .map((s) => s.id);
+    const { error } = await supabase
+      .from("match_sessions")
+      .update({ status: "closed" })
+      .in("id", ids)
+      .eq("host_user_id", subjectId)
+      .is("decided_venue_id", null);
+    if (!error && running.length) {
+      await supabase
+        .from("match_sessions")
+        .update({ expires_at: nowIso })
+        .in("id", running)
+        .eq("host_user_id", subjectId);
+    }
+    setEndAll("idle");
+    if (error) {
+      console.error("End all sessions failed:", error);
+      showToast?.("Couldn't end them. Try again.");
+      return;
+    }
+    const gone = new Set(ids);
+    setSessions((prev) => prev.filter((s) => !gone.has(s.id)));
+    showToast?.(ids.length === 1 ? "Ended" : `Ended ${ids.length}`);
+  }
   const hasComing =
     (coming && coming.length > 0) || sessions.length > 0 || decidedPlans.length > 0;
 
@@ -569,6 +619,47 @@ export function ProfileNights({
                 <Chevron />
               </button>
             ))}
+            {hostedDeciding.length > 0 &&
+              (endAll === "idle" ? (
+                <div className="-mb-1 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setEndAll("confirm")}
+                    className="fl-display px-1 py-1 text-[13px] font-bold text-[#1a3025]/70 underline underline-offset-2"
+                  >
+                    {hostedDeciding.length === 1
+                      ? sessions.length > 1 ? "End yours" : "End it"
+                      : `End all ${hostedDeciding.length}${sessions.length > hostedDeciding.length ? " of yours" : ""}`}
+                  </button>
+                </div>
+              ) : (
+                <div className={`px-3.5 py-3 ${FL_PANEL}`}>
+                  <p className="text-[13px] leading-snug text-[#1a3025]">
+                    {hostedDeciding.length === 1
+                      ? "End the one you started?"
+                      : `End the ${hostedDeciding.length} you started?`}{" "}
+                    Nobody can add picks, and {hostedDeciding.length === 1 ? "it comes" : "they come"} off here.
+                  </p>
+                  <div className="mt-2.5 flex gap-2">
+                    <button
+                      type="button"
+                      disabled={endAll === "busy"}
+                      onClick={endAllDeciding}
+                      className="fl-display flex-1 rounded-full bg-[#1a3025] py-2 text-[13px] font-bold text-white active:scale-95 transition disabled:opacity-60"
+                    >
+                      {endAll === "busy" ? "Ending…" : hostedDeciding.length === 1 ? "End it" : "End them"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={endAll === "busy"}
+                      onClick={() => setEndAll("idle")}
+                      className="fl-display flex-1 rounded-full py-2 text-[13px] font-bold text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.3)] active:scale-95 transition"
+                    >
+                      Keep them
+                    </button>
+                  </div>
+                </div>
+              ))}
             {sessions.map((s) => (
               <button
                 key={`s_${s.id}`}

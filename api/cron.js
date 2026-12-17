@@ -238,6 +238,8 @@ export default async function handler(req, res) {
       .select("id, host_user_id, expires_at, decided_venue_id, mode")
       .eq("mode", "concurrent")
       .is("decided_venue_id", null)
+      // Ended by the host ("End all", Dec 17): no "time's up" push.
+      .neq("status", "closed")
       .gte("expires_at", expFrom)
       .lte("expires_at", now.toISOString())
       .limit(50);

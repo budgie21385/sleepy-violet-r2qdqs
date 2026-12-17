@@ -6784,6 +6784,7 @@ function ProfileTab({
           onOpenThread={onOpenThread}
           onOpenSession={onOpenSession}
           refreshSignal={beenRefresh}
+          showToast={showToast}
         />
       </div>
 
@@ -7664,7 +7665,9 @@ function SessionsScreen({ venues, userId, savedIds, onSave, onUnsave, onHide, on
                           Date.now() > new Date(s.expires_at).getTime();
                         return (
                           <p className="text-xs text-neutral-500 truncate">
-                            {!ended
+                            {s.status === "closed"
+                              ? "Ended, nothing picked"
+                              : !ended
                               ? "Still running"
                               : s.isHost
                               ? "Nothing locked in, it's your call"
