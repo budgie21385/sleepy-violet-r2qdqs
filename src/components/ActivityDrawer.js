@@ -115,7 +115,7 @@ function DismissableRow({ canDismiss, onDismiss, children }) {
     <div className="relative overflow-hidden" style={{ touchAction: "pan-y" }}>
       {/* The reveal behind the card — light red (Mark's call). */}
       {dx < -8 && (
-        <div className="absolute inset-0 flex items-center justify-end rounded-2xl bg-red-100 pr-5 text-xs font-medium text-red-500">
+        <div className="absolute inset-0 flex items-center justify-end rounded-2xl bg-[#b3261e]/10 pr-5 text-xs font-medium text-[#b3261e]">
           Dismiss
         </div>
       )}
@@ -2282,7 +2282,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
   const body = (
     <>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold tracking-tight">Activity</h2>
+        <h2 className="fl-display text-[44px] font-black leading-none tracking-tight">Activity</h2>
         <div className="flex items-center gap-2">
           {/* Clear all (Aug, Mark: "a way to dismiss notifications") —
               sweeps everything dismissable; unanswered asks (tier 0) stay. */}
@@ -2296,7 +2296,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
                     .map((i) => i.id)
                 )
               }
-              className="text-xs font-medium text-neutral-500 hover:text-neutral-700 px-2 py-1"
+              className="text-[13px] font-bold text-[#1a3025] px-2 py-1"
             >
               Clear all
             </button>
@@ -2306,7 +2306,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:bg-neutral-100"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#1a3025]/75 hover:bg-[#1a3025]/[0.06]"
             >
               <X size={18} />
             </button>
@@ -2315,24 +2315,24 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
       </div>
 
       {pushPrompt && (
-        <div className="w-full rounded-2xl bg-[#edf2eb] border border-[#cdd9c6] p-3 flex items-center gap-3 mb-3">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#455d3b] text-white text-base">
+        <div className="w-full rounded-[18px] bg-[#90f972] p-3 flex items-center gap-3 mb-3">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a3025] text-[#90f972] text-base">
             🔔
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-[#2f3f29]">
+            <p className="text-sm font-medium text-[#1a3025]">
               Turn on notifications
             </p>
-            <p className="text-[11px] text-[#455d3b]">
+            <p className="text-[11px] text-[#1a3025]">
               {pushPrompt === "need-install"
-                ? "Add Flanit to your home screen first — then friends' reactions and check-ins reach you"
+                ? "Add Flanit to your home screen first. Then friends' reactions and check-ins reach you"
                 : "Know when friends react, comment or check you in"}
             </p>
           </div>
           {pushPrompt === "need-install" ? (
             <a
               href="/install"
-              className="shrink-0 rounded-full bg-[#455d3b] text-white text-xs font-medium px-3 py-1.5"
+              className="shrink-0 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-9 px-3.5 active:scale-95 transition"
             >
               How
             </a>
@@ -2350,7 +2350,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
                   showToast?.("Couldn't turn those on");
                 }
               }}
-              className="shrink-0 rounded-full bg-[#455d3b] text-white text-xs font-medium px-3 py-1.5"
+              className="shrink-0 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-9 px-3.5 active:scale-95 transition"
             >
               Turn on
             </button>
@@ -2364,7 +2364,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
                 localStorage.setItem("flanit_push_prompt_dismissed", "1");
               } catch {}
             }}
-            className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-neutral-400 hover:bg-white"
+            className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[#1a3025]/60 hover:bg-white"
           >
             <X size={14} />
           </button>
@@ -2375,29 +2375,29 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
         <button
           type="button"
           onClick={onFinishProfile}
-          className="w-full text-left rounded-2xl bg-[#edf2eb] border border-[#cdd9c6] p-3 flex items-center gap-3 mb-3 active:scale-[0.99] transition"
+          className="w-full text-left rounded-[18px] bg-[#90f972] p-3 flex items-center gap-3 mb-3 active:scale-[0.99] transition"
         >
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#455d3b] text-white">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a3025] text-[#90f972]">
             <UserPlus size={16} />
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-[#2f3f29]">Finish your profile</p>
-            <p className="text-[11px] text-[#455d3b]">
+            <p className="text-sm font-medium text-[#1a3025]">Finish your profile</p>
+            <p className="text-[11px] text-[#1a3025]">
               Add a username and photo so friends recognise you
             </p>
           </div>
-          <span className="text-[#455d3b] text-lg leading-none shrink-0">›</span>
+          <span className="text-[#1a3025] text-lg leading-none shrink-0">›</span>
         </button>
       )}
 
       {items === null && (
-        <p className="text-sm text-neutral-500 text-center py-8">Loading…</p>
+        <p className="text-sm text-[#1a3025]/75 text-center py-8">Loading…</p>
       )}
 
       {items !== null && items.length === 0 && !profileIncomplete && (
-        <div className="rounded-3xl bg-white p-6 shadow-sm border border-neutral-100 text-center">
-          <p className="text-sm text-neutral-600">Nothing here yet.</p>
-          <p className="text-xs text-neutral-500 mt-1">
+        <div className="rounded-[18px] bg-white p-6 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] text-center">
+          <p className="text-sm text-[#1a3025]/75">Nothing here yet.</p>
+          <p className="text-xs text-[#1a3025]/75 mt-1">
             Friend requests and people from your sessions show up here.
           </p>
         </div>
@@ -2405,7 +2405,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
 
       {newItems.length > 0 && (
         <>
-          <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2 px-1">
+          <p className="fl-display text-base font-bold leading-none text-[#d64fd1] uppercase tracking-[0.1em] mb-2.5 px-1">
             New
           </p>
           <div className="space-y-2 mb-4">
@@ -2449,7 +2449,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
 
       {earlierItems.length > 0 && (
         <>
-          <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2 px-1">
+          <p className="fl-display text-base font-bold leading-none text-[#d64fd1] uppercase tracking-[0.1em] mb-2.5 px-1">
             Earlier
           </p>
           <div className="space-y-2">
@@ -2494,7 +2494,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
         <button
           type="button"
           onClick={() => setVisibleCount((c) => c + 20)}
-          className="mt-3 w-full rounded-full border border-neutral-200 bg-white py-2.5 text-xs font-medium text-neutral-600 active:scale-[0.99] transition"
+          className="fl-display mt-3 w-full rounded-full bg-white pb-[10px] pt-[13px] text-sm font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-[0.99] transition"
         >
           Show {hiddenCount} more
         </button>
@@ -2529,8 +2529,8 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
 
   if (asTab) {
     return (
-      <div className="min-h-screen bg-[#fdf6f0] pb-28">
-        <div className="p-4 max-w-md mx-auto">{body}</div>
+      <div className="fl-body min-h-screen bg-[#fdfbf9] pb-28 text-[#1a3025]">
+        <div className="px-5 pt-5 pb-4 max-w-md mx-auto">{body}</div>
       </div>
     );
   }
@@ -2543,7 +2543,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
         onClick={onClose}
         className="fixed inset-0 z-[3490] bg-black/25"
       />
-      <div className="fixed top-0 right-0 bottom-0 z-[3500] w-[78%] max-w-sm bg-[#fdf6f0] overflow-y-auto shadow-xl">
+      <div className="fixed top-0 right-0 bottom-0 z-[3500] w-[78%] max-w-sm fl-body bg-[#fdfbf9] text-[#1a3025] overflow-y-auto shadow-xl">
         <div className="p-4">{body}</div>
       </div>
     </>
@@ -2560,11 +2560,13 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
   const whenSuffix = when ? ` \u00b7 ${when}` : "";
   const name = item.profile?.display_name || "Someone";
   const handle = item.profile?.username ? `@${item.profile.username}` : "";
-  const bg = isNew ? "bg-[#455d3b]/8" : "bg-white";
+  // RESTYLE (Dec 17): new rows are white with a lime dot (fl-act-new in
+  // styles.css); earlier ones sit quieter on the paper.
+  const bg = isNew ? "fl-act-new bg-white" : "bg-[#fdfbf9]";
 
   if (item.kind === "request_received") {
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
         <button
           type="button"
           onClick={() => onOpenProfile?.(item.otherId)}
@@ -2572,11 +2574,11 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         >
           <FriendAvatar profile={item.profile} small />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
-              <strong className="font-medium">{name}</strong> sent you a friend request
+            <p className="text-sm text-[#1a3025]">
+              <strong className="font-bold">{name}</strong> sent you a friend request
             </p>
             {handle && (
-              <p className="text-[11px] text-neutral-500 truncate">{handle}{whenSuffix}</p>
+              <p className="text-[11px] text-[#1a3025]/75 truncate">{handle}{whenSuffix}</p>
             )}
           </div>
         </button>
@@ -2585,7 +2587,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onAccept}
-            className="flex-1 rounded-full bg-[#455d3b] text-white text-xs font-medium py-2 disabled:opacity-50"
+            className="flex-1 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-11 disabled:opacity-50"
           >
             Accept
           </button>
@@ -2593,7 +2595,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onDecline}
-            className="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 disabled:opacity-50"
+            className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-white text-xl leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
           >
             Decline
           </button>
@@ -2607,18 +2609,18 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => onOpenProfile?.(item.otherId)}
-        className={`w-full rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 text-left hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 text-left active:scale-[0.99] transition`}
       >
         <FriendAvatar profile={item.profile} small />
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{name}</strong> accepted your friend request
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{name}</strong> accepted your friend request
           </p>
           {handle && (
-            <p className="text-[11px] text-neutral-500 truncate">{handle}{whenSuffix}</p>
+            <p className="text-[11px] text-[#1a3025]/75 truncate">{handle}{whenSuffix}</p>
           )}
         </div>
-        <Check size={16} className="text-[#455d3b]" />
+        <Check size={16} className="text-[#1a3025]" />
       </button>
     );
   }
@@ -2628,7 +2630,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => window.location.assign(`/s/${item.sessionId}`)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
         {item.avatar ? (
           <img
@@ -2637,21 +2639,21 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             className="h-9 w-9 shrink-0 rounded-full object-cover"
           />
         ) : (
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#455d3b] text-white">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a3025] text-[#90f972]">
             <UserPlus size={16} />
           </span>
         )}
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{item.inviterName}</strong> invited you to a session
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{item.inviterName}</strong> invited you to a session
           </p>
           {/* No session name — it's GENERATED ("Right now"), never typed
               (July 31 rule; the drawer was the last surface leaking it). */}
-          <p className="text-[11px] text-neutral-500 truncate">
+          <p className="text-[11px] text-[#1a3025]/75 truncate">
             Tap to join{whenSuffix}
           </p>
         </div>
-        <span className="text-neutral-400 text-lg leading-none shrink-0">›</span>
+        <span className="text-[#1a3025]/60 text-lg leading-none shrink-0">›</span>
       </button>
     );
   }
@@ -2661,20 +2663,20 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => onOpenSession?.(item.sessionId)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#edf2eb] text-[#455d3b]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025]">
           <Check size={16} />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{item.guestName}</strong> sent their picks
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{item.guestName}</strong> sent their picks
           </p>
-          <p className="text-[11px] text-neutral-500 truncate">
+          <p className="text-[11px] text-[#1a3025]/75 truncate">
             See if there's a match{whenSuffix}
           </p>
         </div>
-        <span className="text-neutral-400 text-lg leading-none shrink-0">›</span>
+        <span className="text-[#1a3025]/60 text-lg leading-none shrink-0">›</span>
       </button>
     );
   }
@@ -2684,21 +2686,21 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => onOpenSession?.(item.sessionId)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f0e6dc] text-[#6b5f54]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025]">
           <Clock size={16} />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            Time's up on <strong className="font-medium">your session</strong>
+          <p className="text-sm text-[#1a3025]">
+            Time's up on <strong className="font-bold">your session</strong>
           </p>
-          <p className="text-[11px] text-neutral-500 truncate">
-            {item.submitted} of {item.expected} sent picks — see the results
+          <p className="text-[11px] text-[#1a3025]/75 truncate">
+            {item.submitted} of {item.expected} sent picks · see the results
             {whenSuffix}
           </p>
         </div>
-        <span className="text-neutral-400 text-lg leading-none shrink-0">›</span>
+        <span className="text-[#1a3025]/60 text-lg leading-none shrink-0">›</span>
       </button>
     );
   }
@@ -2711,24 +2713,24 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         // results list with the pick pinned + highlighted and the plan's
         // time/date banner above it. Where + when in one view.
         onClick={() => onOpenSession?.(item.sessionId)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#edf2eb] text-[#455d3b]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025]">
           <MapPin size={16} />
         </span>
         <div className="flex-1 min-w-0">
           {/* "[Host] has decided" (Mark, Aug 20) — the decision has an
               author; falls back cleanly when the profile can't resolve. */}
-          <p className="text-sm text-neutral-900">
+          <p className="text-sm text-[#1a3025]">
             {item.hostName ? (
               <>
-                <strong className="font-medium">{item.hostName}</strong> has
-                decided — you're going to{" "}
+                <strong className="font-bold">{item.hostName}</strong> has
+                decided · you're going to{" "}
               </>
             ) : (
               <>You're going to </>
             )}
-            <strong className="font-medium">{item.venueName}</strong>
+            <strong className="font-bold">{item.venueName}</strong>
           </p>
           {/* The plan's when leads the detail line (Aug 1 — a scheduled plan
               without its time told the recipient nothing actionable). Only
@@ -2737,7 +2739,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
           {/* No session name here either — generated, never typed. The
               plan's when shows whenever it's stored (Aug 20, Mark: the
               decide moment IS the when for a right-now plan). */}
-          <p className="text-[11px] text-neutral-500 truncate">
+          <p className="text-[11px] text-[#1a3025]/75 truncate">
             {item.decidedFor
               ? `${new Date(item.decidedFor).toLocaleDateString("en-AU", {
                   weekday: "short",
@@ -2751,7 +2753,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             {whenSuffix}
           </p>
         </div>
-        <span className="text-neutral-400 text-lg leading-none shrink-0">›</span>
+        <span className="text-[#1a3025]/60 text-lg leading-none shrink-0">›</span>
       </button>
     );
   }
@@ -2766,18 +2768,18 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => onOpenSession?.(item.sessionId)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#455d3b] text-white">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a3025] text-[#90f972]">
           <MapPin size={16} />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
+          <p className="text-sm text-[#1a3025]">
             You're going to{" "}
-            <strong className="font-medium">{item.venueName}</strong>{" "}
+            <strong className="font-bold">{item.venueName}</strong>{" "}
             {evening ? "tonight" : "today"}
           </p>
-          <p className="text-[11px] text-[#455d3b]">
+          <p className="text-[11px] text-[#1a3025]">
             {t.toLocaleTimeString("en-AU", {
               hour: "numeric",
               minute: "2-digit",
@@ -2785,7 +2787,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             · tap to open
           </p>
         </div>
-        <span className="text-neutral-400 text-lg leading-none shrink-0">›</span>
+        <span className="text-[#1a3025]/60 text-lg leading-none shrink-0">›</span>
       </button>
     );
   }
@@ -2799,7 +2801,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
     const isPlan = tagWhen.getTime() > Date.now();
     const fresh = Date.now() - tagWhen.getTime() < 3 * 60 * 60 * 1000;
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
         <button
           type="button"
           onClick={() => onOpenProfile?.(item.otherId)}
@@ -2807,14 +2809,14 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         >
           <FriendAvatar profile={item.profile} small />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
-              <strong className="font-medium">{name}</strong>{" "}
+            <p className="text-sm text-[#1a3025]">
+              <strong className="font-bold">{name}</strong>{" "}
               {isPlan ? "invited you to" : "checked you in at"}{" "}
-              <strong className="font-medium">{item.venueName}</strong>
+              <strong className="font-bold">{item.venueName}</strong>
               {item.label ? ` · ${item.label}` : ""}
             </p>
             {isPlan && (
-              <p className="text-[11px] font-medium text-[#455d3b]">
+              <p className="text-[11px] font-medium text-[#1a3025]">
                 🗓{" "}
                 {tagWhen.toLocaleDateString("en-AU", {
                   weekday: "short",
@@ -2830,7 +2832,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             )}
           </div>
         </button>
-        <p className="mb-2.5 px-0.5 text-[11px] text-neutral-500">
+        <p className="mb-2.5 px-0.5 text-[11px] text-[#1a3025]/75">
           {isPlan
             ? "Say you're in and the plan lands in your Next list."
             : `Accept and it's on your Been list too. Add your photos and videos. Decline takes your name off ${name}'s check-in.`}
@@ -2840,7 +2842,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onAcceptTag}
-            className="flex-1 rounded-full bg-[#455d3b] text-white text-xs font-medium py-2 disabled:opacity-50"
+            className="flex-1 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-11 disabled:opacity-50"
           >
             {isPlan ? "I'm in" : fresh ? "I'm here" : "Accept"}
           </button>
@@ -2848,7 +2850,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onRemoveTag}
-            className="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 disabled:opacity-50"
+            className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-white text-xl leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
           >
             {isPlan ? "Can't make it" : "Decline"}
           </button>
@@ -2859,10 +2861,10 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
 
   if (item.kind === "meet_people") {
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3`}>
-        <p className="mb-2 text-sm text-neutral-900">
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
+        <p className="mb-2 text-sm text-[#1a3025]">
           You were at{" "}
-          <strong className="font-medium">{item.venueName}</strong> — add the
+          <strong className="font-bold">{item.venueName}</strong> · add the
           people from it{whenSuffix}
         </p>
         <div className="space-y-2">
@@ -2874,12 +2876,12 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
                 className="flex flex-1 min-w-0 items-center gap-2.5 text-left"
               >
                 <FriendAvatar profile={p.profile} small />
-                <span className="truncate text-sm text-neutral-800">
+                <span className="truncate text-sm text-[#1a3025]">
                   {p.profile?.display_name || "Someone"}
                 </span>
               </button>
               {p.rel === "friend" ? (
-                <span className="shrink-0 text-[11px] font-medium text-neutral-400">
+                <span className="shrink-0 text-[11px] font-medium text-[#1a3025]/60">
                   Friends ✓
                 </span>
               ) : (
@@ -2891,7 +2893,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
                       ? onAcceptAnyFriend?.(p.id)
                       : onAddAnyFriend?.(p.id)
                   }
-                  className="shrink-0 rounded-full bg-[#455d3b] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50 active:scale-95 transition"
+                  className="shrink-0 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-9 px-3.5 disabled:opacity-50 active:scale-95 transition"
                 >
                   {p.rel === "pending_in"
                     ? "Accept"
@@ -2909,7 +2911,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
 
   if (item.kind === "guest_upload") {
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
         <button
           type="button"
           onClick={() =>
@@ -2928,13 +2930,13 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         >
           <FriendAvatar profile={item.profile} small />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
-              <strong className="font-medium">{name}</strong> added{" "}
+            <p className="text-sm text-[#1a3025]">
+              <strong className="font-bold">{name}</strong> added{" "}
               {item.count === 1 ? "a photo" : `${item.count} photos`} to your
               check-in at{" "}
-              <strong className="font-medium">{item.venueName}</strong>
+              <strong className="font-bold">{item.venueName}</strong>
             </p>
-            <p className="text-[11px] text-[#455d3b]">Tap to see{whenSuffix}</p>
+            <p className="text-[11px] text-[#1a3025]">Tap to see{whenSuffix}</p>
           </div>
         </button>
       </div>
@@ -2943,7 +2945,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
 
   if (item.kind === "venue_share") {
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
         <button
           type="button"
           onClick={() => item.venueObj && onOpenVenue?.(item.venueObj)}
@@ -2951,12 +2953,12 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         >
           <FriendAvatar profile={item.profile} small />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
-              <strong className="font-medium">{name}</strong> shared{" "}
-              <strong className="font-medium">{item.venueName}</strong> with
+            <p className="text-sm text-[#1a3025]">
+              <strong className="font-bold">{name}</strong> shared{" "}
+              <strong className="font-bold">{item.venueName}</strong> with
               you
             </p>
-            <p className="text-[11px] text-[#455d3b]">Tap to have a look{whenSuffix}</p>
+            <p className="text-[11px] text-[#1a3025]">Tap to have a look{whenSuffix}</p>
           </div>
         </button>
       </div>
@@ -2971,7 +2973,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       item.showLive !== false &&
       Date.now() - new Date(item.timestamp).getTime() < 3 * 60 * 60 * 1000;
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3`}>
         <button
           type="button"
           onClick={() =>
@@ -2990,19 +2992,19 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         >
           <FriendAvatar profile={item.profile} small />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
-              <strong className="font-medium">{name}</strong>{" "}
+            <p className="text-sm text-[#1a3025]">
+              <strong className="font-bold">{name}</strong>{" "}
               {fresh ? "is at" : "checked in at"}{" "}
-              <strong className="font-medium">{item.venueName}</strong>
+              <strong className="font-bold">{item.venueName}</strong>
               {item.label ? ` · ${item.label}` : ""}
               {item.withNames && item.withNames.length > 0
                 ? ` · with ${item.withNames.join(", ")}`
                 : ""}
             </p>
             {fresh ? (
-              <p className="text-[11px] text-[#455d3b]">Right now · tap to open</p>
+              <p className="mt-1 inline-block rounded-full bg-[#90f972] px-2 py-[2px] text-[11px] font-bold text-[#1a3025]">Right now · tap to open</p>
             ) : (
-              when && <p className="text-[11px] text-neutral-400">{when}</p>
+              when && <p className="text-[11px] text-[#1a3025]/60">{when}</p>
             )}
           </div>
         </button>
@@ -3021,7 +3023,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
               timestamp: item.timestamp,
             })
           }
-          className="shrink-0 flex items-center gap-1 rounded-full border border-neutral-200 px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 active:scale-95 transition"
+          className="shrink-0 flex items-center gap-1 rounded-full border border-[#1a3025]/20 px-2.5 py-1.5 text-xs font-medium text-[#1a3025]/75 hover:bg-[#fdfbf9] active:scale-95 transition"
         >
           <MessageCircle size={14} />
           {item.commentCount > 0 ? item.commentCount : ""}
@@ -3047,18 +3049,18 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             timestamp: item.checkinTimestamp || item.timestamp,
           })
         }
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
         <FriendAvatar profile={item.profile} small />
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{name}</strong> commented on your{" "}
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{name}</strong> commented on your{" "}
             {item.photoId ? "photo" : "check-in"} at{" "}
-            <strong className="font-medium">{item.venueName}</strong>
+            <strong className="font-bold">{item.venueName}</strong>
           </p>
-          <p className="text-[11px] text-neutral-500 truncate">“{item.body}”{whenSuffix}</p>
+          <p className="text-[11px] text-[#1a3025]/75 truncate">“{item.body}”{whenSuffix}</p>
         </div>
-        <MessageCircle size={16} className="text-[#455d3b] shrink-0" />
+        <MessageCircle size={16} className="text-[#1a3025] shrink-0" />
       </button>
     );
   }
@@ -3073,25 +3075,25 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         onClick={() => {
           if (clickable) window.location.href = item.url;
         }}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 ${
-          clickable ? "hover:bg-neutral-50 active:scale-[0.99]" : ""
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 ${
+          clickable ? "hover:bg-[#fdfbf9] active:scale-[0.99]" : ""
         } transition`}
       >
         {item.profile ? (
           <FriendAvatar profile={item.profile} small />
         ) : (
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#455d3b]/10 text-[#455d3b]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             <Bell size={15} />
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{item.title}</strong>
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{item.title}</strong>
           </p>
           {item.body && (
-            <p className="text-[12px] text-neutral-600 truncate">{item.body}</p>
+            <p className="text-[12px] text-[#1a3025]/75 truncate">{item.body}</p>
           )}
-          <p className="text-[11px] text-neutral-500">{whenSuffix ? whenSuffix.replace(/^ · /, "") : ""}</p>
+          <p className="text-[11px] text-[#1a3025]/75">{whenSuffix ? whenSuffix.replace(/^ · /, "") : ""}</p>
         </div>
       </button>
     );
@@ -3103,17 +3105,17 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => onOpenSpot?.(item.spot)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
         <FriendAvatar profile={item.profile} small />
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{name}</strong> added a spot:{" "}
-            <strong className="font-medium">
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{name}</strong> added a spot:{" "}
+            <strong className="font-bold">
               {item.spot?.title || "a spot"}
             </strong>
           </p>
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[11px] text-[#1a3025]/75">
             {cat.emoji} Friends only · tap for directions{whenSuffix}
           </p>
         </div>
@@ -3136,16 +3138,16 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             timestamp: item.checkinTimestamp || item.timestamp,
           })
         }
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
         <FriendAvatar profile={item.profile} small />
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{name}</strong> is in 🎉 They
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{name}</strong> is in. They
             accepted your check-in at{" "}
-            <strong className="font-medium">{item.venueName}</strong>
+            <strong className="font-bold">{item.venueName}</strong>
           </p>
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[11px] text-[#1a3025]/75">
             They're on the night now.{whenSuffix}
           </p>
         </div>
@@ -3168,19 +3170,19 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             timestamp: item.checkinTimestamp || item.timestamp,
           })
         }
-        className={`w-full text-left rounded-2xl ${bg} border border-[#cdd9c6] p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#455d3b]/10 text-[#455d3b]">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
           <CalendarDays size={16} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">
               {item.label || item.venueName}
             </strong>{" "}
-            is today 🎉
+            is today
           </p>
-          <p className="text-[11px] text-[#455d3b]">
+          <p className="text-[11px] text-[#1a3025]">
             {new Date(item.checkinTimestamp).toLocaleTimeString("en-AU", {
               hour: "numeric",
               minute: "2-digit",
@@ -3195,7 +3197,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
 
   if (item.kind === "join_request") {
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
         <button
           type="button"
           onClick={() => onOpenProfile?.(item.otherId)}
@@ -3203,11 +3205,11 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         >
           <FriendAvatar profile={item.profile} small />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
-              <strong className="font-medium">{name}</strong> is here too at{" "}
-              <strong className="font-medium">{item.venueName}</strong>
+            <p className="text-sm text-[#1a3025]">
+              <strong className="font-bold">{name}</strong> is here too at{" "}
+              <strong className="font-bold">{item.venueName}</strong>
             </p>
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-[11px] text-[#1a3025]/75">
               Add them to your check-in? Your friends will see you're together.{whenSuffix}
             </p>
           </div>
@@ -3217,7 +3219,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onAcceptJoinReq}
-            className="flex-1 rounded-full bg-[#455d3b] text-white text-xs font-medium py-2 disabled:opacity-50"
+            className="flex-1 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-11 disabled:opacity-50"
           >
             Add them
           </button>
@@ -3225,7 +3227,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onDeclineJoinReq}
-            className="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 disabled:opacity-50"
+            className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-white text-xl leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
           >
             Not this time
           </button>
@@ -3243,18 +3245,18 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => onOpenProfile?.(item.otherId)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
         <span className="flex shrink-0 -space-x-2">
           <FriendAvatar profile={item.friendProfile} small />
           <FriendAvatar profile={item.otherProfile} small />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{friendName}</strong> added{" "}
-            <strong className="font-medium">{otherName}</strong> as a friend
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{friendName}</strong> added{" "}
+            <strong className="font-bold">{otherName}</strong> as a friend
           </p>
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[11px] text-[#1a3025]/75">
             Tap to see {otherName}'s profile
           </p>
         </div>
@@ -3269,18 +3271,18 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       weekday: "long",
     });
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
         <div className="flex items-center gap-3 mb-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#edf2eb]">
-            <MapPin size={17} className="text-[#455d3b]" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">
+            <MapPin size={17} className="text-[#1a3025]" />
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
+            <p className="text-sm text-[#1a3025]">
               Did you go to{" "}
-              <strong className="font-medium">{item.venueName}</strong>?
+              <strong className="font-bold">{item.venueName}</strong>?
             </p>
             {/* No generated session name (July 31 rule) — when says enough. */}
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-[11px] text-[#1a3025]/75">
               {`Your session pick from ${when}`}
             </p>
           </div>
@@ -3290,7 +3292,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onSessionNudgeYes}
-            className="flex-1 rounded-full bg-[#455d3b] text-white text-xs font-medium py-2 disabled:opacity-50"
+            className="flex-1 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-11 disabled:opacity-50"
           >
             Yes
           </button>
@@ -3298,7 +3300,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             type="button"
             disabled={acting}
             onClick={onSessionNudgeNo}
-            className="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 disabled:opacity-50"
+            className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-white text-xl leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
           >
             {/* "Didn't go" (Aug 21, Mark) — the button dismisses for good,
                 so the word matches the behaviour. Anyone going LATER gets
@@ -3326,14 +3328,14 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             timestamp: item.checkinTimestamp || item.timestamp,
           })
         }
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
         <FriendAvatar profile={item.profile} small />
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{name}</strong> reacted {item.emoji}{" "}
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{name}</strong> reacted {item.emoji}{" "}
             to your {item.onPhoto ? "photo" : "check-in"} at{" "}
-            <strong className="font-medium">{item.venueName}</strong>
+            <strong className="font-bold">{item.venueName}</strong>
             {whenSuffix}
           </p>
         </div>
@@ -3359,28 +3361,28 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
             timestamp: item.checkinTimestamp,
           })
         }
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#edf2eb]">
-          <Camera size={17} className="text-[#455d3b]" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+          <Camera size={17} className="text-[#1a3025]" />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
+          <p className="text-sm text-[#1a3025]">
             {item.isAlbum ? (
               <>
                 Add photos from{" "}
-                <strong className="font-medium">{item.venueName}</strong>?
+                <strong className="font-bold">{item.venueName}</strong>?
               </>
             ) : (
               <>
                 Collect photos from last night at{" "}
-                <strong className="font-medium">{item.venueName}</strong>?
+                <strong className="font-bold">{item.venueName}</strong>?
               </>
             )}
           </p>
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[11px] text-[#1a3025]/75">
             {item.isAlbum
-              ? "Last night's album — while it's still fresh"
+              ? "Last night's album · while it's still fresh"
               : "Create the album while it's still fresh"}
             {whenSuffix}
           </p>
@@ -3391,7 +3393,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
 
   if (item.kind === "connect_add") {
     return (
-      <div className={`rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3`}>
+      <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3`}>
         <button
           type="button"
           onClick={() => onOpenProfile?.(item.otherId)}
@@ -3404,22 +3406,22 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
               className="h-9 w-9 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#edf2eb] text-[#3f5a3a] text-sm font-medium">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] text-sm font-medium">
               {(item.name || "?").charAt(0).toUpperCase()}
             </span>
           )}
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-neutral-900">
-              <strong className="font-medium">{item.name}</strong> was in your session{whenSuffix}
+            <p className="text-sm text-[#1a3025]">
+              <strong className="font-bold">{item.name}</strong> was in your session{whenSuffix}
             </p>
-            <p className="text-[11px] text-neutral-500">Add them as a friend</p>
+            <p className="text-[11px] text-[#1a3025]/75">Add them as a friend</p>
           </div>
         </button>
         <button
           type="button"
           onClick={onAddFriend}
           disabled={acting}
-          className="shrink-0 rounded-full bg-[#455d3b] text-white text-xs font-medium px-3 py-1.5 disabled:opacity-50"
+          className="shrink-0 fl-gothic lowercase rounded-[13px] bg-[#90f972] text-[#1a3025] text-xl leading-none h-9 px-3.5 disabled:opacity-50 active:scale-95 transition"
         >
           {acting ? "…" : "Add"}
         </button>
@@ -3432,18 +3434,18 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
       <button
         type="button"
         onClick={() => onOpenProfile?.(item.otherId)}
-        className={`w-full text-left rounded-2xl ${bg} border border-neutral-100 p-3 flex items-center gap-3 hover:bg-neutral-50 active:scale-[0.99] transition`}
+        className={`w-full text-left rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3 flex items-center gap-3 active:scale-[0.99] transition`}
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-400 text-sm font-medium">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a3025]/[0.06] text-[#1a3025]/60 text-sm font-medium">
           {(item.name || "?").charAt(0).toUpperCase()}
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-neutral-900">
-            <strong className="font-medium">{item.name}</strong> joined as a guest
+          <p className="text-sm text-[#1a3025]">
+            <strong className="font-bold">{item.name}</strong> joined as a guest
           </p>
-          <p className="text-[11px] text-neutral-500">Invite them to join Flanit</p>
+          <p className="text-[11px] text-[#1a3025]/75">Invite them to join Flanit</p>
         </div>
-        <span className="shrink-0 rounded-full bg-white border border-neutral-200 text-neutral-700 text-xs font-medium px-3 py-1.5">
+        <span className="shrink-0 rounded-full bg-white border border-[#1a3025]/20 text-[#1a3025] text-xs font-medium px-3 py-1.5">
           Invite
         </span>
       </button>

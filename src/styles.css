@@ -153,3 +153,7 @@ body {
 .marker-cluster-medium div,
 .marker-cluster-large div { background-color: #1a3025 !important; color: #90f972 !important; }
 .marker-cluster span { font-family: 'League Spartan', sans-serif; font-weight: 700; font-size: 15px; }
+
+/* ACTIVITY (Dec 17 restyle): a new row carries a small lime dot. */
+.fl-act-new { position: relative; }
+.fl-act-new::after { content: ""; position: absolute; top: 9px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #90f972; box-shadow: 0 0 0 1.5px #1a3025; pointer-events: none; }

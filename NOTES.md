@@ -151,7 +151,7 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
 - The night card's reactions, comments and bottom bar are dressed per
   look (`components/CardSocial.js`, one entry per look; a new look adds
   an entry there). Plain wears the app look.
-- Still in the old look (next in line): check-in card, Activity, My Lists,
+- Still in the old look (next in line): check-in card, My Lists,
   Settings, Find friends, the desktop side rail. The map's Mine / Friends
   views, search screen and lower filters have the new colours only.
 
@@ -229,6 +229,25 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · App restyle, step 4: Activity
+
+Design chat. Look only: every row opens and behaves as before.
+
+- `ActivityDrawer.js`: paper page, big "Activity" title, pink "New" /
+  "Earlier", rows are white 18px cards with the thin green ring. A new row
+  has a small lime dot (`fl-act-new` in `styles.css`); earlier rows sit on
+  paper. Accept-style buttons are lime, decline is outlined. "Right now ·
+  tap to open" is a lime pill. "Show N more" is an outlined pill.
+- Copy: "is today" and "is in." lost the party emoji (no emoji in the app's
+  own words); five em-dashes in this file became "·" or a full stop. Push
+  notification wording was left alone.
+- Old olive / grey / cream throughout the file became ink at 100/75/60% on
+  paper, so the rarer row types (tags, session nudges, join requests) and
+  the desktop drawer got the colours without being looked at one by one.
+- Checked with the build, unit tests and pretend-data screenshots (friend
+  requests, reminders, collect photos, check-ins, Show more). Not checked:
+  the rarer row types, the live "Right now" pill, desktop, a real phone.
 
 ### Dec 17, 2026 · App restyle, step 3: the map, place card, list and filters
 
