@@ -12,10 +12,13 @@
 
 export const SHARE_MAP_MAX = 30;
 
-// Live kind for a list key: custom lists are numbers, Saved is "saved".
+// Live kind for a list key: custom lists are numbers, Saved is "saved",
+// your Spots are "spots" (Dec 17, Mark: "Spots should also be a shareable
+// list"): the link follows your spots as you add them.
 export function liveKindFor(key) {
   if (typeof key === "number") return "list";
   if (key === "saved") return "saved";
+  if (key === "spots") return "spots";
   return null;
 }
 

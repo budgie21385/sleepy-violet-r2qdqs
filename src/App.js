@@ -478,6 +478,25 @@ export default function RestaurantSwipeMVP() {
   const [sharedMapSignIn, setSharedMapSignIn] = useState(false);
   // The + sheet's "Share map" (null = closed; else the share source).
   const [shareMapSource, setShareMapSource] = useState(null);
+  // Your own spot ids, loaded when the share sheet opens, so "Spots" can be
+  // picked in its "Which list?" step (Dec 17).
+  const [mySpotIds, setMySpotIds] = useState([]);
+  useEffect(() => {
+    const me = session?.user?.id;
+    if (!shareMapSource || !me) return undefined;
+    let cancelled = false;
+    supabase
+      .from("spots")
+      .select("id")
+      .eq("user_id", me)
+      .limit(500)
+      .then(({ data }) => {
+        if (!cancelled) setMySpotIds((data || []).map((r) => r.id));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shareMapSource, session?.user?.id]);
   // LIST CONTEXT for the + (Oct 12, Mark: "on the list, click the plus and
   // it goes to the filters with that list inputted") — the open list tells
   // the app about itself; the when-sheet's We-can't-decide wears it and
@@ -746,6 +765,17 @@ export default function RestaurantSwipeMVP() {
       }
       if (data.revoked) {
         showToast("This map isn't shared any more");
+        return;
+      }
+      // A SPOTS map (Dec 17): their spots on your map, the friends Spots
+      // lens narrowed to them (the "Resha's spots ✕" chip).
+      if (data.kind === "spots") {
+        if (data.owner_id !== me) {
+          setListMapFilter(null);
+          setMapPersonFilter(null);
+          setMapSpotOwner({ userId: data.owner_id, name: data.owner_name || "A friend" });
+        }
+        setTab("map");
         return;
       }
       const shared = data.venues || [];
@@ -5770,6 +5800,9 @@ if (authLoading || guestLoading) {
                     emoji: "🔖",
                     ids: Array.from(savedVenueIds || []),
                   },
+                  ...(mySpotIds.length
+                    ? [{ key: "spots", name: "Spots", emoji: "📍", ids: mySpotIds }]
+                    : []),
                   ...sourceCustoms.map((l) => ({
                     key: l.id,
                     name: l.name,

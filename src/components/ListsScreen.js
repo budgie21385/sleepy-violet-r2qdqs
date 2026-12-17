@@ -374,6 +374,11 @@ export function ListsScreen({
         emoji: sys.emoji,
         ids: sys.rows.map((v) => v.id),
       };
+    } else if (list === "spots") {
+      // Your OWN spots share live as a Spots map (Dec 17). Friends' spots
+      // you saved stay theirs to share.
+      const own = (mySpots || []).filter((sp) => sp.user_id === userId);
+      ctx = { key: "spots", name: "Spots", emoji: "📍", ids: own.map((sp) => sp.id) };
     } else if (typeof list === "number") {
       const l = (customs || []).find((x) => x.id === list);
       if (l)
@@ -385,7 +390,7 @@ export function ListsScreen({
         };
     }
     onListContext?.(ctx && ctx.ids.length > 0 ? ctx : null);
-  }, [list, customs, customItems, savedIds, beenData]);
+  }, [list, customs, customItems, savedIds, beenData, mySpots]);
   useEffect(() => () => onListContext?.(null), []);
 
   const activeCustom =

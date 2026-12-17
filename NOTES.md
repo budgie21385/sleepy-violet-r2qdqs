@@ -149,6 +149,20 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · Spots as a shareable map
+
+- Mark: "Spots should also be a shareable list". `liveKindFor("spots")` =
+  "spots" (`lib/shareMap.js`, +1 test): your OWN spots share LIVE (one
+  link, follows new spots). Inside My Lists → Spots the + / Share map now
+  knows the list; the "Which list?" picker offers Spots when you have any.
+  The share sheet says "spots" and skips venue thumbnails.
+- `/m/<token>` for a Spots map: a guest sees red square pins + a list, each
+  spot opening a sheet (title, place, details, "How to get there", sign-up
+  button). A member lands on their map with the friends Spots lens narrowed
+  to the sharer ("Mark's spots ✕"); spots follow the normal spots privacy,
+  so a non-friend member may see none.
+- Needs the Dec 17 SQL (the 'spots' kind + `get_shared_map` spots).
+
 ### Dec 17, 2026 · My Lists: Saved privacy, new lists visible
 
 - Saved's detail page gets the ⋯ menu other lists have: "Make private" /

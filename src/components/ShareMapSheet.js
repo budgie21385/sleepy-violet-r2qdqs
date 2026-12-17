@@ -55,7 +55,10 @@ export function ShareMapSheet({
     for (const v of venues) m.set(v.id, v);
     return m;
   }, [venues]);
-  const thumbs = (selected?.venueIds || [])
+  // Spots aren't venues (Dec 17): no venue thumbnails, and they count as spots.
+  const isSpots = selected?.kind === "spots";
+  const unit = (n) => (isSpots ? (n === 1 ? "spot" : "spots") : n === 1 ? "place" : "places");
+  const thumbs = (isSpots ? [] : selected?.venueIds || [])
     .map((id) => venueById.get(id))
     .filter(Boolean)
     .slice(0, 4);
@@ -140,7 +143,7 @@ export function ShareMapSheet({
     sendPush(
       friendId,
       `${myName || "A friend"} shared a map`,
-      `${selected?.emoji || "📍"} ${finalTitle} · ${n} ${n === 1 ? "place" : "places"}`,
+      `${selected?.emoji || "📍"} ${finalTitle} · ${n} ${unit(n)}`,
       `/m/${token}`,
       { kind: "map_shared", data: { token } }
     );
@@ -223,7 +226,17 @@ export function ShareMapSheet({
                       {l.name}
                     </span>
                     <span className="text-xs text-neutral-500">
-                      {n === 0 ? "Empty" : `${n} ${n === 1 ? "place" : "places"}`}
+                      {n === 0
+                        ? "Empty"
+                        : `${n} ${
+                            l.key === "spots"
+                              ? n === 1
+                                ? "spot"
+                                : "spots"
+                              : n === 1
+                              ? "place"
+                              : "places"
+                          }`}
                     </span>
                   </button>
                 );
@@ -281,8 +294,8 @@ export function ShareMapSheet({
                 <span className="mr-1">{selected.emoji}</span>
                 <span className="font-medium">{selected.title}</span>
                 <span className="block text-xs text-neutral-500">
-                  {selected.count} {selected.count === 1 ? "place" : "places"} ·
-                  stays up to date as you add places
+                  {selected.count} {unit(selected.count)} ·
+                  stays up to date as you add {isSpots ? "spots" : "places"}
                 </span>
               </p>
             ) : (
@@ -351,8 +364,7 @@ export function ShareMapSheet({
               <span className="mr-1">{selected.emoji}</span>
               <span className="font-medium">{finalTitle}</span>
               <span className="block text-xs text-neutral-500">
-                Link ready · {selected.count}{" "}
-                {selected.count === 1 ? "place" : "places"}
+                Link ready · {selected.count} {unit(selected.count)}
                 {selected.live ? " · stays up to date" : ""}
               </span>
             </p>

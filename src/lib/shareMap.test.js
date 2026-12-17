@@ -76,3 +76,12 @@ describe("share map rules (Dec 14)", () => {
     expect(guessShareTitle({})).toBe("Places on my map");
   });
 });
+
+test("Spots share live, like Saved", () => {
+  expect(liveKindFor("spots")).toBe("spots");
+  const [opt] = planShare({ from: "list", list: { key: "spots", name: "Spots", emoji: "📍", ids: [1, 2, 3] } });
+  expect(opt.kind).toBe("spots");
+  expect(opt.live).toBe(true);
+  expect(opt.listId).toBe(null);
+  expect(opt.count).toBe(3);
+});

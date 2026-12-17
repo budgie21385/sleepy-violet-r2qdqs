@@ -28,6 +28,66 @@ const pinIcon = (on) =>
   });
 const PIN = pinIcon(false);
 const PIN_ON = pinIcon(true);
+// SPOTS (Dec 17): a shared Spots map shows each spot as a rounded-square pin.
+const spotIcon = (on) =>
+  L.divIcon({
+    html: `<div style="width:${on ? 22 : 18}px;height:${on ? 22 : 18}px;border-radius:6px;background:#d4462c;border:${on ? 3 : 2.5}px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3)${on ? ",0 0 0 5px rgba(212,70,44,0.22)" : ""}"></div>`,
+    className: "",
+    iconSize: on ? [22, 22] : [18, 18],
+    iconAnchor: on ? [11, 11] : [9, 9],
+  });
+const SPOT_PIN = spotIcon(false);
+const SPOT_PIN_ON = spotIcon(true);
+
+// A spot opened from a shared Spots map: what it is, where, how to get there.
+function GuestSpotSheet({ spot, onClose, onSave }) {
+  return createPortal(
+    <div className="fixed inset-0 z-[3300] flex items-end justify-center bg-black/30" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-label={spot.title || "Spot"}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-lg font-semibold leading-tight">{spot.title || "Spot"}</p>
+            {spot.place_name && (
+              <p className="mt-0.5 text-sm text-neutral-500">{spot.place_name}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        {spot.details && (
+          <p className="mt-3 whitespace-pre-line text-sm text-neutral-800">{spot.details}</p>
+        )}
+        {spot.directions && (
+          <div className="mt-3 rounded-2xl bg-[#f6f3ec] p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              How to get there
+            </p>
+            <p className="mt-1 whitespace-pre-line text-sm text-neutral-800">{spot.directions}</p>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={onSave}
+          className="mt-4 w-full rounded-2xl bg-[#455d3b] py-3 font-medium text-white active:scale-[0.98] transition"
+        >
+          Sign up to save it
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+}
 
 function FitToPins({ points }) {
   const map = useMap();
@@ -135,6 +195,7 @@ export function GuestSharedMap({ token, onSignUp }) {
   const [state, setState] = useState({ loading: true, map: null });
   const [listView, setListView] = useState(false);
   const [openId, setOpenId] = useState(null);
+  const [openSpot, setOpenSpot] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,12 +213,14 @@ export function GuestSharedMap({ token, onSignUp }) {
 
   const map = state.map;
   const venues = useMemo(() => map?.venues || [], [map]);
+  const spots = useMemo(() => map?.spots || [], [map]);
   const points = useMemo(
     () =>
-      venues
-        .map((v) => [Number(v.latitude), Number(v.longitude)])
-        .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b)),
-    [venues]
+      [
+        ...venues.map((v) => [Number(v.latitude), Number(v.longitude)]),
+        ...spots.map((sp) => [Number(sp.lat), Number(sp.lng)]),
+      ].filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b)),
+    [venues, spots]
   );
 
   if (state.loading) {
@@ -188,7 +251,7 @@ export function GuestSharedMap({ token, onSignUp }) {
   }
 
   const ownerFirst = (map.owner_name || "A friend").split(" ")[0];
-  const n = venues.length;
+  const n = venues.length + spots.length;
 
   return (
     <div className="fixed inset-0 flex flex-col bg-[#fdf6f0] text-[#111111]">
@@ -213,6 +276,14 @@ export function GuestSharedMap({ token, onSignUp }) {
               eventHandlers={{ click: () => setOpenId(v.id) }}
             />
           ))}
+          {spots.map((sp) => (
+            <Marker
+              key={`spot-${sp.id}`}
+              position={[Number(sp.lat), Number(sp.lng)]}
+              icon={openSpot?.id === sp.id ? SPOT_PIN_ON : SPOT_PIN}
+              eventHandlers={{ click: () => setOpenSpot(sp) }}
+            />
+          ))}
         </MapContainer>
 
         {/* The list, over the map (the map stays put underneath). */}
@@ -224,6 +295,25 @@ export function GuestSharedMap({ token, onSignUp }) {
               </p>
             ) : (
               <ul className="space-y-2">
+                {spots.map((sp) => (
+                  <li key={`spot-${sp.id}`}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenSpot(sp)}
+                      className="flex w-full items-center gap-3 rounded-2xl bg-white border border-neutral-100 p-2.5 text-left active:scale-[0.99] transition"
+                    >
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#fbe3dc] text-xl">
+                        📍
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block truncate font-medium">{sp.title || "Spot"}</span>
+                        <span className="block truncate text-xs text-neutral-500">
+                          {sp.place_name || ""}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
                 {venues.map((v) => (
                   <li key={v.id}>
                     <button
@@ -289,6 +379,16 @@ export function GuestSharedMap({ token, onSignUp }) {
         </button>
       </div>
 
+      {openSpot && (
+        <GuestSpotSheet
+          spot={openSpot}
+          onClose={() => setOpenSpot(null)}
+          onSave={() => {
+            setOpenSpot(null);
+            onSignUp();
+          }}
+        />
+      )}
       {openId != null && (
         <GuestPlaceSheet
           venueId={openId}
