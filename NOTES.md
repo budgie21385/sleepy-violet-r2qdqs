@@ -149,6 +149,16 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · Friend profile: friends always show
+
+- Mark: "regardless of whether someone has added top friends, their friend
+  list should show". `TheirTopFriends` → `TheirFriends`
+  (`components/ProfileExtras.js`): Top friends shelf on top when set, then
+  always a sideways row of their friends ("Friends · N", you first, then
+  mutuals, top-4 people skipped, +N bubble) with See all. Uses the
+  friends_of() list ProfileLookupScreen already loads. Friends-only, as
+  before (non-friends still see the locked card).
+
 ### Dec 17, 2026 · Spots as a shareable map
 
 - Mark: "Spots should also be a shareable list". `liveKindFor("spots")` =

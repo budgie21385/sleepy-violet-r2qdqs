@@ -63,7 +63,7 @@ import { ActivityDrawer } from "./components/ActivityDrawer";
 import { FriendAvatar } from "./components/FriendAvatar";
 import { TopFriends } from "./components/TopFriends";
 import { ProfileNights } from "./components/ProfileNights";
-import { TheirTopFriends, TheirLists } from "./components/ProfileExtras";
+import { TheirFriends, TheirLists } from "./components/ProfileExtras";
 import { ListsScreen } from "./components/ListsScreen";
 import { CheckinThreadSheet } from "./components/CheckinThreadSheet";
 import { CheckinSheet } from "./components/CheckinSheet";
@@ -9082,15 +9082,18 @@ function ProfileLookupScreen({
                     </p>
                   </button>
                 </div>
-                {/* PROFILE REDESIGN (Dec 17, Mark): their Top friends (public
-                    shelf, "you're #N"), their lists (Spots, Saved, lists they
+                {/* PROFILE REDESIGN (Dec 17, Mark): their friends (Top
+                    friends shelf when set, "you're #N"; friends row always,
+                    Mark: "regardless of whether someone has added top
+                    friends"), their lists (Spots, Saved, lists they
                     let friends see), then the same nights list as your own
                     profile: Coming up (only nights you're invited to or on
                     the map for friends), then everything, endless, with the
                     live night first. Replaces the live banner, Events and
                     Also been. */}
-                <TheirTopFriends
+                <TheirFriends
                   topIds={profile?.top_friends || []}
+                  friends={theirFriends}
                   viewerId={viewerUserId}
                   ownerFirst={(profile?.display_name || "Their").split(" ")[0]}
                   onOpenProfile={onOpenProfile}
