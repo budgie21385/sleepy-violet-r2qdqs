@@ -1784,6 +1784,346 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       ? comments[0].body
       : null);
 
+  // The card's header (title, place, people, cog). A function so the card
+  // view can put it inside the scroller and other views above theirs.
+  function renderHeader() {
+    return (
+            <div
+              className={
+                drOn
+                  ? "relative pl-6 pr-5 pt-3 pb-2.5 border-b border-black/10"
+                  : "px-5 pt-3 pb-2.5 border-b border-neutral-100"
+              }
+            >
+              <div className="flex items-start justify-between">
+                <div className="min-w-0 flex-1">
+                  {/* DARKROOM HEADER (Dec 16, Mark): stamp or tape by tense, the
+                      headline in marker (the same title: the owner taps it to
+                      edit), the place line in mono, the line under it in hand
+                      (host's tagline, else the first comment). */}
+                  {drOn && (
+                    <div className="relative">
+                      {(drKicker || drStamp.kind !== "none") && (
+                        <div className="flex items-center gap-2">
+                          {drKicker && (
+                            <span className="dr-marker text-[14px] leading-tight text-[#c8321f]">
+                              {drKicker}
+                            </span>
+                          )}
+                          {drStamp.kind === "stamp" && (
+                            <span className="dr-marker dr-stamp ml-auto mr-1 rotate-6 px-1.5 text-[12px] leading-snug">
+                              {drStamp.text}
+                            </span>
+                          )}
+                          {drStamp.kind === "tape" && (
+                            <span className="dr-mono dr-tape -rotate-3 px-2 py-0.5 text-[10px] font-bold">
+                              {drStamp.text}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        disabled={!isOwner}
+                        onClick={() => {
+                          setLabelDraft(labelValue);
+                          setLabelEdit((v) => !v);
+                        }}
+                        className="dr-marker mt-1 block w-full origin-left -rotate-2 text-left text-[34px] leading-[1.02] text-[#111] break-words"
+                      >
+                        {labelValue || thread.venueName}
+                      </button>
+                      {drPlaceLine &&
+                        (trail.length <= 1 &&
+                        thread.venueObj &&
+                        onOpenVenue &&
+                        thread.venueObj.source !== "personal" ? (
+                          <button
+                            type="button"
+                            onClick={() => onOpenVenue(thread.venueObj)}
+                            className="dr-mono mt-1.5 block text-left text-[10.5px] tracking-[0.08em] text-[#4a4a4a] underline decoration-black/20 underline-offset-2"
+                          >
+                            {drPlaceLine}
+                          </button>
+                        ) : (
+                          <p className="dr-mono mt-1.5 text-[10.5px] tracking-[0.08em] text-[#4a4a4a]">
+                            {drPlaceLine}
+                          </p>
+                        ))}
+                      {drLine && (
+                        <p className="dr-hand mt-0.5 line-clamp-2 text-[20px] leading-tight text-[#3a3a3a]">
+                          {drLine}
+                        </p>
+                      )}
+                      {avgRating != null && tense === "past" && (
+                        <span className="text-sm font-semibold text-[#f4a820]">
+                          ★ {avgRating}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {/* Title as the headline (Mark's mock): the label leads; a
+                      bare card shows the owner's tiny "add a title" instead. */}
+                  {!drOn && (labelValue ? (
+                    <button
+                      type="button"
+                      disabled={!isOwner}
+                      onClick={() => {
+                        setLabelDraft(labelValue);
+                        setLabelEdit((v) => !v);
+                      }}
+                      className="block w-full text-left text-lg font-semibold tracking-tight leading-snug truncate"
+                    >
+                      {labelValue}
+                      {/* The night's AVERAGE rides the title (Oct 12 — each
+                          avatar's own stars come with the public-face pass). */}
+                      {avgRating != null && tense === "past" && (
+                        <span className="ml-1.5 text-sm font-semibold text-[#f4a820]">
+                          ★ {avgRating}
+                        </span>
+                      )}
+                    </button>
+                  ) : avgRating != null && tense === "past" ? (
+                    <span className="text-sm font-semibold text-[#f4a820]">
+                      ★ {avgRating}
+                    </span>
+                  ) : null)}
+                  {/* "add a title" RESTORED as a quiet link (Oct 10, Mark: "if
+                      you don't initially add a title there is no way to do
+                      that again later") — owner-only, neutral, one line. The
+                      Aug 21 removal assumed the form always asked; it does,
+                      but skipping it left no second chance. */}
+                  {!drOn && !labelValue && isOwner && !labelEdit && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLabelDraft("");
+                        setLabelEdit(true);
+                      }}
+                      className="block text-[11px] font-medium text-neutral-400"
+                    >
+                      + add a title
+                    </button>
+                  )}
+                  {/* Title editor lives in the TITLE's slot (Mark: not under the
+                      names/venue). */}
+                  {labelEdit && isOwner && (
+                    <div className="mb-1 mt-0.5 flex items-center gap-2 rounded-full border border-neutral-200 pl-3 pr-1 py-1">
+                      <input
+                        value={labelDraft}
+                        onChange={(e) => setLabelDraft(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && saveLabel()}
+                        placeholder="What was on?"
+                        maxLength={80}
+                        autoFocus
+                        className="flex-1 min-w-0 bg-transparent text-base focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Save title"
+                        disabled={labelSaving}
+                        onClick={saveLabel}
+                        className="w-7 h-7 shrink-0 rounded-full bg-[#455d3b] text-white flex items-center justify-center text-xs disabled:opacity-50 active:scale-95 transition"
+                      >
+                        ✓
+                      </button>
+                    </div>
+                  )}
+                  {!drOn && (
+                  <p className="text-sm font-semibold">
+                    {thread.ownerName} at{" "}
+                    {trail.length > 1 ? (
+                      trail.map((v, i) => (
+                        <span key={v.id}>
+                          {i > 0 && (
+                            <span className="font-normal text-neutral-400"> → </span>
+                          )}
+                          {/* Personal places have no address or coords, so there's
+                              no venue card worth opening — plain text. */}
+                          {onOpenVenue && v.source !== "personal" ? (
+                            <button
+                              type="button"
+                              onClick={() => onOpenVenue(v)}
+                              className="underline decoration-[#455d3b]/40 underline-offset-2"
+                            >
+                              {v.name}
+                            </button>
+                          ) : (
+                            v.name
+                          )}
+                        </span>
+                      ))
+                    ) : thread.venueObj &&
+                      onOpenVenue &&
+                      thread.venueObj.source !== "personal" ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenVenue(thread.venueObj)}
+                        className="underline decoration-[#455d3b]/40 underline-offset-2"
+                      >
+                        {thread.venueName}
+                      </button>
+                    ) : (
+                      thread.venueName
+                    )}
+                  </p>
+                  )}
+                  {/* Personal-place address — only ever fetched for the guest
+                      list (RLS), so rendering it here is already gated. */}
+                  {privateAddress && (
+                    <p className="mt-0.5 text-[11px] text-neutral-500">
+                      📍 {privateAddress}
+                      <span className="text-neutral-400"> · guest list only</span>
+                    </p>
+                  )}
+                  {/* Sits under the trail, not in the crowded avatar row — it's
+                      about places, and that's where the places are. Any
+                      participant, per the rule that adding a place isn't an
+                      invitation. */}
+                  {/* Oct 9 doctrine: the kicked-on link is the location
+                      TIMELINE, worded by tense — one row on every card. */}
+                  {(isOwner || uploadTargetId) && (
+                    <button
+                      type="button"
+                      onClick={() => setView("place")}
+                      className="mt-0.5 text-[11px] font-medium text-[#455d3b]"
+                    >
+                      {tense === "now"
+                        ? "+ kicked on somewhere?"
+                        : tense === "coming_up"
+                        ? "+ add another stop"
+                        : "+ we went somewhere else"}
+                    </button>
+                  )}
+                </div>
+                {/* Keeps the title clear of the floating Close (below). */}
+                <span className="w-8 h-8 shrink-0" aria-hidden="true" />
+              </div>
+              {/* Avatar row spans the FULL header width so "add more" sits flush
+                  with the card's right edge (Mark's alignment note). */}
+              <div>
+                  {/* Avatar row — the night's people; +N overflows to View all. */}
+                  {nightPeople.length > 0 && (
+                    <div className="mt-1.5 flex items-center gap-1">
+                      {nightPeople.slice(0, AVATAR_CAP).map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => onOpenProfile?.(p.id)}
+                          className="active:scale-95 transition"
+                        >
+                          <FriendAvatar profile={p} small />
+                        </button>
+                      ))}
+                      {nightPeople.length > AVATAR_CAP && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            loadTagFriends();
+                            setView("people");
+                          }}
+                          className="ml-0.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-[#edf2eb] px-1.5 text-[11px] font-medium text-[#455d3b]"
+                        >
+                          +{nightPeople.length - AVATAR_CAP}
+                        </button>
+                      )}
+                      {/* Oct 9 doctrine: "add more" pill retired — View all
+                          became "View / add", ONE people screen that both
+                          lists the night and adds friends to it. */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (view === "people") {
+                            setView("card");
+                          } else {
+                            loadTagFriends();
+                            setView("people");
+                          }
+                        }}
+                        className="ml-1 text-[11px] font-medium text-[#455d3b]"
+                      >
+                        View / add
+                      </button>
+                      {(isOwner || uploadTargetId) && (
+                        <button
+                          type="button"
+                          aria-label="Check-in settings"
+                          onClick={() => setView("settings")}
+                          className="ml-auto mr-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 active:scale-95 transition"
+                        >
+                          <Settings size={13} />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {/* THE ONE VARIABLE LINE (Oct 9 doctrine) — the only part of
+                      the card that changes with tense. */}
+                  <p className="text-[11px] text-neutral-500">
+                    {tense === "now" ? (
+                      <>
+                        <span className="font-medium text-[#455d3b]">
+                          ● happening now
+                        </span>
+                        {/* Explicit either way (Mark, Oct 9 field pass: the
+                            silent-when-off version read as a bug). Live
+                            broadcast = show_live, the form's toggle. */}
+                        {nightPerms?.showLive
+                          ? " · on the live map"
+                          : " · not on the live map"}
+                      </>
+                    ) : tense === "coming_up" ? (
+                      <>
+                        {/* ABSOLUTE date + time on future nights (Oct 15, Mark:
+                            "not in 2 days, date and time") — a plan is an
+                            appointment, not a countdown. */}
+                        🗓{" "}
+                        {new Date(thread.timestamp).toLocaleString("en-AU", {
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                        {nightPerms?.showLive
+                          ? " · on the live map when it starts"
+                          : " · not on the live map"}
+                      </>
+                    ) : (
+                      <>
+                        {whenLine(thread.timestamp)}
+                        {nightPerms?.showMap !== false
+                          ? " · on your map"
+                          : " · not on your map"}
+                      </>
+                    )}{" "}
+                    · only{" "}
+                    {thread.ownerName === "You"
+                      ? "your"
+                      : `${thread.ownerName}'s`}{" "}
+                    friends see this
+                  </p>
+                  {/* THE ADDRESS, every tense (Oct 15, Mark — first asked for
+                      future cards, then "why is it not showing on this one?" on
+                      a live card). Venue address only: an event's private place
+                      already renders its own gated 📍 line above. */}
+                  {thread.venueObj?.address && (
+                    <p className="mt-0.5 text-[11px] text-neutral-500">
+                      📍 {thread.venueObj.address}
+                    </p>
+                  )}
+                  {/* COVER LINE (Aug 21, Mark): in album mode, the night's first
+                      comment doubles as the album's cover copy — the words that
+                      were said become the caption of the memory. */}
+                  {!drOn && albumNight && comments && comments.length > 0 && comments[0].body && (
+                    <p className="mt-1 text-xs italic text-neutral-600 truncate">
+                      “{comments[0].body}”
+                    </p>
+                  )}
+              </div>
+            </div>
+    );
+  }
+
   // PORTAL to body: rendered inside a parent overlay (e.g. Been at z-2500)
   // this card's z-3600 would only count within that parent's stacking
   // context — root-level chrome like the +FAB (z-3060) would draw over it.
@@ -1828,345 +2168,20 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             </span>
           </span>
         )}
-        <div
-          className={
-            drOn
-              ? "relative pl-6 pr-5 pt-3 pb-2.5 border-b border-black/10"
-              : "px-5 pt-3 pb-2.5 border-b border-neutral-100"
-          }
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="absolute right-5 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-neutral-500 shadow-sm hover:bg-neutral-100"
         >
-          <div className="flex items-start justify-between">
-            <div className="min-w-0 flex-1">
-              {/* DARKROOM HEADER (Dec 16, Mark): stamp or tape by tense, the
-                  headline in marker (the same title: the owner taps it to
-                  edit), the place line in mono, the line under it in hand
-                  (host's tagline, else the first comment). */}
-              {drOn && (
-                <div className="relative">
-                  {(drKicker || drStamp.kind !== "none") && (
-                    <div className="flex items-center gap-2">
-                      {drKicker && (
-                        <span className="dr-marker text-[14px] leading-tight text-[#c8321f]">
-                          {drKicker}
-                        </span>
-                      )}
-                      {drStamp.kind === "stamp" && (
-                        <span className="dr-marker dr-stamp ml-auto mr-1 rotate-6 px-1.5 text-[12px] leading-snug">
-                          {drStamp.text}
-                        </span>
-                      )}
-                      {drStamp.kind === "tape" && (
-                        <span className="dr-mono dr-tape -rotate-3 px-2 py-0.5 text-[10px] font-bold">
-                          {drStamp.text}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    disabled={!isOwner}
-                    onClick={() => {
-                      setLabelDraft(labelValue);
-                      setLabelEdit((v) => !v);
-                    }}
-                    className="dr-marker mt-1 block w-full origin-left -rotate-2 text-left text-[34px] leading-[1.02] text-[#111] break-words"
-                  >
-                    {labelValue || thread.venueName}
-                  </button>
-                  {drPlaceLine &&
-                    (trail.length <= 1 &&
-                    thread.venueObj &&
-                    onOpenVenue &&
-                    thread.venueObj.source !== "personal" ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenVenue(thread.venueObj)}
-                        className="dr-mono mt-1.5 block text-left text-[10.5px] tracking-[0.08em] text-[#4a4a4a] underline decoration-black/20 underline-offset-2"
-                      >
-                        {drPlaceLine}
-                      </button>
-                    ) : (
-                      <p className="dr-mono mt-1.5 text-[10.5px] tracking-[0.08em] text-[#4a4a4a]">
-                        {drPlaceLine}
-                      </p>
-                    ))}
-                  {drLine && (
-                    <p className="dr-hand mt-0.5 line-clamp-2 text-[20px] leading-tight text-[#3a3a3a]">
-                      {drLine}
-                    </p>
-                  )}
-                  {avgRating != null && tense === "past" && (
-                    <span className="text-sm font-semibold text-[#f4a820]">
-                      ★ {avgRating}
-                    </span>
-                  )}
-                </div>
-              )}
-              {/* Title as the headline (Mark's mock): the label leads; a
-                  bare card shows the owner's tiny "add a title" instead. */}
-              {!drOn && (labelValue ? (
-                <button
-                  type="button"
-                  disabled={!isOwner}
-                  onClick={() => {
-                    setLabelDraft(labelValue);
-                    setLabelEdit((v) => !v);
-                  }}
-                  className="block w-full text-left text-lg font-semibold tracking-tight leading-snug truncate"
-                >
-                  {labelValue}
-                  {/* The night's AVERAGE rides the title (Oct 12 — each
-                      avatar's own stars come with the public-face pass). */}
-                  {avgRating != null && tense === "past" && (
-                    <span className="ml-1.5 text-sm font-semibold text-[#f4a820]">
-                      ★ {avgRating}
-                    </span>
-                  )}
-                </button>
-              ) : avgRating != null && tense === "past" ? (
-                <span className="text-sm font-semibold text-[#f4a820]">
-                  ★ {avgRating}
-                </span>
-              ) : null)}
-              {/* "add a title" RESTORED as a quiet link (Oct 10, Mark: "if
-                  you don't initially add a title there is no way to do
-                  that again later") — owner-only, neutral, one line. The
-                  Aug 21 removal assumed the form always asked; it does,
-                  but skipping it left no second chance. */}
-              {!drOn && !labelValue && isOwner && !labelEdit && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLabelDraft("");
-                    setLabelEdit(true);
-                  }}
-                  className="block text-[11px] font-medium text-neutral-400"
-                >
-                  + add a title
-                </button>
-              )}
-              {/* Title editor lives in the TITLE's slot (Mark: not under the
-                  names/venue). */}
-              {labelEdit && isOwner && (
-                <div className="mb-1 mt-0.5 flex items-center gap-2 rounded-full border border-neutral-200 pl-3 pr-1 py-1">
-                  <input
-                    value={labelDraft}
-                    onChange={(e) => setLabelDraft(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && saveLabel()}
-                    placeholder="What was on?"
-                    maxLength={80}
-                    autoFocus
-                    className="flex-1 min-w-0 bg-transparent text-base focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Save title"
-                    disabled={labelSaving}
-                    onClick={saveLabel}
-                    className="w-7 h-7 shrink-0 rounded-full bg-[#455d3b] text-white flex items-center justify-center text-xs disabled:opacity-50 active:scale-95 transition"
-                  >
-                    ✓
-                  </button>
-                </div>
-              )}
-              {!drOn && (
-              <p className="text-sm font-semibold">
-                {thread.ownerName} at{" "}
-                {trail.length > 1 ? (
-                  trail.map((v, i) => (
-                    <span key={v.id}>
-                      {i > 0 && (
-                        <span className="font-normal text-neutral-400"> → </span>
-                      )}
-                      {/* Personal places have no address or coords, so there's
-                          no venue card worth opening — plain text. */}
-                      {onOpenVenue && v.source !== "personal" ? (
-                        <button
-                          type="button"
-                          onClick={() => onOpenVenue(v)}
-                          className="underline decoration-[#455d3b]/40 underline-offset-2"
-                        >
-                          {v.name}
-                        </button>
-                      ) : (
-                        v.name
-                      )}
-                    </span>
-                  ))
-                ) : thread.venueObj &&
-                  onOpenVenue &&
-                  thread.venueObj.source !== "personal" ? (
-                  <button
-                    type="button"
-                    onClick={() => onOpenVenue(thread.venueObj)}
-                    className="underline decoration-[#455d3b]/40 underline-offset-2"
-                  >
-                    {thread.venueName}
-                  </button>
-                ) : (
-                  thread.venueName
-                )}
-              </p>
-              )}
-              {/* Personal-place address — only ever fetched for the guest
-                  list (RLS), so rendering it here is already gated. */}
-              {privateAddress && (
-                <p className="mt-0.5 text-[11px] text-neutral-500">
-                  📍 {privateAddress}
-                  <span className="text-neutral-400"> · guest list only</span>
-                </p>
-              )}
-              {/* Sits under the trail, not in the crowded avatar row — it's
-                  about places, and that's where the places are. Any
-                  participant, per the rule that adding a place isn't an
-                  invitation. */}
-              {/* Oct 9 doctrine: the kicked-on link is the location
-                  TIMELINE, worded by tense — one row on every card. */}
-              {(isOwner || uploadTargetId) && (
-                <button
-                  type="button"
-                  onClick={() => setView("place")}
-                  className="mt-0.5 text-[11px] font-medium text-[#455d3b]"
-                >
-                  {tense === "now"
-                    ? "+ kicked on somewhere?"
-                    : tense === "coming_up"
-                    ? "+ add another stop"
-                    : "+ we went somewhere else"}
-                </button>
-              )}
-            </div>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={onClose}
-              className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-neutral-500 hover:bg-neutral-100"
-            >
-              <X size={16} />
-            </button>
-          </div>
-          {/* Avatar row spans the FULL header width so "add more" sits flush
-              with the card's right edge (Mark's alignment note). */}
-          <div>
-              {/* Avatar row — the night's people; +N overflows to View all. */}
-              {nightPeople.length > 0 && (
-                <div className="mt-1.5 flex items-center gap-1">
-                  {nightPeople.slice(0, AVATAR_CAP).map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => onOpenProfile?.(p.id)}
-                      className="active:scale-95 transition"
-                    >
-                      <FriendAvatar profile={p} small />
-                    </button>
-                  ))}
-                  {nightPeople.length > AVATAR_CAP && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        loadTagFriends();
-                        setView("people");
-                      }}
-                      className="ml-0.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-[#edf2eb] px-1.5 text-[11px] font-medium text-[#455d3b]"
-                    >
-                      +{nightPeople.length - AVATAR_CAP}
-                    </button>
-                  )}
-                  {/* Oct 9 doctrine: "add more" pill retired — View all
-                      became "View / add", ONE people screen that both
-                      lists the night and adds friends to it. */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (view === "people") {
-                        setView("card");
-                      } else {
-                        loadTagFriends();
-                        setView("people");
-                      }
-                    }}
-                    className="ml-1 text-[11px] font-medium text-[#455d3b]"
-                  >
-                    View / add
-                  </button>
-                  {(isOwner || uploadTargetId) && (
-                    <button
-                      type="button"
-                      aria-label="Check-in settings"
-                      onClick={() => setView("settings")}
-                      className="ml-auto mr-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 active:scale-95 transition"
-                    >
-                      <Settings size={13} />
-                    </button>
-                  )}
-                </div>
-              )}
-              {/* THE ONE VARIABLE LINE (Oct 9 doctrine) — the only part of
-                  the card that changes with tense. */}
-              <p className="text-[11px] text-neutral-500">
-                {tense === "now" ? (
-                  <>
-                    <span className="font-medium text-[#455d3b]">
-                      ● happening now
-                    </span>
-                    {/* Explicit either way (Mark, Oct 9 field pass: the
-                        silent-when-off version read as a bug). Live
-                        broadcast = show_live, the form's toggle. */}
-                    {nightPerms?.showLive
-                      ? " · on the live map"
-                      : " · not on the live map"}
-                  </>
-                ) : tense === "coming_up" ? (
-                  <>
-                    {/* ABSOLUTE date + time on future nights (Oct 15, Mark:
-                        "not in 2 days, date and time") — a plan is an
-                        appointment, not a countdown. */}
-                    🗓{" "}
-                    {new Date(thread.timestamp).toLocaleString("en-AU", {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                    {nightPerms?.showLive
-                      ? " · on the live map when it starts"
-                      : " · not on the live map"}
-                  </>
-                ) : (
-                  <>
-                    {whenLine(thread.timestamp)}
-                    {nightPerms?.showMap !== false
-                      ? " · on your map"
-                      : " · not on your map"}
-                  </>
-                )}{" "}
-                · only{" "}
-                {thread.ownerName === "You"
-                  ? "your"
-                  : `${thread.ownerName}'s`}{" "}
-                friends see this
-              </p>
-              {/* THE ADDRESS, every tense (Oct 15, Mark — first asked for
-                  future cards, then "why is it not showing on this one?" on
-                  a live card). Venue address only: an event's private place
-                  already renders its own gated 📍 line above. */}
-              {thread.venueObj?.address && (
-                <p className="mt-0.5 text-[11px] text-neutral-500">
-                  📍 {thread.venueObj.address}
-                </p>
-              )}
-              {/* COVER LINE (Aug 21, Mark): in album mode, the night's first
-                  comment doubles as the album's cover copy — the words that
-                  were said become the caption of the memory. */}
-              {!drOn && albumNight && comments && comments.length > 0 && comments[0].body && (
-                <p className="mt-1 text-xs italic text-neutral-600 truncate">
-                  “{comments[0].body}”
-                </p>
-              )}
-          </div>
-        </div>
+          <X size={16} />
+        </button>
+        {/* HEADER. In the card view it lives INSIDE the one scroller so it
+            scrolls away with the photos (Dec 17, Mark: "when I scroll
+            nothing at the top moves, it would be a little frustrating when
+            there are lots of images"). Tool views and the comments chat
+            keep it pinned. The Close button floats so it never scrolls. */}
+        {view !== "card" && renderHeader()}
 
         {/* (Oct 9 doctrine: the separate add-people view retired — its rows
             render inside the combined View / add people screen below.) */}
@@ -2696,6 +2711,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           ref={listRef}
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
+        {view === "card" && renderHeader()}
         {/* ADD-HOST banner (July 25, Mark): anyone ON the night (came via a
             collect link / join) who isn't friends with the card's owner yet
             gets the ask right here — below the header, above the album. */}

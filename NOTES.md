@@ -183,6 +183,18 @@ The steps, in order:
 
 ## Log
 
+### Dec 17, 2026 · Night card: the header scrolls away with the photos
+
+- Mark (phone screenshot, Darkroom album): "when I scroll nothing at the top
+  moves, it would be a little frustrating when there are lots of images".
+  The card's header (title, place, people, cog) was pinned and only the
+  photos + comments scrolled underneath. Now, in the CARD view, the header
+  sits inside the one scroller (`renderHeader()` in CheckinThreadSheet.js)
+  and scrolls away; the Close ✕ floats top-right so it's always there; the
+  comment box stays pinned at the bottom. Tool views (settings, people,
+  place) and the comments chat keep the header pinned. Plain and Darkroom
+  alike.
+
 ### Dec 17, 2026 · Notes: how to add a new look
 
 - New "Adding a new look" section: Darkroom is the template; one look per
