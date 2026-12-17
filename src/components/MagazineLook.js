@@ -253,7 +253,7 @@ function Tile({ it, className, moreCount, morePhoto, onOpen, onMore }) {
         aria-label={p.caption ? `Photo: ${p.caption}` : "Photo"}
         className={`relative block overflow-hidden bg-[#e9e4d8] active:opacity-90 transition ${className}`}
       >
-        <img src={p.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={p.url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
         {p.kind === "video" && (
           <span className="absolute inset-0 flex items-center justify-center">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-sm text-white">
@@ -491,7 +491,7 @@ export function MagazineTile({ n, onOpen }) {
                   <span className="flex min-h-0 flex-1 gap-[3px]">
                     {pv.slice(2, 4).map((p, i, arr) => (
                       <span key={p.id} className="relative min-w-0 flex-1">
-                        <img src={p.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                        <img src={p.url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                         {extra > 0 && i === arr.length - 1 && (
                           <span className="absolute inset-0 flex items-center justify-center bg-[#141414]/60 text-white">
                             <span className="mg-serif text-[22px] italic">+{extra}</span>

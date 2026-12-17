@@ -148,6 +148,9 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
 - The default / main choice in a set of tiles is solid lime ("Coming up"
   on the + menu). A switched-on star is lime with a green outline (was
   gold). Search boxes use the sign-in field shape (13px corners).
+- The night card's reactions, comments and bottom bar are dressed per
+  look (`components/CardSocial.js`, one entry per look; a new look adds
+  an entry there). Plain wears the app look.
 - Still in the old look (next in line): the map and place card, check-in
   card, Activity, My Lists, Settings, Find friends, the desktop side rail.
 
@@ -225,6 +228,48 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · Night card: reactions strip, camera in the bar, every photo shows
+
+- Mark's brief: with lots of photos the reactions and comments got buried
+  at the bottom. Three options on the canvas (page "Night card ·
+  reactions + comments",
+  https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J); he picked **option
+  1, the strip under the title**, for Darkroom, Plain and Magazine.
+- **The strip** (card view, right under the header, scrolls away with it):
+  one chip per emoji someone has used, with its count (tap = the
+  who-reacted list, as "See reactions" did); a **+** that opens the six
+  emojis in place (tap one to react or swap, tap yours to remove); and
+  **"N comments ›"** on the right, which opens the comments view the card
+  already had (at its top). With nothing yet it reads "+ React". The old
+  six-emoji row at the bottom of the card is gone.
+- **Camera button** next to "Add a comment" (card and comments views) for
+  anyone who can add photos. The dashed "More" / "+ MORE" tile in the
+  photos is gone; a night with no photos keeps its big "+ ADD PHOTOS".
+- **Every photo shows** as you scroll: no "+N more" tile in any look.
+  Images load as you get near them (`loading="lazy"`).
+- **The two newest comments stay at the end of the photos**, with "See
+  more comments (N)" under them (Mark: ok).
+- **Dressed per look** (new `src/components/CardSocial.js`): Darkroom =
+  small tilted prints with marker counts and a red stamp on yours,
+  hand-written comments under typewriter names, pink tape for a comment's
+  reactions, dashed camera tile, red send. Magazine = ruled strip, italic
+  serif counts, small red capitals, serif comments with thin rules, black
+  square send. Plain = the app look (white outlined chips, yours deep
+  green, lime send).
+- **Fix found on the way:** a Darkroom crayon hatch could land below the
+  last print when the last block of the collage was part filled, and sat
+  on top of the first comment. `scrapbookLayout` now pulls it back inside
+  (+1 test).
+- Nothing opens a new pop-up or drawer. Reactions on a photo (in the
+  viewer) are unchanged.
+- Files: `CheckinThreadSheet.js`, new `CardSocial.js`,
+  `DarkroomCollage.js` + `MagazineLook.js` (lazy images only),
+  `lib/looks.js` (+ test).
+- Checked by running the real built app at phone size against a pretend
+  database, all three looks: card top, the six emojis opened, scrolled to
+  the end, the comments view, and a night with no photos / reactions /
+  comments.
 
 ### Dec 17, 2026 · Profile list: a night's tile shows everyone's photos
 

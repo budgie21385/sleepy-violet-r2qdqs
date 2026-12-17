@@ -202,6 +202,13 @@ export function scrapbookLayout(n, width, seed) {
     top += block.h * W;
     b++;
   }
+  // A hatch must stay behind the prints. When the last block is only part
+  // filled, its hatch could land below the last print and sit on top of
+  // whatever follows the collage (Dec 17: it covered the first comment once
+  // every photo showed). Pull any such hatch back up inside the collage.
+  crayons.forEach((c) => {
+    if (c.y + c.h > height) c.y = Math.max(0, Math.round(height - c.h));
+  });
   return { prints, crayons, height: Math.ceil(height + 14) };
 }
 

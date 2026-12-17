@@ -7,7 +7,6 @@ import { createPortal } from "react-dom";
 import { X, Send, Plus, Settings, Home } from "lucide-react";
 
 const TAG_SEARCH_THRESHOLD = 8; // chips-only below this many friends
-const GRID_CAP = 9; // photos shown before "show more"
 const AVATAR_CAP = 5; // faces shown before "+N"
 
 // Hours while fresh, then calendar-correct days (Mark, July 23: "flips to
@@ -59,62 +58,11 @@ import {
 } from "../lib/reactions";
 import { Camera } from "lucide-react";
 import { lookParts } from "./nightLooks";
+import { ReactionStrip, socialSkin } from "./CardSocial";
 import { sendPush } from "../lib/push";
 
-// Always-visible palette (Mark's design, July 24): all six emojis render as
-// round chips every time — tapping one reacts/swaps, tapping yours again
-// removes it. Two glance signals: a count badge on any emoji that's been
-// used, and olive fill on the one YOU picked. "See reactions ›" appears
-// once anyone has reacted and opens the who-list sheet (onSeeWho).
-// One swappable reaction per person per target (see lib/reactions.js).
-function ReactionBar({ counts, mine, onTap, disabled, onSeeWho }) {
-  const total = REACTION_SET.reduce((s, e) => s + (counts[e] || 0), 0);
-  return (
-    <div>
-      <div className="flex items-center gap-1.5 flex-wrap">
-        {REACTION_SET.map((e) => {
-          const n = counts[e] || 0;
-          const isMine = mine === e;
-          return (
-            <button
-              key={e}
-              type="button"
-              disabled={disabled}
-              onClick={() => onTap(e)}
-              className={`relative flex h-9 w-9 items-center justify-center rounded-full border text-lg active:scale-90 transition disabled:opacity-50 ${
-                isMine
-                  ? "bg-[#455d3b] border-[#455d3b]"
-                  : "border-neutral-200 bg-white"
-              }`}
-            >
-              {e}
-              {n > 0 && (
-                <span
-                  className={`absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-white px-1 text-[9px] font-semibold ${
-                    isMine
-                      ? "bg-[#2f3f29] text-white"
-                      : "bg-neutral-200 text-neutral-600"
-                  }`}
-                >
-                  {n}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      {total > 0 && onSeeWho && (
-        <button
-          type="button"
-          onClick={onSeeWho}
-          className="mt-2 text-xs font-medium text-[#455d3b]"
-        >
-          See reactions ›
-        </button>
-      )}
-    </div>
-  );
-}
+// (The always-visible ReactionBar of July 24 retired Dec 17: reactions now
+// sit in the strip under the title, see CardSocial.js.)
 
 // The check-in's own view — a check-in is a first-class object (owner, moment,
 // label, companions, conversation), NOT a shortcut to the venue card. The
@@ -189,7 +137,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // onto settings — the link/QR is what the organiser came for; Back
   // reveals the card and teaches where the link lives.
   const [view, setView] = useState(thread.openSettings ? "settings" : "card");
-  const [photosExpanded, setPhotosExpanded] = useState(false);
+  // (photosExpanded retired Dec 17: every photo shows as you scroll, no
+  // "+N more" tile. Images load lazily.)
   const [nightPeople, setNightPeople] = useState([]); // profiles in the night
   const [friendState, setFriendState] = useState({}); // uid → friend|pending|none
   const [leaveArm, setLeaveArm] = useState(false); // two-tap "remove myself"
@@ -434,6 +383,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // NIGHT LOOK (Dec 16, Mark): the host's pick behind the cog, on the ROOT
   // like the other night settings. look null = Plain (today's card).
   const [nightLook, setNightLook] = useState({ look: null, tagline: null });
+  // Reactions, comments and the bottom bar wear the look too (Dec 17).
+  const social = socialSkin(nightLook.look);
   const [lookBusy, setLookBusy] = useState(false);
   const [taglineDraft, setTaglineDraft] = useState(null); // null = not editing
   const [headlineDraft, setHeadlineDraft] = useState(null); // null = not editing
@@ -1035,29 +986,27 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     const entries = Object.entries(counts);
     const total = entries.reduce((s, [, n]) => s + n, 0);
     return (
-      <div className="mt-1 flex items-center gap-1 flex-wrap">
+      <div className="mt-1.5 flex items-center gap-2 flex-wrap">
         {entries.map(([e, n]) => (
           <button
             key={e}
             type="button"
             disabled={reacting}
             onClick={() => react(e, null, c)}
-            className={`flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[11px] active:scale-90 transition disabled:opacity-50 ${
-              mine === e
-                ? "bg-[#edf2eb] border-[#455d3b] text-[#455d3b]"
-                : "border-neutral-200 text-neutral-600"
+            className={`${social.rChip} ${
+              mine === e ? social.rChipMine : social.rChipOther
             }`}
           >
-            {e} {n}
+            {e} <span className={social.rCount}>{n}</span>
           </button>
         ))}
         <button
           type="button"
           aria-label={openReactFor === c.id ? "Close" : "Add reaction"}
           onClick={() => setOpenReactFor(openReactFor === c.id ? null : c.id)}
-          className="flex h-5 w-5 items-center justify-center rounded-full border border-dashed border-neutral-300 text-neutral-400 active:scale-90 transition"
+          className={social.rAdd}
         >
-          {openReactFor === c.id ? <X size={11} /> : <Plus size={11} />}
+          {openReactFor === c.id ? <X size={12} /> : <Plus size={12} />}
         </button>
         {openReactFor === c.id &&
           REACTION_SET.map((e) => (
@@ -1069,7 +1018,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 react(e, null, c);
                 setOpenReactFor(null);
               }}
-              className="text-sm active:scale-90 transition disabled:opacity-50"
+              className="text-base active:scale-90 transition disabled:opacity-50"
             >
               {e}
             </button>
@@ -1078,7 +1027,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           <button
             type="button"
             onClick={() => setReactSheet({ photoId: null, commentId: c.id })}
-            className="text-[11px] font-medium text-[#455d3b] px-0.5"
+            className={social.rWho}
           >
             {total} reacted ›
           </button>
@@ -2710,6 +2659,29 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
         {view === "card" && renderHeader(true)}
+        {/* THE STRIP (Dec 17, Mark's "option 1"): reactions + the comments
+            jump sit right under the title, so a long album can't bury
+            them. Counts open the who-list; + opens the six emojis in
+            place; "N comments ›" is the comments view. */}
+        {view === "card" && (
+          <ReactionStrip
+            look={nightLook.look}
+            counts={summarizeReactions(reactions, userId, null).counts}
+            mine={summarizeReactions(reactions, userId, null).mine}
+            disabled={reacting}
+            onPick={(e) => react(e, null)}
+            onSeeWho={() => setReactSheet({ photoId: null })}
+            commentCount={(comments || []).length}
+            onComments={() => {
+              setView("comments");
+              // Open the comments at their top, wherever the card was
+              // scrolled to.
+              setTimeout(() => {
+                if (listRef.current) listRef.current.scrollTop = 0;
+              }, 0);
+            }}
+          />
+        )}
         {/* ADD-HOST banner (July 25, Mark): anyone ON the night (came via a
             collect link / join) who isn't friends with the card's owner yet
             gets the ask right here — below the header, above the album. */}
@@ -2878,41 +2850,25 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           // the spread; its cover already shows the first photo).
           <div className={lookSkin.galleryWrap}>
             <lookSkin.Gallery
-              photos={(photosExpanded
-                ? photos
-                : photos.slice(
-                    0,
-                    photos.length > GRID_CAP ? GRID_CAP - 1 : GRID_CAP
-                  )
-              ).slice(lookCover ? 1 : 0)}
+              photos={photos.slice(lookCover ? 1 : 0)}
               quote={lookQuote}
-              moreCount={
-                !photosExpanded && photos.length > GRID_CAP
-                  ? photos.length - (GRID_CAP - 1)
-                  : 0
-              }
-              morePhoto={photos[GRID_CAP - 1] || null}
+              moreCount={0}
+              morePhoto={null}
               pending={pending}
-              showAdd={!!uploadTargetId}
+              showAdd={false}
               addLabel={
                 myPhotoCount + pending.length === 0 ? "+ ADD PHOTOS" : "+ MORE"
               }
               seed={nightPerms?.rootId || thread.activityId}
               onOpen={(p) => setLightbox(p)}
-              onMore={() => setPhotosExpanded(true)}
+              onMore={() => {}}
               onAdd={() => fileInputRef.current?.click()}
             />
           </div>
           ) : (
           <div className="px-4 pt-3">
             <div className="grid grid-cols-3 gap-1.5">
-              {(photosExpanded
-                ? photos
-                : photos.slice(
-                    0,
-                    photos.length > GRID_CAP ? GRID_CAP - 1 : GRID_CAP
-                  )
-              ).map((p) => (
+              {photos.map((p) => (
                 <button
                   key={p.id}
                   type="button"
@@ -2922,6 +2878,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   <img
                     src={p.url}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full rounded-lg object-cover"
                   />
                   {p.kind === "video" && (
@@ -2936,22 +2894,6 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   </span>
                 </button>
               ))}
-              {!photosExpanded && photos.length > GRID_CAP && (
-                <button
-                  type="button"
-                  onClick={() => setPhotosExpanded(true)}
-                  className="relative aspect-square rounded-lg overflow-hidden active:scale-95 transition"
-                >
-                  <img
-                    src={photos[GRID_CAP - 1].url}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-white text-sm font-medium">
-                    +{photos.length - (GRID_CAP - 1)} more
-                  </span>
-                </button>
-              )}
               {pending.map((p) => (
                 <div key={p.key} className="relative aspect-square">
                   {p.preview ? (
@@ -2974,22 +2916,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   </span>
                 </div>
               ))}
-              {/* Camera tile for anyone on the night (Oct 9 — the album
-                  is no longer an explicit upgrade; photos ARE the album). */}
-              {uploadTargetId && (
-                <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="aspect-square rounded-lg border border-dashed border-neutral-300 flex flex-col items-center justify-center gap-1 text-neutral-500 active:scale-95 transition"
-                  >
-                    <Camera size={20} />
-                    <span className="text-[10px] font-medium">
-                      {myPhotoCount + pending.length === 0
-                        ? "Add photos"
-                        : "More"}
-                    </span>
-                  </button>
-                )}
+              {/* (The dashed camera tile retired Dec 17: "Add photos" is the
+                  camera button in the bottom bar, always in reach.) */}
               {/* (Plain-night Create-album row moved ABOVE the grid section
                   — the grid itself is album-only now.) */}
             </div>
@@ -3078,28 +3006,17 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             </p>
           </div>
         )}
-        {/* Reactions on the check-in itself — one swappable per person. */}
-        {view === "card" && (
-        <div className="px-5 pt-3">
-          <ReactionBar
-            counts={summarizeReactions(reactions, userId, null).counts}
-            mine={summarizeReactions(reactions, userId, null).mine}
-            disabled={reacting}
-            onTap={(e) => react(e, null)}
-            onSeeWho={() => setReactSheet({ photoId: null })}
-          />
-        </div>
-        )}
+        {/* (Reactions moved to the strip under the title, Dec 17.) */}
         {view === "comments" && photos.length > 0 && (
           <div className="px-4 pt-3">
             <button
               type="button"
               onClick={() => setView("card")}
-              className="mb-2 text-xs font-medium text-[#455d3b]"
+              className={social.back}
             >
               ‹ Back
             </button>
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <div className="flex gap-2 overflow-x-auto px-0.5 pb-2 pt-1">
               {photos.map((p) => (
                 <button
                   key={`mini_${p.id}`}
@@ -3110,16 +3027,17 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   <img
                     src={p.url}
                     alt=""
-                    className="h-14 w-14 rounded-lg object-cover"
+                    loading="lazy"
+                    className={social.thumb}
                   />
                 </button>
               ))}
             </div>
           </div>
         )}
-        <div className="px-5 py-3">
+        <div className={`px-5 py-3 ${social.list}`}>
           {comments === null && (
-            <p className="text-xs text-neutral-400 text-center py-4">Loading…</p>
+            <p className={social.loading}>Loading…</p>
           )}
           {/* Empty thread = just the line (July 25, Mark: don't show the
               owner block at all). It dated from when an empty card was bare;
@@ -3128,17 +3046,17 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
               ownerProfile. */}
           {comments !== null && comments.length === 0 && (
             <div className="py-4 text-center">
-              <p className="text-sm text-neutral-500">
+              <p className={social.empty}>
                 No comments yet. Say something.
               </p>
             </div>
           )}
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {(view === "comments"
               ? comments || []
               : (comments || []).slice(-2)
             ).map((c) => (
-              <div key={c.id} className="flex items-start gap-2.5">
+              <div key={c.id} className={social.row}>
                 <button
                   type="button"
                   aria-label="View profile"
@@ -3148,17 +3066,17 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   <FriendAvatar profile={c.profile} small />
                 </button>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-neutral-500">
+                  <p className={social.meta}>
                     <button
                       type="button"
                       onClick={() => onOpenProfile?.(c.user_id)}
-                      className="font-medium text-neutral-800"
+                      className={social.name}
                     >
                       {c.profile?.display_name || "Someone"}
                     </button>{" "}
                     · {timeAgoShort(c.created_at)}
                   </p>
-                  <p className="text-sm text-neutral-900 break-words">{c.body}</p>
+                  <p className={social.body}>{c.body}</p>
                   {commentReactionRow(c)}
                 </div>
               </div>
@@ -3168,7 +3086,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             <button
               type="button"
               onClick={() => setView("comments")}
-              className="mt-3 w-full text-center text-xs font-medium text-[#455d3b]"
+              className={social.more}
             >
               See more comments ({comments.length})
             </button>
@@ -3364,24 +3282,38 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         )}
 
         {(view === "card" || view === "comments") && (
-        <div className="px-4 py-3 border-t border-neutral-100 flex items-center gap-2">
-          {/* text-base: sub-16px inputs make iOS Safari auto-zoom on focus. */}
+        <div className={social.bar}>
+          {/* ADD PHOTOS lives here now (Dec 17, Mark): a camera button
+              next to the comment box, always in reach. A night with no
+              photos still shows its big "+ ADD PHOTOS" row above. */}
+          {uploadTargetId && (
+            <button
+              type="button"
+              aria-label="Add photos"
+              onClick={() => fileInputRef.current?.click()}
+              className={social.camera}
+            >
+              <Camera size={20} />
+            </button>
+          )}
+          {/* text-base or larger: sub-16px inputs make iOS Safari auto-zoom
+              on focus. */}
           <input
             value={body}
             onChange={(e) => setBody(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             placeholder="Add a comment"
             maxLength={500}
-            className="flex-1 rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b]"
+            className={social.input}
           />
           <button
             type="button"
             onClick={send}
             disabled={sending || !body.trim()}
             aria-label="Send"
-            className="w-10 h-10 shrink-0 rounded-full bg-[#455d3b] text-white flex items-center justify-center disabled:opacity-40 active:scale-95 transition"
+            className={social.send}
           >
-            <Send size={16} />
+            <Send size={18} />
           </button>
         </div>
         )}

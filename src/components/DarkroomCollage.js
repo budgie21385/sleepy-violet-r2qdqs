@@ -217,7 +217,7 @@ export function DarkroomCollage({
               style={frameStyle}
             >
               <span className="relative block overflow-hidden" style={photoBox}>
-                <img src={p.url} alt="" className="dr-photo h-full w-full object-cover" />
+                <img src={p.url} alt="" loading="lazy" decoding="async" className="dr-photo h-full w-full object-cover" />
                 {decor.leak && (
                   <span
                     className="dr-leak"

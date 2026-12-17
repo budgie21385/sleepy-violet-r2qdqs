@@ -227,3 +227,17 @@ test("magazine rows: the canvas examples", () => {
   expect(splits[0].mirror).toBe(false);
   expect(splits[1].mirror).toBe(true);
 });
+
+// Dec 17: with every photo showing, a part-filled last block let its crayon
+// hatch land below the last print, on top of the first comment.
+test("a crayon hatch never sits below the collage", () => {
+  for (const seed of ["root-abc", "a1", "night-7", "x"]) {
+    for (let n = 1; n <= 30; n++) {
+      const { crayons, height } = scrapbookLayout(n, 330, seed);
+      crayons.forEach((c) => {
+        expect(c.y + c.h).toBeLessThanOrEqual(height);
+        expect(c.y).toBeGreaterThanOrEqual(0);
+      });
+    }
+  }
+});
