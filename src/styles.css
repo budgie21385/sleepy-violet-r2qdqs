@@ -122,6 +122,18 @@ body {
 .dr-tape { background: #ff6f91; color: #2b0a12; }
 .dr-stamp { border: 2px solid #d4462c; color: #d4462c; }
 
+/* MAGAZINE LOOK (Dec 17, Mark) — components/MagazineLook.js. Only used when
+   a host picks Magazine behind the cog; every class is mg-prefixed. The
+   font is declared in public/index.html (self-hosted). */
+.mg-serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; font-weight: 400; }
+.mg-k { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.35; }
+.mg-paper { background-color: #fbf9f4; }
+.mg-rule { border-top: 2px solid #141414; border-bottom: 1px solid #141414; }
+.mg-spine {
+  position: absolute; left: 0; right: 0; top: 0; height: 5px; background: #141414;
+  pointer-events: none; z-index: 1;
+}
+
 /* FLANIT BRAND (Dec 17, 2026): the homepage look inside the app. The kit
    (colours, type, parts, how the words sound) is the "Flanit" design system:
    https://claude.ai/artifact/RrUEH6dftdgyrjfNoqhXH4 (see NOTES.md, "Design

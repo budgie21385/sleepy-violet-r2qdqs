@@ -1,0 +1,83 @@
+// NIGHT LOOKS, the one switch (Dec 17, the "Adding a new look" standard in
+// NOTES.md). Every place that dresses a night in its look reads its parts
+// from here: the check-in card (CheckinThreadSheet.js) and the profile
+// list (ProfileNights.js). Plain is NOT a look: no entry, today's card.
+//
+// To add look #3: write its parts file, add one entry below, add its name
+// to LOOKS + LOOK_INFO in lib/looks.js, and its SQL (the look check).
+//
+// Parts (all optional except Masthead, Gallery, Preview, Tile):
+//   shell        classes for the card itself (paper + border)
+//   header       classes for the header block (headerUnderCover: the same
+//                block when it sits under a Cover)
+//   Shell        decoration pinned to the card ({ cover })
+//   Masthead     the header's words ({ tense, ts, kicker, stamp, title,
+//                canEdit, onEdit, placeLine, places, onOpenPlace, line,
+//                rating })
+//   Cover        the first photo as the header (card view, when there are
+//                photos). Same props as Masthead + { photo, credit, onOpen }.
+//                When present, the gallery starts at the second photo.
+//   addWrap / AddRow       "Add photos" on a card with none ({ tense, onAdd })
+//   galleryWrap / Gallery  the photos ({ photos, moreCount, morePhoto,
+//                pending, showAdd, addLabel, seed, quote, onOpen, onMore,
+//                onAdd })
+//   wantsQuote   true = the card works out a pull quote for the gallery
+//   Preview      the picture on the picker tile ({ title })
+//   Tile / ComingTile      the profile list ({ n, onOpen })
+import { DarkroomCollage } from "./DarkroomCollage";
+import {
+  DarkroomShell,
+  DarkroomMasthead,
+  DarkroomAddRow,
+  DarkroomPreview,
+  DarkroomTile,
+  DarkroomComingTile,
+} from "./DarkroomParts";
+import {
+  MagazineShell,
+  MagazineMasthead,
+  MagazineCover,
+  MagazineAddRow,
+  MagazineSpread,
+  MagazinePreview,
+  MagazineTile,
+  MagazineComingTile,
+} from "./MagazineLook";
+
+export const LOOK_PARTS = {
+  darkroom: {
+    shell: "dr-paper border-[#e3dccf]",
+    header: "relative pl-6 pr-5 pt-3 pb-2.5 border-b border-black/10",
+    Shell: DarkroomShell,
+    Masthead: DarkroomMasthead,
+    Cover: null,
+    addWrap: "pl-6 pr-5 pt-3",
+    AddRow: DarkroomAddRow,
+    galleryWrap: "pl-6 pr-4 pt-5",
+    Gallery: DarkroomCollage,
+    wantsQuote: false,
+    Preview: DarkroomPreview,
+    Tile: DarkroomTile,
+    ComingTile: DarkroomComingTile,
+  },
+  magazine: {
+    shell: "mg-paper border-[#e4dece]",
+    header: "relative px-5 pt-3.5 pb-2.5 border-b border-[#ddd7ca]",
+    headerUnderCover: "relative px-5 pt-1.5 pb-2.5 border-b border-[#ddd7ca]",
+    Shell: MagazineShell,
+    Masthead: MagazineMasthead,
+    Cover: MagazineCover,
+    addWrap: "px-5 pt-3.5",
+    AddRow: MagazineAddRow,
+    galleryWrap: "px-4",
+    Gallery: MagazineSpread,
+    wantsQuote: true,
+    Preview: MagazinePreview,
+    Tile: MagazineTile,
+    ComingTile: MagazineComingTile,
+  },
+};
+
+export function lookParts(look) {
+  return (look && LOOK_PARTS[look]) || null;
+}

@@ -57,6 +57,8 @@ test("a night already shown on an earlier page isn't shown again", () => {
 
 test("card kind: Darkroom wins, then photos or a title, else a quiet row", () => {
   expect(nightCardKind({ look: "darkroom", photoCount: 0, label: "" })).toBe("darkroom");
+  expect(nightCardKind({ look: "magazine", photoCount: 3, label: "x" })).toBe("magazine");
+  expect(nightCardKind({ look: "nonsense", photoCount: 0, label: "" })).toBe("quiet");
   expect(nightCardKind({ look: null, photoCount: 3, label: "" })).toBe("album");
   expect(nightCardKind({ look: null, photoCount: 0, label: "Ben's 30th" })).toBe("album");
   expect(nightCardKind({ look: null, photoCount: 0, label: "  " })).toBe("quiet");

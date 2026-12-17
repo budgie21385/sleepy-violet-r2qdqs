@@ -8,10 +8,10 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Run `sql/2026-12-17_look-magazine.sql` in Supabase (SQL Editor),
-  then tell the chat it's done.** It lets a night's look be "magazine".
-  One small change, safe to run twice. The Magazine code is built and
-  waiting; it gets pushed once this has run. Asked Dec 17.
+- **Try Magazine on one of your own nights** (cog → Look → Magazine), one
+  with photos and one without, and say if anything looks off. Things to
+  eyeball: white words on the cover photo, the pull quote, a caption under
+  a photo, the tile on your profile.
 - **Run `sql/2026-12-17_profile-lists-and-spots.sql` in Supabase (SQL
   Editor).** Lists visible to friends by default (existing ones switched
   on), a Saved privacy switch, safe reads of a friend's lists, and Spots as
@@ -66,10 +66,10 @@ build:
    masthead, editorial spread, pull quote). Mock-ups on the design canvas:
    https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei. **Darkroom v1 BUILT
    Dec 16** (see the log): the card, the cog's Look section, captions.
-   Still to do for looks: the profile FEED (a friend's profile as a feed
-   of their nights, each post the night's card in its look; designed on
-   the canvas), the look on the Been list and the guest (no-account)
-   album page, and Magazine if Mark wants it.
+   **Magazine v1 BUILT Dec 17** (see the log). Still to do for looks: the
+   profile FEED (a friend's profile as a feed of their nights, each post
+   the night's card in its look; designed on the canvas), the look on the
+   Been list and the guest (no-account) album page.
 2. **Getting a feed happening** (the Feed tab was discussed Dec 16 and held
    back for now: Activity = about you, Feed = what friends are up to; risk
    of an empty feed with few users, so mix in filler and keep Map as the
@@ -154,7 +154,7 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
 ## Adding a new look (the standard, Dec 17)
 
 Darkroom is the first look and the template for every later one (Magazine
-next, if Mark wants it). One look per chat, in a fresh chat, canvas first.
+is the second, built Dec 17). One look per chat, in a fresh chat, canvas first.
 The steps, in order:
 
 1. **Canvas first.** Mock the look on the design canvas
@@ -163,12 +163,14 @@ The steps, in order:
    night has: coming up, on now, been with photos, been with none (a slim
    card, no envelope), the gallery, a photo with a caption, and the
    profile tile. Mark says yes before any build.
-2. **Make looks pluggable on the second one.** Darkroom is wired in by
-   name today (`CheckinThreadSheet.js`, `DarkroomCollage.js`,
-   `ProfileNights.js` tiles, `lib/profileNights.js` `nightCardKind`).
-   Before adding look #2, turn those spots into one per-look switch so
-   look #3 is just new files. Plain stays byte-for-byte the old card.
-3. **SQL.** `activities_look_check` only allows 'darkroom'. Each new look
+2. **Looks plug in (done Dec 17, with Magazine).** One switch:
+   `src/components/nightLooks.js`. A look = one parts file (its header,
+   optional cover, add-photos row, gallery, picker picture, profile tiles)
+   + one entry there + its name in `LOOKS` / `LOOK_INFO` (`lib/looks.js`).
+   The card (`CheckinThreadSheet.js`) and the profile list
+   (`ProfileNights.js`) never name a look. Plain is not a look: it stays
+   byte-for-byte the old card.
+3. **SQL.** `activities_look_check` allows 'darkroom' and 'magazine'. Each new look
    needs a new `sql/YYYY-MM-DD_look-<name>.sql` (drop constraint if
    exists, re-add with the full list). Mark runs it BEFORE the push; the
    app shows "Looks need the database update first" until then.
@@ -223,6 +225,53 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · Magazine look v1 + looks now plug in
+
+- **Magazine** (Mark's yes on the canvas, option B). Cog → Look now has
+  three tiles: Plain, Darkroom, Magazine. A Magazine night: cream paper
+  with a thin ink bar on top; the headline big in serif (Instrument Serif),
+  the last word italic by itself; under it a ruled line with the place on
+  the left and the date on the right ("SUN 20 DEC · 7PM" coming up,
+  "SINCE 8:40PM" + a red ON NOW tag when live, "20.12.26" after); the line
+  under it in italic (yours, else the first comment, same rule as
+  Darkroom).
+- **With photos the first photo is the cover:** full width at the top of
+  the card with the headline, the line and the place/date on it in white
+  (two soft dark fades keep the words readable; the photo file is never
+  touched), and a small "Photo · Name" up the right edge. Tap the cover to
+  open that photo. Settings / people / place views keep the paper header.
+- **Pull quote** straight under the cover: picks itself. The comment with
+  the most reactions; a tie goes to the earlier one; nobody reacted = the
+  first comment. Never the comment already used as the line under the
+  headline, never one over 90 characters. No comments, no quote.
+- **Photos** in full colour, straight edges, no borders, in rows that
+  repeat: one tall + two, three across, one wide, two across. Captions
+  print under their photo in italic. "+N more", uploads ("Going to press
+  40%") and "Yours go here. + ADD PHOTOS" as on the canvas.
+- **Profile:** Magazine nights get their own tile (coming up, on now,
+  been with up to 4 photos, been with none).
+- **Looks plug in now** (step 2 of "Adding a new look"): new
+  `src/components/nightLooks.js` is the one switch. The card and the
+  profile list ask it for the look's parts. Darkroom's pieces moved,
+  unchanged, from CheckinThreadSheet.js / ProfileNights.js into
+  `src/components/DarkroomParts.js`; Magazine is
+  `src/components/MagazineLook.js`. Names for the picker: `LOOK_INFO` in
+  `lib/looks.js`.
+- Mark ran `sql/2026-12-17_look-magazine.sql` on Dec 17 before this push.
+- Before the SQL runs, picking a look the database doesn't know says
+  "Looks need the database update first" (`needsLooksSql` now reads the
+  look check failing, with a test).
+- `lib/looks.js`: `splitHeadline`, `magazineKicker`, `magazineDateline`,
+  `pickPullQuote`, `magazineRows` (+8 tests). Font self-hosted in
+  `public/fonts/magazine/` with its licence.
+- Checked by rendering the real card against a pretend database before
+  and after: Plain is byte-for-byte the same, Darkroom is the same except
+  the picker (three tiles in a row; Plain's small line now says "the
+  usual"). Magazine checked in each tense, with 0 / 3 / 12 photos, host
+  settings, and the profile tiles.
+- Not done (same as Darkroom, do once for all looks): the Been list, the
+  guest (no-account) album page, the friend-profile feed.
 
 ### Dec 17, 2026 · App restyle, step 2: Friends screen and the + menu
 

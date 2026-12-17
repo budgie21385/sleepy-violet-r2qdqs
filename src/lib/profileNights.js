@@ -1,3 +1,5 @@
+import { normalizeLook } from "./looks";
+
 // PROFILE NIGHTS (Dec 17, Mark): the profile is one scrolling page. Coming up
 // on top; then everything the person has done, newest first, loading more as
 // you scroll, with month names as the only markers (no "Been" label). A night
@@ -69,11 +71,13 @@ export function collapseNights(rows, subjectId, parentOwner = {}, seen = new Set
 }
 
 // Which card a night gets in the list.
-//   "darkroom" - the host picked Darkroom (any tense, photos or not)
+//   a look's name ("darkroom", "magazine") - the host picked that look
+//                (any tense, photos or not); its tile comes from
+//                components/nightLooks.js
 //   "album"    - Plain, with photos or a title
 //   "quiet"    - Plain, no photos, no title: a small row
 export function nightCardKind({ look, photoCount, label }) {
-  if (look === "darkroom") return "darkroom";
+  if (normalizeLook(look)) return look;
   if (photoCount > 0 || (label && String(label).trim())) return "album";
   return "quiet";
 }

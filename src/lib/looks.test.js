@@ -11,6 +11,14 @@ import {
   printDecor,
   TAGLINE_MAX,
   CAPTION_MAX,
+  LOOKS,
+  LOOK_INFO,
+  QUOTE_MAX,
+  splitHeadline,
+  magazineKicker,
+  magazineDateline,
+  pickPullQuote,
+  magazineRows,
 } from "./looks";
 
 // Dates are built from LOCAL parts so the tests hold in any timezone.
@@ -22,7 +30,8 @@ test("unknown or empty looks fall back to Plain (null)", () => {
   expect(normalizeLook("darkroom")).toBe("darkroom");
   expect(normalizeLook(null)).toBe(null);
   expect(normalizeLook("")).toBe(null);
-  expect(normalizeLook("magazine")).toBe(null); // not built yet
+  expect(normalizeLook("magazine")).toBe("magazine");
+  expect(normalizeLook("zine")).toBe(null); // not a look
 });
 
 test("host lines are trimmed, capped, and empty means unset", () => {
@@ -123,4 +132,98 @@ test("photo decor is stable per photo", () => {
   expect(printDecor("p1")).toEqual(printDecor("p1"));
   const d = printDecor("p1");
   expect(["top", "side", "across", "corner"]).toContain(d.caption.spot);
+});
+
+// ── Magazine (Dec 17)
+
+test("every look has a name for the picker", () => {
+  LOOKS.forEach((k) => {
+    expect(LOOK_INFO[k].name).toBeTruthy();
+    expect(LOOK_INFO[k].sub).toBeTruthy();
+  });
+});
+
+test("a look the database doesn't allow yet reads as 'needs the SQL'", () => {
+  expect(
+    needsLooksSql({
+      code: "23514",
+      message: 'new row for relation "activities" violates check constraint "activities_look_check"',
+    })
+  ).toBe(true);
+  // some other check failing is a real error, not a missing migration
+  expect(
+    needsLooksSql({ code: "23514", message: 'violates check constraint "activities_tagline_len"' })
+  ).toBe(false);
+});
+
+test("headline: the last word goes italic, one word stays straight", () => {
+  expect(splitHeadline("Ben's 30th")).toEqual({ head: "Ben's", tail: "30th" });
+  expect(splitHeadline("  Noemi's   big farewell ")).toEqual({ head: "Noemi's big", tail: "farewell" });
+  expect(splitHeadline("Marion")).toEqual({ head: "Marion", tail: "" });
+  expect(splitHeadline("")).toEqual({ head: "", tail: "" });
+  expect(splitHeadline(null)).toEqual({ head: "", tail: "" });
+});
+
+test("magazine kicker and dateline follow the tense", () => {
+  expect(magazineKicker("coming_up", sun20Dec7pm)).toBe("Coming up");
+  expect(magazineKicker("now", tonight840)).toBe("");
+  expect(magazineKicker("past", fri11Dec)).toBe("The December issue");
+  expect(magazineKicker("past", "nonsense")).toBe("");
+  expect(magazineDateline("coming_up", sun20Dec7pm)).toBe("SUN 20 DEC · 7PM");
+  expect(magazineDateline("now", tonight840)).toBe("SINCE 8:40PM");
+  expect(magazineDateline("past", fri11Dec)).toBe("11.12.26");
+  expect(magazineDateline("past", "nonsense")).toBe("");
+});
+
+test("pull quote: most reactions wins, ties go to the earlier, else the first", () => {
+  const cs = [
+    { id: "a", body: "Booked the big table." },
+    { id: "b", body: "Best night of the year." },
+    { id: "c", body: "Who has my jacket" },
+  ];
+  const rx = [
+    { comment_id: "b", emoji: "🔥" },
+    { comment_id: "b", emoji: "💀" },
+    { comment_id: "c", emoji: "👀" },
+    { comment_id: null, photo_id: "p1", emoji: "🔥" }, // a photo reaction: ignored
+  ];
+  expect(pickPullQuote(cs, rx, null).id).toBe("b");
+  expect(pickPullQuote(cs, [{ comment_id: "a" }, { comment_id: "c" }], null).id).toBe("a");
+  expect(pickPullQuote(cs, [], null).id).toBe("a");
+  // the comment already used as the line under the headline is skipped
+  expect(pickPullQuote(cs, [], "a").id).toBe("b");
+  expect(pickPullQuote(cs.slice(0, 1), [], "a")).toBe(null);
+  expect(pickPullQuote([], rx, null)).toBe(null);
+  expect(pickPullQuote(null, null, null)).toBe(null);
+});
+
+test("pull quote: nothing too long to set big, nothing empty", () => {
+  const long = "x".repeat(QUOTE_MAX + 1);
+  expect(pickPullQuote([{ id: "a", body: long }], [{ comment_id: "a" }], null)).toBe(null);
+  expect(pickPullQuote([{ id: "a", body: "  " }, { id: "b", body: "ok then" }], [], null).id).toBe("b");
+});
+
+test("magazine rows: every tile exactly once, in order, for 0 to 40 tiles", () => {
+  expect(magazineRows(0)).toEqual([]);
+  for (let n = 1; n <= 40; n++) {
+    const rows = magazineRows(n);
+    const flat = rows.flatMap((r) => r.idx);
+    expect(flat).toEqual(Array.from({ length: n }, (_, i) => i));
+    rows.forEach((r) => {
+      const want = { split: 3, trio: 3, wide: 1, pair: 2 }[r.type];
+      expect(r.idx.length).toBe(want);
+    });
+  }
+});
+
+test("magazine rows: the canvas examples", () => {
+  const types = (n) => magazineRows(n).map((r) => r.type);
+  expect(types(1)).toEqual(["wide"]); // 2 photos: cover + one wide
+  expect(types(2)).toEqual(["pair"]); // 3 photos: cover + a pair
+  expect(types(4)).toEqual(["split", "wide"]); // 5 photos
+  expect(types(9)).toEqual(["split", "trio", "wide", "pair"]);
+  // splits alternate sides so the page doesn't lean
+  const splits = magazineRows(30).filter((r) => r.type === "split");
+  expect(splits[0].mirror).toBe(false);
+  expect(splits[1].mirror).toBe(true);
 });

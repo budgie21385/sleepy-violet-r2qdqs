@@ -6,7 +6,14 @@
 // Stored on the night's ROOT check-in (activities.look / .tagline, see
 // sql/2026-12-16_night-looks.sql). NULL = Plain, today's card.
 
-export const LOOKS = ["darkroom"];
+export const LOOKS = ["darkroom", "magazine"];
+// What the picker and the toast call each look. A new look adds a line here,
+// a parts file, and an entry in components/nightLooks.js.
+export const LOOK_INFO = {
+  darkroom: { name: "Darkroom", sub: "prints, marker, tape" },
+  magazine: { name: "Magazine", sub: "serif, spread, pull quote" },
+};
+export const QUOTE_MAX = 90;
 export const TAGLINE_MAX = 120;
 export const CAPTION_MAX = 60;
 
@@ -79,6 +86,10 @@ export function printTilt(i) {
 export function needsLooksSql(error) {
   if (!error) return false;
   if (["PGRST204", "PGRST202", "42703", "42883"].includes(error.code)) return true;
+  // 23514 = a check constraint said no. For the look column that means the
+  // list of allowed looks is older than the app (a new look's SQL hasn't
+  // run yet, e.g. sql/2026-12-17_look-magazine.sql).
+  if (error.code === "23514" && /activities_look_check/i.test(error.message || "")) return true;
   return /\b(look|tagline|caption|set_photo_caption)\b/i.test(error.message || "") &&
     /(could not find|does not exist|schema cache)/i.test(error.message || "");
 }
@@ -228,4 +239,94 @@ export function printDecor(id) {
       : Math.round((r() - 0.5) * 14);
   const left = Math.round(6 + r() * 22); // % from the left, for top/across
   return { leak, tape, caption: { spot, pen, rot, left } };
+}
+
+// ── MAGAZINE (Dec 17, Mark). Serif masthead, the first photo as the cover,
+// a pull quote, photos in straight rows. Display only, like Darkroom.
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// "Ben's 30th" → { head: "Ben's", tail: "30th" }: the last word is set in
+// italic. One word stays straight (tail is empty).
+export function splitHeadline(title) {
+  const t = String(title ?? "").replace(/\s+/g, " ").trim();
+  const i = t.lastIndexOf(" ");
+  if (i < 0) return { head: t, tail: "" };
+  return { head: t.slice(0, i), tail: t.slice(i + 1) };
+}
+
+// The small line above the headline for a night that isn't on right now:
+//   coming_up → "Coming up"     past → "The December issue"
+// (A live night shows who's there instead; the card passes that in.)
+export function magazineKicker(tense, ts) {
+  if (tense === "coming_up") return "Coming up";
+  if (tense === "now") return "";
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  return `The ${MONTHS[d.getMonth()]} issue`;
+}
+
+// The right-hand end of the ruled line under the headline:
+//   coming_up → "SUN 20 DEC · 7PM"   now → "SINCE 8:40PM"   past → "11.12.26"
+export function magazineDateline(tense, ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  if (tense === "now") return `SINCE ${clockLabel(d)}`;
+  return darkroomStamp(tense, ts).text;
+}
+
+// The pull quote picks itself (Mark, Dec 17): the comment friends reacted
+// to most; a tie goes to the earlier one; with no reactions at all, the
+// first comment. Never the comment already used as the line under the
+// headline (skipId), never one too long to set big. Null = no quote.
+// comments: [{ id, body, user_id }] oldest first. reactions: raw rows.
+export function pickPullQuote(comments, reactions, skipId) {
+  const ok = (comments || []).filter((c) => {
+    const b = String(c?.body ?? "").replace(/\s+/g, " ").trim();
+    return c && c.id !== skipId && b.length >= 3 && b.length <= QUOTE_MAX;
+  });
+  if (ok.length === 0) return null;
+  const counts = {};
+  (reactions || []).forEach((r) => {
+    if (r && r.comment_id != null) counts[r.comment_id] = (counts[r.comment_id] || 0) + 1;
+  });
+  let best = ok[0];
+  ok.forEach((c) => {
+    if ((counts[c.id] || 0) > (counts[best.id] || 0)) best = c;
+  });
+  return best;
+}
+
+// The rows under the cover. n = how many tiles follow the cover photo
+// (photos, the "+N more" tile, uploads in progress). Rows repeat
+// split (1 tall + 2) → trio → wide → pair; a short tail becomes one wide
+// tile or a pair. Returns [{ type, idx: [...], mirror }]: every tile once,
+// in order, nothing overlapping.
+const MAG_ROWS = [
+  ["split", 3],
+  ["trio", 3],
+  ["wide", 1],
+  ["pair", 2],
+];
+export function magazineRows(n) {
+  const rows = [];
+  let i = 0;
+  let step = 0;
+  let splits = 0;
+  const total = Math.max(0, Math.floor(n || 0));
+  while (i < total) {
+    const left = total - i;
+    let [type, size] = MAG_ROWS[step % MAG_ROWS.length];
+    if (left < size) [type, size] = left === 1 ? ["wide", 1] : ["pair", 2];
+    const row = { type, idx: [], mirror: false };
+    for (let k = 0; k < size; k++) row.idx.push(i + k);
+    if (type === "split") {
+      row.mirror = splits % 2 === 1;
+      splits++;
+    }
+    rows.push(row);
+    i += size;
+    step++;
+  }
+  return rows;
 }

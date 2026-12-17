@@ -21,10 +21,13 @@ import { FriendAvatar } from "./FriendAvatar";
 import { MediaViewer } from "./MediaViewer";
 import { timeAgoShort, whenAgo, FRESH_MS, nightTense } from "../lib/checkins";
 import {
+  LOOKS,
+  LOOK_INFO,
   normalizeLook,
   cleanLine,
   darkroomStamp,
   darkroomPlaceLine,
+  pickPullQuote,
   needsLooksSql,
   TAGLINE_MAX,
   CAPTION_MAX,
@@ -55,7 +58,7 @@ import {
   toggleReaction,
 } from "../lib/reactions";
 import { Camera } from "lucide-react";
-import { DarkroomCollage } from "./DarkroomCollage";
+import { lookParts } from "./nightLooks";
 import { sendPush } from "../lib/push";
 
 // Always-visible palette (Mark's design, July 24): all six emojis render as
@@ -880,7 +883,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       );
       return;
     }
-    showToast?.(val === "darkroom" ? "Darkroom on" : "Back to plain");
+    showToast?.(val ? `${LOOK_INFO[val].name} on` : "Back to plain");
   }
   async function saveTagline() {
     if (!nightPerms || lookBusy || !iAmRootOwner || taglineDraft === null) return;
@@ -1759,7 +1762,10 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // all-white until Back). Settings / people / place bodies sit on a white
   // panel: they're tools. Declared here, after photos / pending / trail /
   // nightPeople (TDZ).
-  const drOn = nightLook.look === "darkroom";
+  // LOOKS ARE PLUGGABLE (Dec 17): the parts for the night's look come from
+  // components/nightLooks.js. null = Plain, today's card, untouched.
+  const lookSkin = lookParts(nightLook.look);
+  const lookOn = !!lookSkin;
   const drStamp = darkroomStamp(tense, thread.timestamp);
   const drPlaces =
     trail.length > 1 ? trail.map((v) => v.name) : [thread.venueName];
@@ -1783,88 +1789,87 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     (comments && comments.length > 0 && comments[0].body
       ? comments[0].body
       : null);
+  // Places without the "SINCE" tail, for looks that set the time apart.
+  const lookPlaces = darkroomPlaceLine(drPlaces, "past", thread.timestamp);
+  // The first photo leads the card when the look has a cover (Magazine).
+  const lookCover = !!lookSkin?.Cover && photos.length > 0;
+  // PULL QUOTE (Magazine, Dec 17): picks itself, see pickPullQuote. Never
+  // the comment already standing in as the line under the headline.
+  const lookQuoteRow = lookSkin?.wantsQuote
+    ? pickPullQuote(
+        comments,
+        reactions,
+        !nightLook.tagline && comments && comments[0] ? comments[0].id : null
+      )
+    : null;
+  const lookQuote = lookQuoteRow
+    ? {
+        text: String(lookQuoteRow.body).replace(/\s+/g, " ").trim(),
+        who: (lookQuoteRow.profile?.display_name || "Someone").split(" ")[0],
+      }
+    : null;
 
   // The card's header (title, place, people, cog). A function so the card
   // view can put it inside the scroller and other views above theirs.
-  function renderHeader() {
+  function renderHeader(withCover = false) {
+    // In the card view a look with a cover (Magazine) puts the first photo
+    // on top, wearing the headline; the block under it keeps the people,
+    // the links and the title editor.
+    const cover = withCover && lookCover;
+    const mastProps = lookSkin
+      ? {
+          tense,
+          ts: thread.timestamp,
+          kicker: drKicker,
+          stamp: drStamp,
+          title: labelValue || thread.venueName,
+          canEdit: isOwner,
+          onEdit: () => {
+            setLabelDraft(labelValue);
+            setLabelEdit((v) => !v);
+          },
+          placeLine: drPlaceLine,
+          places: lookPlaces,
+          onOpenPlace:
+            trail.length <= 1 &&
+            thread.venueObj &&
+            onOpenVenue &&
+            thread.venueObj.source !== "personal"
+              ? () => onOpenVenue(thread.venueObj)
+              : null,
+          line: drLine,
+          rating: avgRating != null && tense === "past" ? avgRating : null,
+        }
+      : null;
     return (
+          <>
+            {cover && (
+              <lookSkin.Cover
+                {...mastProps}
+                photo={photos[0]}
+                credit={
+                  (mediaProfiles[photos[0].user_id]?.display_name || "").split(" ")[0]
+                }
+                onOpen={() => setLightbox(photos[0])}
+              />
+            )}
             <div
               className={
-                drOn
-                  ? "relative pl-6 pr-5 pt-3 pb-2.5 border-b border-black/10"
+                lookSkin
+                  ? (cover && lookSkin.headerUnderCover) || lookSkin.header
                   : "px-5 pt-3 pb-2.5 border-b border-neutral-100"
               }
             >
               <div className="flex items-start justify-between">
                 <div className="min-w-0 flex-1">
-                  {/* DARKROOM HEADER (Dec 16, Mark): stamp or tape by tense, the
-                      headline in marker (the same title: the owner taps it to
-                      edit), the place line in mono, the line under it in hand
+                  {/* THE LOOK'S HEADER (Darkroom Dec 16, Magazine Dec 17):
+                      the headline is the same title (the owner taps it to
+                      edit), then the place line and the line under it
                       (host's tagline, else the first comment). */}
-                  {drOn && (
-                    <div className="relative">
-                      {(drKicker || drStamp.kind !== "none") && (
-                        <div className="flex items-center gap-2">
-                          {drKicker && (
-                            <span className="dr-marker text-[14px] leading-tight text-[#c8321f]">
-                              {drKicker}
-                            </span>
-                          )}
-                          {drStamp.kind === "stamp" && (
-                            <span className="dr-marker dr-stamp ml-auto mr-1 rotate-6 px-1.5 text-[12px] leading-snug">
-                              {drStamp.text}
-                            </span>
-                          )}
-                          {drStamp.kind === "tape" && (
-                            <span className="dr-mono dr-tape -rotate-3 px-2 py-0.5 text-[10px] font-bold">
-                              {drStamp.text}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        disabled={!isOwner}
-                        onClick={() => {
-                          setLabelDraft(labelValue);
-                          setLabelEdit((v) => !v);
-                        }}
-                        className="dr-marker mt-1 block w-full origin-left -rotate-2 text-left text-[34px] leading-[1.02] text-[#111] break-words"
-                      >
-                        {labelValue || thread.venueName}
-                      </button>
-                      {drPlaceLine &&
-                        (trail.length <= 1 &&
-                        thread.venueObj &&
-                        onOpenVenue &&
-                        thread.venueObj.source !== "personal" ? (
-                          <button
-                            type="button"
-                            onClick={() => onOpenVenue(thread.venueObj)}
-                            className="dr-mono mt-1.5 block text-left text-[10.5px] tracking-[0.08em] text-[#4a4a4a] underline decoration-black/20 underline-offset-2"
-                          >
-                            {drPlaceLine}
-                          </button>
-                        ) : (
-                          <p className="dr-mono mt-1.5 text-[10.5px] tracking-[0.08em] text-[#4a4a4a]">
-                            {drPlaceLine}
-                          </p>
-                        ))}
-                      {drLine && (
-                        <p className="dr-hand mt-0.5 line-clamp-2 text-[20px] leading-tight text-[#3a3a3a]">
-                          {drLine}
-                        </p>
-                      )}
-                      {avgRating != null && tense === "past" && (
-                        <span className="text-sm font-semibold text-[#f4a820]">
-                          ★ {avgRating}
-                        </span>
-                      )}
-                    </div>
-                  )}
+                  {lookSkin && !cover && <lookSkin.Masthead {...mastProps} />}
                   {/* Title as the headline (Mark's mock): the label leads; a
                       bare card shows the owner's tiny "add a title" instead. */}
-                  {!drOn && (labelValue ? (
+                  {!lookOn && (labelValue ? (
                     <button
                       type="button"
                       disabled={!isOwner}
@@ -1893,7 +1898,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                       that again later") — owner-only, neutral, one line. The
                       Aug 21 removal assumed the form always asked; it does,
                       but skipping it left no second chance. */}
-                  {!drOn && !labelValue && isOwner && !labelEdit && (
+                  {!lookOn && !labelValue && isOwner && !labelEdit && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1929,7 +1934,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                       </button>
                     </div>
                   )}
-                  {!drOn && (
+                  {!lookOn && (
                   <p className="text-sm font-semibold">
                     {thread.ownerName} at{" "}
                     {trail.length > 1 ? (
@@ -2114,13 +2119,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   {/* COVER LINE (Aug 21, Mark): in album mode, the night's first
                       comment doubles as the album's cover copy — the words that
                       were said become the caption of the memory. */}
-                  {!drOn && albumNight && comments && comments.length > 0 && comments[0].body && (
+                  {!lookOn && albumNight && comments && comments.length > 0 && comments[0].body && (
                     <p className="mt-1 text-xs italic text-neutral-600 truncate">
                       “{comments[0].body}”
                     </p>
                   )}
               </div>
             </div>
+          </>
     );
   }
 
@@ -2139,7 +2145,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           first-class object and its view should carry itself like one. */}
       <div
         className={`absolute left-0 right-0 mx-auto max-w-sm flex flex-col rounded-3xl border shadow-2xl overflow-hidden ${
-          drOn ? "dr-paper border-[#e3dccf]" : "bg-white border-neutral-100"
+          lookSkin ? lookSkin.shell : "bg-white border-neutral-100"
         }`}
         style={{
           width: "calc(100% - 1.5rem)",
@@ -2161,12 +2167,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {/* DARKROOM shell (Dec 16): the red binder strip. (The photo-lab
             envelope for a past night with no photos was retired Dec 17,
             Mark: "make it just a slim version of when photos are added".) */}
-        {drOn && (
-          <span className="dr-strip" aria-hidden="true">
-            <span className="dr-strip-text">
-              {"OPEN IN DARK ROOM ONLY · ".repeat(24)}
-            </span>
-          </span>
+        {lookSkin?.Shell && (
+          <lookSkin.Shell cover={view === "card" && lookCover} />
         )}
         <button
           type="button"
@@ -2190,7 +2192,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {view === "place" && (isOwner || uploadTargetId) && (
           <div
             className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
-              drOn ? "bg-white" : ""
+              lookOn ? "bg-white" : ""
             }`}
           >
             <button
@@ -2313,7 +2315,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {view === "settings" && (
           <div
             className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
-              drOn ? "bg-white" : ""
+              lookOn ? "bg-white" : ""
             }`}
           >
             <button
@@ -2335,12 +2337,13 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 <p className="mb-2.5 text-xs text-neutral-500">
                   How it shows on the card, for everyone who opens it.
                 </p>
-                <div className="flex gap-3">
+                <div className="grid grid-cols-3 gap-2.5">
                   {[
-                    { key: null, name: "Plain", sub: "the look you have now" },
-                    { key: "darkroom", name: "Darkroom", sub: "prints, marker, tape" },
+                    { key: null, name: "Plain", sub: "the usual" },
+                    ...LOOKS.map((k) => ({ key: k, ...LOOK_INFO[k] })),
                   ].map((opt) => {
                     const on = nightLook.look === opt.key;
+                    const Preview = lookParts(opt.key)?.Preview;
                     return (
                       <button
                         key={opt.name}
@@ -2348,25 +2351,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                         aria-pressed={on}
                         disabled={lookBusy}
                         onClick={() => setLook(opt.key)}
-                        className={`relative flex-1 rounded-2xl bg-white p-2 text-left active:scale-[0.98] transition disabled:opacity-60 ${
+                        className={`relative min-w-0 rounded-2xl bg-white p-2 text-left active:scale-[0.98] transition disabled:opacity-60 ${
                           on
                             ? "border-2 border-[#455d3b]"
                             : "border border-neutral-200"
                         }`}
                       >
-                        {opt.key === "darkroom" ? (
-                          <span className="dr-paper relative block h-24 overflow-hidden rounded-lg">
-                            <span className="absolute inset-y-0 left-0 w-1.5 bg-[#d4462c]" />
-                            <span className="dr-marker absolute left-3.5 right-2 top-2 -rotate-3 truncate text-[17px] leading-tight text-[#111]">
-                              {labelValue || thread.venueName}
-                            </span>
-                            <span className="absolute left-4 top-10 -rotate-6 bg-white p-[3px] pb-2 shadow">
-                              <span className="block h-8 w-8 bg-neutral-400" />
-                            </span>
-                            <span className="absolute left-12 top-9 rotate-6 bg-white p-[3px] pb-2 shadow">
-                              <span className="block h-8 w-8 bg-neutral-500" />
-                            </span>
-                          </span>
+                        {Preview ? (
+                          <Preview title={labelValue || thread.venueName} />
                         ) : (
                           <span className="relative block h-24 overflow-hidden rounded-lg border border-neutral-100 bg-white">
                             <span className="absolute left-2.5 right-2 top-2 truncate text-[12px] font-semibold text-neutral-900">
@@ -2394,7 +2386,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                     );
                   })}
                 </div>
-                {nightLook.look === "darkroom" && (
+                {nightLook.look && (
                   <div className="mt-4">
                     {isOwner && (
                       <>
@@ -2443,6 +2435,12 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                         open any photo and tap + caption.
                       </span>
                     </p>
+                    {lookSkin?.wantsQuote && (
+                      <p className="mt-2 rounded-2xl bg-[#faf8f4] px-3.5 py-2.5 text-xs text-neutral-600">
+                        <span className="font-medium text-neutral-800">Pull quote:</span>{" "}
+                        picks itself. It's the comment friends reacted to most.
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -2711,7 +2709,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           ref={listRef}
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
-        {view === "card" && renderHeader()}
+        {view === "card" && renderHeader(true)}
         {/* ADD-HOST banner (July 25, Mark): anyone ON the night (came via a
             collect link / join) who isn't friends with the card's owner yet
             gets the ask right here — below the header, above the album. */}
@@ -2838,25 +2836,15 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           uploadTargetId &&
           photos.length === 0 &&
           pending.length === 0 && (
-            <div className={drOn ? "pl-6 pr-5 pt-3" : "px-5 pt-3"}>
-              {/* Darkroom: same link, dressed as the darkroom button. With
-                  no photos yet the card is just a slim version of the
-                  album (Dec 17). */}
-              {drOn ? (
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="dr-mono h-11 shrink-0 rounded-[10px] bg-[#111] px-4 text-[11px] font-bold tracking-wide text-white active:scale-95 transition"
-                  >
-                    + ADD PHOTOS
-                  </button>
-                  {tense === "now" && (
-                    <span className="dr-hand text-[19px] text-[#6b665e]">
-                      developing...
-                    </span>
-                  )}
-                </div>
+            <div className={lookSkin ? lookSkin.addWrap : "px-5 pt-3"}>
+              {/* A look dresses the same link as its own button. With no
+                  photos yet the card is just a slim version of the album
+                  (Dec 17). */}
+              {lookSkin ? (
+                <lookSkin.AddRow
+                  tense={tense}
+                  onAdd={() => fileInputRef.current?.click()}
+                />
               ) : (
                 <button
                   type="button"
@@ -2885,18 +2873,19 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             died with the Create-album tile; a night with photos is the
             album, full stop. */}
         {view === "card" && (photos.length > 0 || pending.length > 0) && (
-          drOn ? (
-          // DARKROOM COLLAGE (Dec 17, Mark: option 6 + his reference).
-          <div className="pl-6 pr-4 pt-5">
-            <DarkroomCollage
-              photos={
-                photosExpanded
-                  ? photos
-                  : photos.slice(
-                      0,
-                      photos.length > GRID_CAP ? GRID_CAP - 1 : GRID_CAP
-                    )
-              }
+          lookSkin ? (
+          // THE LOOK'S GALLERY (Darkroom: the collage, Dec 17. Magazine:
+          // the spread; its cover already shows the first photo).
+          <div className={lookSkin.galleryWrap}>
+            <lookSkin.Gallery
+              photos={(photosExpanded
+                ? photos
+                : photos.slice(
+                    0,
+                    photos.length > GRID_CAP ? GRID_CAP - 1 : GRID_CAP
+                  )
+              ).slice(lookCover ? 1 : 0)}
+              quote={lookQuote}
               moreCount={
                 !photosExpanded && photos.length > GRID_CAP
                   ? photos.length - (GRID_CAP - 1)
@@ -3193,7 +3182,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {view === "people" && (
           <div
             className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
-              drOn ? "bg-white" : ""
+              lookOn ? "bg-white" : ""
             }`}
           >
             <button

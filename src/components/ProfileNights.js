@@ -6,13 +6,14 @@
 //   then everything they've done, newest first, loading more as you scroll,
 //   month names as the only markers. A night that's on right now is simply
 //   first. No "Been" label, no "See all".
-// Each night shows in its own look: Darkroom (cream, prints, marker) or
-// Plain (photos / title) or a quiet row. Tapping opens the same check-in
+// Each night shows in its own look: Darkroom, Magazine (see
+// components/nightLooks.js) or Plain (photos / title) or a quiet row. Tapping opens the same check-in
 // card as everywhere else.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { nightTense } from "../lib/checkins";
-import { normalizeLook, darkroomStamp, printTilt } from "../lib/looks";
+import { normalizeLook } from "../lib/looks";
+import { lookParts } from "./nightLooks";
 import {
   withMonthBreaks,
   collapseNights,
@@ -115,102 +116,7 @@ async function decorate(rows, subjectId, subjectName) {
 
 // ── cards ───────────────────────────────────────────────────────────────
 
-function Strip() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-y-0 left-0 w-3"
-      style={{
-        background:
-          "radial-gradient(circle, #f4f1ea 0 2.5px, transparent 3px) 50% 30px / 12px 120px repeat-y, #d4462c",
-      }}
-    />
-  );
-}
-
-const MINI_SPOTS = [
-  [0, 6, 132, 118, 0],
-  [124, 0, 104, 92, 1],
-  [200, 10, 96, 104, 2],
-  [110, 88, 110, 80, 3],
-];
-
-function DarkroomTile({ n, onOpen }) {
-  const tense = nightTense(n.created_at);
-  const stamp = darkroomStamp(tense, n.created_at);
-  const place = n.venue?.name ? n.venue.name.toUpperCase() : "";
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="dr-paper relative block w-full overflow-hidden rounded-[18px] border border-[#e3dccf] py-3 pl-6 pr-4 text-left active:scale-[0.99] transition"
-    >
-      <Strip />
-      <div className="flex items-start justify-between gap-2">
-        <p className="dr-marker min-w-0 origin-left -rotate-2 text-[26px] leading-none text-[#111] break-words">
-          {n.label || n.venue?.name || "Somewhere"}
-        </p>
-        {stamp.kind === "stamp" ? (
-          <span className="dr-marker dr-stamp shrink-0 rotate-6 px-1.5 text-[11px] leading-snug">
-            ON NOW
-          </span>
-        ) : stamp.kind === "tape" ? (
-          <span className="dr-mono dr-tape shrink-0 rotate-3 px-1.5 py-0.5 text-[10px] font-bold">
-            {stamp.text}
-          </span>
-        ) : null}
-      </div>
-      {place && n.label && (
-        <p className="dr-mono mt-1.5 text-[10px] tracking-[0.08em] text-[#4a4a4a]">
-          {place}
-          {n.ownerName && n.ownerName !== "You" && n.isOthers ? ` · ${n.ownerName.toUpperCase()}'S` : ""}
-        </p>
-      )}
-      {n.tagline && (
-        <p className="dr-hand text-[19px] leading-tight text-[#3a3a3a] line-clamp-2">
-          {n.tagline}
-        </p>
-      )}
-      {n.previews.length > 0 && (
-        <span className="relative mx-auto mt-3 block" style={{ width: 300, height: 190 }}>
-          {n.previews.map((p, i) => {
-            const [x, y, w, h, t] = MINI_SPOTS[i];
-            return (
-              <span
-                key={p.id}
-                className="dr-print absolute"
-                style={{
-                  left: x,
-                  top: y,
-                  padding: "4px 4px 9px",
-                  transform: `rotate(${printTilt(t)}deg)`,
-                  zIndex: i + 1,
-                }}
-              >
-                <img
-                  src={p.url}
-                  alt=""
-                  className="dr-photo block object-cover"
-                  style={{ width: w, height: h }}
-                />
-              </span>
-            );
-          })}
-          {n.photoCount > n.previews.length && (
-            <span className="dr-marker absolute bottom-0 right-1 z-10 -rotate-3 text-lg text-[#111]">
-              +{n.photoCount - n.previews.length}
-            </span>
-          )}
-        </span>
-      )}
-      {n.photoCount > 0 && (
-        <p className="mt-2 text-xs text-[#6b665e]">
-          {n.photoCount} photo{n.photoCount === 1 ? "" : "s"}
-        </p>
-      )}
-    </button>
-  );
-}
+// Looks (Darkroom, Magazine, ...) bring their own tiles: components/nightLooks.js.
 
 // RESTYLE (Dec 17): Plain cards wear the homepage look (kit: styles.css
 // "FLANIT BRAND"). Darkroom tiles above are a per-night skin: untouched.
@@ -314,38 +220,21 @@ function QuietRow({ n, onOpen, live }) {
 function NightCard({ n, onOpen }) {
   const live = nightTense(n.created_at) === "now";
   const kind = nightCardKind(n);
-  if (kind === "darkroom") return <DarkroomTile n={n} onOpen={onOpen} />;
+  const parts = lookParts(kind);
+  if (parts?.Tile) {
+    const LookTile = parts.Tile;
+    return <LookTile n={n} onOpen={onOpen} />;
+  }
   if (kind === "album") return <AlbumTile n={n} onOpen={onOpen} live={live} />;
   return <QuietRow n={n} onOpen={onOpen} live={live} />;
 }
 
 function ComingCard({ n, onOpen }) {
   const d = new Date(n.created_at);
-  if (n.look === "darkroom") {
-    const stamp = darkroomStamp("coming_up", n.created_at);
-    return (
-      <button
-        type="button"
-        onClick={onOpen}
-        className="dr-paper relative block w-full overflow-hidden rounded-[18px] border border-[#e3dccf] py-3 pl-6 pr-4 text-left active:scale-[0.99] transition"
-      >
-        <Strip />
-        <span className="dr-mono dr-tape inline-block -rotate-3 px-2 py-0.5 text-[10px] font-bold">
-          {stamp.text}
-        </span>
-        <p className="dr-marker mt-1.5 origin-left -rotate-2 text-[26px] leading-none text-[#111] break-words">
-          {n.label || n.venue?.name || "Somewhere"}
-        </p>
-        {n.venue?.name && (
-          <p className="dr-mono mt-1.5 text-[10px] tracking-[0.08em] text-[#4a4a4a]">
-            {n.venue.name.toUpperCase()}
-          </p>
-        )}
-        {n.invited && (
-          <p className="dr-hand text-[18px] text-[#c8321f]">you're invited!</p>
-        )}
-      </button>
-    );
+  const parts = lookParts(n.look);
+  if (parts?.ComingTile) {
+    const LookComing = parts.ComingTile;
+    return <LookComing n={n} onOpen={onOpen} />;
   }
   return (
     <button
