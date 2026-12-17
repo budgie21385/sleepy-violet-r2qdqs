@@ -65,36 +65,44 @@ export function TopFriends({
   if (friends !== null && friends.length === 0) return null;
 
   return (
-    <div className="mb-4">
-        <div className="flex items-center justify-between mb-2 px-1">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+    <div className="mb-6">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="fl-display text-xs font-bold uppercase leading-none tracking-[0.1em] text-[#1a3025]">
             Top friends
           </p>
           <button
             type="button"
             onClick={onSeeAll}
-            className="flex items-center gap-1.5 text-[11px] font-medium text-[#455d3b]"
+            className="flex items-center gap-1.5 text-[13px] font-bold text-[#1a3025]"
           >
             See all{friendCount ? ` ${friendCount}` : ""} friends ›
             {requestCount > 0 && (
-              <span className="inline-flex min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 py-0.5 text-[9px] font-semibold text-white">
+              <span className="fl-display inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1a3025] px-1 pt-[2px] text-[11px] font-bold leading-none text-[#90f972]">
                 {requestCount}
               </span>
             )}
           </button>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           {top.map((p, i) => (
             <button
               key={p.id}
               type="button"
               onClick={onSeeAll}
-              className={`rounded-full active:scale-95 transition ${
-                i === 0 ? "ring-2 ring-[#f4a820] ring-offset-2" : ""
+              className={`relative rounded-full active:scale-95 transition ${
+                i === 0 ? "ring-2 ring-[#1a3025] ring-offset-2 ring-offset-[#fdfbf9]" : ""
               }`}
               aria-label={`Friends (${p.display_name || "friend"})`}
             >
               <FriendAvatar profile={p} />
+              {i === 0 && (
+                <span
+                  aria-hidden="true"
+                  className="fl-display absolute -bottom-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#90f972] px-1 pt-[2px] text-[11px] font-bold leading-none text-[#1a3025] ring-2 ring-[#fdfbf9]"
+                >
+                  1
+                </span>
+              )}
             </button>
           ))}
           {topIds.length < CAP && (
@@ -102,9 +110,9 @@ export function TopFriends({
               type="button"
               onClick={onSeeAll}
               aria-label="Add a top friend"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-neutral-300 text-neutral-400 active:scale-95 transition"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#1a3025]/60 text-[#1a3025] active:scale-95 transition"
             >
-              <Plus size={16} />
+              <Plus size={18} />
             </button>
           )}
         </div>

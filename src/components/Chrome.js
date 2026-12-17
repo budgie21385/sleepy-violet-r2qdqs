@@ -60,11 +60,11 @@ export function FloatingActionButton({
         type="button"
         aria-label={open ? "Close" : "Add"}
         onClick={() => setOpen((v) => !v)}
-        className={`fixed bottom-20 right-4 z-[3060] w-12 h-12 rounded-full flex items-center justify-center shadow-md active:scale-95 transition lg:bottom-[18px] ${
-          open ? "bg-neutral-900 text-white" : "bg-[#455d3b] text-white"
+        className={`fixed bottom-20 right-4 z-[3060] w-12 h-12 rounded-full flex items-center justify-center shadow-[0_8px_24px_rgba(26,48,37,0.18)] active:scale-95 transition lg:bottom-[18px] ${
+          open ? "bg-[#1a3025] text-[#fdfbf9]" : "bg-[#90f972] text-[#1a3025]"
         }`}
       >
-        {open ? <X size={20} /> : <Plus size={20} />}
+        {open ? <X size={20} /> : <Plus size={22} strokeWidth={2.5} />}
       </button>
     </>
   );
@@ -133,56 +133,58 @@ export function BottomTabBar({ tab, setTab, unreadCount = 0, profileDot = false 
       {/* Events rail item retired Oct 11 — the profile timeline owns it. */}
       {railItem("profile", "Profile", <User size={20} />, "mt-auto")}
     </div>
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[3000] bg-white border-t border-neutral-100 shadow-lg">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[3000] bg-[#fdfbf9] border-t-[1.5px] border-[#1a3025]/20">
       <div className="flex max-w-md mx-auto">
         {/* With friends tab retired Dec 16 (Mark): shortlists start from
-            the +, and in-progress ones live on Profile's Next list. */}
+            the +, and in-progress ones live on Profile's Next list.
+            RESTYLE (Dec 17): homepage colours. The tab you're on is deep
+            green with its icon filled in; the rest are quieter. */}
         <button
           type="button"
           onClick={() => setTab("map")}
-          className={`flex-1 flex flex-col items-center gap-1 py-3 transition ${
-            tab === "map" ? "text-[#455d3b]" : "text-neutral-400"
+          className={`flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2.5 transition ${
+            tab === "map" ? "text-[#1a3025]" : "text-[#1a3025]/60"
           }`}
         >
           <MapPin
             size={20}
-            fill={tab === "map" ? "#455d3b" : "none"}
+            fill={tab === "map" ? "#1a3025" : "none"}
           />
-          <span className="text-xs font-medium">Map</span>
+          <span className="fl-display text-xs font-bold leading-none">Map</span>
         </button>
         <button
           type="button"
           onClick={() => setTab("activity")}
-          className={`flex-1 flex flex-col items-center gap-1 py-3 transition ${
-            tab === "activity" ? "text-[#455d3b]" : "text-neutral-400"
+          className={`flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2.5 transition ${
+            tab === "activity" ? "text-[#1a3025]" : "text-[#1a3025]/60"
           }`}
         >
           <span className="relative">
-            <Bell size={20} fill={tab === "activity" ? "#455d3b" : "none"} />
+            <Bell size={20} fill={tab === "activity" ? "#1a3025" : "none"} />
             {unreadCount > 0 && (
-              <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-red-600 text-white text-[9px] font-medium flex items-center justify-center border-2 border-white">
+              <span className="fl-display absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 pt-[2px] rounded-full bg-[#1a3025] text-[#90f972] text-[11px] font-bold leading-none flex items-center justify-center border-2 border-[#fdfbf9]">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </span>
-          <span className="text-xs font-medium">Activity</span>
+          <span className="fl-display text-xs font-bold leading-none">Activity</span>
         </button>
         {/* Events tab retired Oct 11 (profile doctrine) — the timeline on
             Profile owns upcoming + past; slot reserved for Feed. */}
         <button
           type="button"
           onClick={() => setTab("profile")}
-          className={`flex-1 flex flex-col items-center gap-1 py-3 transition ${
-            tab === "profile" ? "text-[#455d3b]" : "text-neutral-400"
+          className={`flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2.5 transition ${
+            tab === "profile" ? "text-[#1a3025]" : "text-[#1a3025]/60"
           }`}
         >
           <span className="relative">
-            <User size={20} />
+            <User size={20} fill={tab === "profile" ? "#1a3025" : "none"} />
             {profileDot && (
-              <span className="absolute -top-1 -right-1.5 h-[10px] w-[10px] rounded-full bg-red-600 border-2 border-white" />
+              <span className="absolute -top-1 -right-1.5 h-[11px] w-[11px] rounded-full bg-[#90f972] border-2 border-[#1a3025]" />
             )}
           </span>
-          <span className="text-xs font-medium">Profile</span>
+          <span className="fl-display text-xs font-bold leading-none">Profile</span>
         </button>
       </div>
     </div>

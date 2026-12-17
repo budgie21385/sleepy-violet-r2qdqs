@@ -6497,7 +6497,10 @@ function ProfileTab({
   }[profile?.tier] || "Member";
 
   return (
-    <div className="flex items-start justify-center p-4 pb-52">
+    <div className="flex min-h-full items-start justify-center bg-[#fdfbf9] px-5 pt-5 pb-52">
+      {/* RESTYLE (Dec 17): this tab wears the homepage look (kit: styles.css
+          "FLANIT BRAND"): paper page, deep green words, lime for the one
+          thing to tap. Same sections, same buttons, same places. */}
       {/* LISTS v1 (Oct 12, Mark's mock): the index of system lists wearing
           the custom-lists clothes; MyListScreen survives only as the
           hidden-venues manager behind the cog. */}
@@ -6596,11 +6599,13 @@ function ProfileTab({
           }}
         />
       )}
-      <div className="w-full max-w-sm">
-        <div className="mb-5 flex items-start justify-between">
+      <div className="fl-body w-full max-w-sm text-[#1a3025]">
+        <div className="mb-3 flex items-start justify-between">
           <div>
-            <p className="text-sm text-neutral-500">Account</p>
-            <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
+            <p className="mb-1 text-[13px] text-[#1a3025]/75">Account</p>
+            <h1 className="fl-display text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
+              Profile
+            </h1>
           </div>
           {/* THE COG (Oct 11, profile doctrine): identity on the face,
               maintenance behind the gear. */}
@@ -6608,19 +6613,19 @@ function ProfileTab({
             type="button"
             aria-label="Settings"
             onClick={() => setShowSettings(true)}
-            className="mt-1 flex h-10 w-10 items-center justify-center rounded-full bg-white border border-neutral-100 text-neutral-600 shadow-sm active:scale-95 transition"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
           >
-            <SettingsIcon size={18} />
+            <SettingsIcon size={20} />
           </button>
         </div>
 
         {(!profile?.username || !profile?.avatar_url) && (
-          <div className="mb-5 rounded-2xl bg-[#edf2eb] border border-[#cdd9c6] p-4">
+          <div className="mb-5 rounded-[18px] bg-white p-4 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-sm font-semibold text-[#2f3f29]">
+              <p className="fl-display text-base font-bold leading-tight text-[#1a3025]">
                 Complete your profile
               </p>
-              <span className="text-xs text-[#455d3b]">
+              <span className="text-xs text-[#1a3025]/75">
                 {[profile?.username, profile?.avatar_url].filter(Boolean).length} of 2
               </span>
             </div>
@@ -6629,56 +6634,58 @@ function ProfileTab({
                 type="button"
                 onClick={() => avatarFileRef.current?.click()}
                 disabled={!!profile?.avatar_url}
-                className="flex w-full items-center gap-2 py-1 text-sm text-[#2f3f29]"
+                className="flex w-full items-center gap-2 py-1.5 text-sm text-[#1a3025]"
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-full ${
                     profile?.avatar_url
-                      ? "bg-[#455d3b] text-white"
-                      : "border border-[#455d3b]"
+                      ? "bg-[#1a3025] text-[#fdfbf9]"
+                      : "border-[1.5px] border-[#1a3025]"
                   }`}
                 >
                   {profile?.avatar_url && <Check size={12} />}
                 </span>
-                <span className={profile?.avatar_url ? "text-neutral-400 line-through" : ""}>
+                <span className={profile?.avatar_url ? "text-[#1a3025]/60 line-through" : ""}>
                   Add a profile photo
                 </span>
                 {!profile?.avatar_url && (
-                  <span className="ml-auto text-xs font-medium text-[#455d3b]">Add</span>
+                  <span className="fl-display ml-auto text-[13px] font-bold text-[#1a3025]">Add</span>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => usernameInputRef.current?.focus()}
                 disabled={!!profile?.username}
-                className="flex w-full items-center gap-2 py-1 text-sm text-[#2f3f29]"
+                className="flex w-full items-center gap-2 py-1.5 text-sm text-[#1a3025]"
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-full ${
                     profile?.username
-                      ? "bg-[#455d3b] text-white"
-                      : "border border-[#455d3b]"
+                      ? "bg-[#1a3025] text-[#fdfbf9]"
+                      : "border-[1.5px] border-[#1a3025]"
                   }`}
                 >
                   {profile?.username && <Check size={12} />}
                 </span>
-                <span className={profile?.username ? "text-neutral-400 line-through" : ""}>
+                <span className={profile?.username ? "text-[#1a3025]/60 line-through" : ""}>
                   Pick a username
                 </span>
                 {!profile?.username && (
-                  <span className="ml-auto text-xs font-medium text-[#455d3b]">Add</span>
+                  <span className="fl-display ml-auto text-[13px] font-bold text-[#1a3025]">Add</span>
                 )}
               </button>
             </div>
           </div>
         )}
 
-        <div className="text-center mb-5">
+        <div className="mb-6 text-center">
+          {/* The photo is a print, like the homepage's: square corners, a
+              small tilt, a soft green shadow. Tap to change, as before. */}
           <button
             type="button"
             onClick={() => avatarFileRef.current?.click()}
             aria-label="Change photo"
-            className="relative inline-flex items-center justify-center w-20 h-20 rounded-full overflow-hidden bg-[#455d3b] text-white text-3xl font-medium active:scale-95 transition"
+            className="fl-display relative inline-flex h-24 w-24 -rotate-3 items-center justify-center bg-[#1a3025] text-4xl font-bold text-[#fdfbf9] shadow-[0_8px_24px_rgba(26,48,37,0.18)] active:scale-95 transition"
           >
             {profile?.avatar_url ? (
               <img
@@ -6689,8 +6696,8 @@ function ProfileTab({
             ) : (
               initial
             )}
-            <span className="absolute -right-0.5 -bottom-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#455d3b] text-white border-4 border-white">
-              <Camera size={13} />
+            <span className="absolute -bottom-2 -right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#90f972] text-[#1a3025] ring-[3px] ring-[#fdfbf9]">
+              <Camera size={16} />
             </span>
           </button>
           <input
@@ -6701,43 +6708,45 @@ function ProfileTab({
             onChange={handleAvatarUpload}
           />
           {avatarUploading && (
-            <p className="text-xs text-neutral-400 mt-1">Uploading…</p>
+            <p className="mt-3 text-xs text-[#1a3025]/60">Uploading…</p>
           )}
           {/* Identity, not account plumbing (Oct 11, Mark: "shows my email
               and not my username") — @handle + name; the email lives with
               the rest of the maintenance behind the cog. */}
           {profile?.username && (
-            <p className="mt-2 text-base font-semibold text-[#1a3025]">
+            <p className="fl-display mt-4 text-[22px] font-bold leading-tight text-[#1a3025]">
               @{profile.username}
             </p>
           )}
           {profile?.display_name && (
-            <p className="text-sm text-neutral-500">{profile.display_name}</p>
+            <p className={`text-sm text-[#1a3025]/75 ${profile?.username ? "" : "mt-4"}`}>
+              {profile.display_name}
+            </p>
           )}
           {/* Tier badge only when it SAYS something (Oct 11, Mark:
               "member" is the default — wearing it is noise). Influencer
               tiers keep their flair. */}
           {tierLabel !== "Member" && (
-            <span className="inline-block mt-2 text-xs text-[#455d3b] bg-[#455d3b]/10 rounded-full px-3 py-1">
+            <span className="fl-display mt-2 inline-block rounded-full bg-[#1a3025] px-3 pb-[3px] pt-[5px] text-xs font-bold leading-none text-[#fdfbf9]">
               {tierLabel}
             </span>
           )}
           {/* LISTS + FRIENDS as two small buttons (Dec 17, Mark's profile
               redesign): lists are a tool, the nights are the story, so the
               big My Lists card moved up into a button. */}
-          <div className="mt-3 flex items-center justify-center gap-2">
+          <div className="mt-3.5 flex items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => setShowMyList(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[#455d3b] bg-white px-3.5 text-[13px] font-semibold text-[#455d3b] active:scale-95 transition"
+              className="fl-display inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 pt-[3px] text-[15px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-95 transition"
             >
-              <Heart size={14} />
+              <Heart size={16} className="-mt-[3px]" />
               Lists · {savedIds?.size || 0} saved
             </button>
             <button
               type="button"
               onClick={() => setShowFriends(true)}
-              className="inline-flex h-9 items-center rounded-full border border-[#e5e0d6] bg-white px-3.5 text-[13px] font-medium text-neutral-700 active:scale-95 transition"
+              className="fl-display inline-flex h-10 items-center rounded-full bg-white px-4 pt-[3px] text-[15px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
             >
               {friendCount ?? 0} friend{friendCount === 1 ? "" : "s"}
             </button>
@@ -8935,28 +8944,30 @@ function ProfileLookupScreen({
     // `invisible` (not unmount) while an album opened FROM here is up —
     // visibility keeps state + scroll so the return is instant.
     <div
-      className={`fixed inset-0 z-[3900] bg-[#fdf6f0] overflow-y-auto pb-24 ${
+      className={`fixed inset-0 z-[3900] bg-[#fdfbf9] overflow-y-auto pb-24 ${
         hidden ? "invisible" : ""
       }`}
     >
-      <div className="max-w-sm mx-auto p-4">
+      {/* RESTYLE (Dec 17): homepage look (kit: styles.css "FLANIT BRAND").
+          Same sections, same buttons, same places. */}
+      <div className="fl-body max-w-sm mx-auto px-5 pb-4 pt-3 text-[#1a3025]">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-600"
+          className="fl-display mb-1 inline-flex h-11 items-center gap-1.5 text-[15px] font-bold leading-none text-[#1a3025]"
         >
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={18} className="-mt-[3px]" /> Back
         </button>
 
-        {/* Hero */}
+        {/* Hero: the photo is a print (square, tilted), tap to enlarge. */}
         <div className="flex flex-col items-center text-center mb-6">
           <button
             type="button"
             onClick={() => setAvatarExpanded((v) => !v)}
             aria-label="Expand avatar"
-            className={`rounded-full bg-[#455d3b] text-white font-medium flex items-center justify-center overflow-hidden transition-all ${
-              avatarExpanded ? "w-40 h-40 text-6xl" : "w-20 h-20 text-3xl"
+            className={`fl-display rotate-2 bg-[#1a3025] text-[#fdfbf9] font-bold flex items-center justify-center overflow-hidden shadow-[0_8px_24px_rgba(26,48,37,0.18)] transition-all ${
+              avatarExpanded ? "w-44 h-44 text-6xl" : "w-24 h-24 text-4xl"
             }`}
           >
             {profile?.avatar_url ? (
@@ -8969,14 +8980,14 @@ function ProfileLookupScreen({
               initial
             )}
           </button>
-          <h1 className="text-2xl font-semibold tracking-tight mt-3">
+          <h1 className="fl-display mt-5 max-w-full break-words text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
             {displayName}
           </h1>
           {handle && (
-            <p className="text-sm text-neutral-500">{handle}</p>
+            <p className="mt-1 text-sm text-[#1a3025]/75">{handle}</p>
           )}
           {profile?.tier && profile.tier !== "active" && (
-            <span className="inline-block mt-2 text-xs text-[#455d3b] bg-[#455d3b]/10 rounded-full px-3 py-1">
+            <span className="fl-display mt-2 inline-block rounded-full bg-[#1a3025] px-3 pb-[3px] pt-[5px] text-xs font-bold leading-none text-[#fdfbf9]">
               {profile.tier.replace("_", " ")}
             </span>
           )}
@@ -8984,16 +8995,16 @@ function ProfileLookupScreen({
 
         {/* CTA — derived from friendship state */}
         {loading && (
-          <p className="text-sm text-neutral-500 text-center mb-6">Loading…</p>
+          <p className="text-sm text-[#1a3025]/60 text-center mb-6">Loading…</p>
         )}
 
         {!loading && isAnon && (
           <button
             type="button"
             onClick={() => setShowInvite(true)}
-            className="w-full rounded-full bg-[#455d3b] text-white font-medium py-3 mb-6 flex items-center justify-center gap-2"
+            className="fl-gothic lowercase w-full min-h-[52px] rounded-[13px] bg-[#90f972] text-[#1a3025] text-2xl leading-none mb-6 flex items-center justify-center gap-2"
           >
-            <UserPlus size={16} /> Invite to Flanit
+            <UserPlus size={18} /> Invite to Flanit
           </button>
         )}
 
@@ -9092,9 +9103,9 @@ function ProfileLookupScreen({
             type="button"
             disabled={acting}
             onClick={sendRequest}
-            className="w-full rounded-full bg-[#455d3b] text-white font-medium py-3 mb-6 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="fl-gothic lowercase w-full min-h-[52px] rounded-[13px] bg-[#90f972] text-[#1a3025] text-2xl leading-none mb-6 flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <UserPlus size={16} /> Add friend
+            <UserPlus size={18} /> Add friend
           </button>
         )}
 
@@ -9104,15 +9115,15 @@ function ProfileLookupScreen({
               type="button"
               disabled={acting}
               onClick={acceptRequest}
-              className="flex-1 rounded-full bg-[#455d3b] text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="fl-gothic lowercase flex-1 min-h-[52px] rounded-[13px] bg-[#90f972] text-[#1a3025] text-2xl leading-none flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              <Check size={16} /> Accept request
+              <Check size={18} /> Accept request
             </button>
             <button
               type="button"
               disabled={acting}
               onClick={cancelOrDecline}
-              className="rounded-full border border-neutral-300 px-4 py-3 text-sm disabled:opacity-50"
+              className="fl-gothic lowercase min-h-[52px] rounded-[13px] bg-white px-5 text-2xl leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
             >
               Decline
             </button>
@@ -9121,14 +9132,14 @@ function ProfileLookupScreen({
 
         {!loading && pendingFromMe && (
           <div className="flex gap-2 mb-6">
-            <div className="flex-1 rounded-full bg-neutral-100 text-neutral-600 font-medium py-3 flex items-center justify-center gap-2">
-              <Check size={16} /> Request sent
+            <div className="fl-display flex-1 h-12 rounded-[13px] bg-white pt-[2px] text-base font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] flex items-center justify-center gap-2">
+              <Check size={18} className="-mt-[3px]" /> Request sent
             </div>
             <button
               type="button"
               disabled={acting}
               onClick={cancelOrDecline}
-              className="rounded-full border border-neutral-300 px-4 py-3 text-sm disabled:opacity-50"
+              className="fl-display h-12 rounded-[13px] bg-white px-4 pt-[2px] text-[15px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -9136,29 +9147,29 @@ function ProfileLookupScreen({
         )}
 
         {!loading && isFriends && (
-          <div className="flex gap-2 mb-6">
-            <div className="flex-1 rounded-full bg-[#455d3b]/10 text-[#455d3b] font-medium py-3 flex items-center justify-center gap-2">
-              <Check size={16} /> Friends
+          <div className="flex gap-2 mb-3">
+            <div className="fl-display flex-1 h-12 rounded-[13px] bg-white pt-[2px] text-base font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] flex items-center justify-center gap-2">
+              <Check size={18} className="-mt-[3px]" /> Friends
             </div>
             <button
               type="button"
               disabled={acting}
               onClick={unfriend}
               aria-label="Unfriend"
-              className="rounded-full border border-neutral-300 px-4 py-3 text-neutral-500 disabled:opacity-50"
+              className="flex h-12 w-12 items-center justify-center rounded-[13px] bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] disabled:opacity-50"
             >
-              <UserMinus size={16} />
+              <UserMinus size={18} />
             </button>
           </div>
         )}
 
         {/* Locked sections (pre-friend) */}
         {!loading && !isFriends && (
-          <div className="rounded-3xl bg-white p-6 shadow-sm border border-neutral-100 text-center">
-            <p className="text-sm text-neutral-600 mb-1">
+          <div className="rounded-[18px] bg-white p-6 text-center shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+            <p className="fl-display text-base font-bold leading-tight text-[#1a3025] mb-1">
               Add as a friend to see
             </p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-[13px] text-[#1a3025]/75">
               their list, friends, and activity unlock once you're connected.
             </p>
           </div>
@@ -9171,18 +9182,18 @@ function ProfileLookupScreen({
         {!loading && isFriends && (
           <>
             {theirData === null && (
-              <p className="text-sm text-neutral-500 text-center py-4">
+              <p className="text-sm text-[#1a3025]/60 text-center py-4">
                 Loading…
               </p>
             )}
             {theirData !== null && (
               <>
                 <div className="mb-3 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-2xl bg-white border border-neutral-100 py-2.5">
-                    <p className="text-base font-semibold text-neutral-900">
+                  <div className="rounded-[13px] bg-white pb-2 pt-2.5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+                    <p className="fl-gothic text-[32px] leading-none text-[#1a3025]">
                       {theirData.albums.length}
                     </p>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-neutral-400">
+                    <p className="fl-display mt-1 text-[11px] font-bold uppercase leading-none tracking-[0.1em] text-[#1a3025]/75">
                       Events
                     </p>
                   </div>
@@ -9190,12 +9201,12 @@ function ProfileLookupScreen({
                     type="button"
                     disabled={theirData.photoCount === 0}
                     onClick={() => setSubView("photos")}
-                    className="rounded-2xl bg-white border border-neutral-100 py-2.5 active:scale-95 transition"
+                    className="rounded-[13px] bg-white pb-2 pt-2.5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
                   >
-                    <p className="text-base font-semibold text-neutral-900">
+                    <p className="fl-gothic text-[32px] leading-none text-[#1a3025]">
                       {theirData.photoCount}
                     </p>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-neutral-400">
+                    <p className="fl-display mt-1 text-[11px] font-bold uppercase leading-none tracking-[0.1em] text-[#1a3025]/75">
                       Photos{theirData.photoCount > 0 ? " ›" : ""}
                     </p>
                   </button>
@@ -9203,12 +9214,12 @@ function ProfileLookupScreen({
                     type="button"
                     disabled={theirData.placeCount === 0}
                     onClick={() => onShowOnMap?.(profile)}
-                    className="rounded-2xl bg-white border border-neutral-100 py-2.5 active:scale-95 transition"
+                    className="rounded-[13px] bg-white pb-2 pt-2.5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
                   >
-                    <p className="text-base font-semibold text-neutral-900">
+                    <p className="fl-gothic text-[32px] leading-none text-[#1a3025]">
                       {theirData.placeCount}
                     </p>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-neutral-400">
+                    <p className="fl-display mt-1 text-[11px] font-bold uppercase leading-none tracking-[0.1em] text-[#1a3025]/75">
                       Places{theirData.placeCount > 0 ? " ›" : ""}
                     </p>
                   </button>

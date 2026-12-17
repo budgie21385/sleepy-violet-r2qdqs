@@ -212,45 +212,62 @@ function DarkroomTile({ n, onOpen }) {
   );
 }
 
+// RESTYLE (Dec 17): Plain cards wear the homepage look (kit: styles.css
+// "FLANIT BRAND"). Darkroom tiles above are a per-night skin: untouched.
+const FL_PANEL = "rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]";
+const FL_LABEL =
+  "fl-display text-xs font-bold uppercase leading-none tracking-[0.1em] text-[#1a3025]";
+
+function Chevron() {
+  return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-[#1a3025]/60">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+  );
+}
+
 function AlbumTile({ n, onOpen, live }) {
   const thumbs = n.previews.slice(0, 3);
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="block w-full rounded-[18px] border border-[#efe8dc] bg-white p-3.5 text-left active:scale-[0.99] transition"
+      className={`block w-full p-3.5 text-left active:scale-[0.99] transition ${FL_PANEL}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-[15px] font-semibold text-neutral-900">
+      <div className="flex items-start justify-between gap-2">
+        <p className="fl-gothic min-w-0 break-words text-[30px] leading-none text-[#1a3025]">
           {n.label || n.venue?.name || "Somewhere"}
           {n.isOthers && (
-            <span className="font-normal text-neutral-400"> · {n.ownerName}'s</span>
+            <span className="text-[#1a3025]/60"> · {n.ownerName}'s</span>
           )}
         </p>
         {live && (
-          <span className="shrink-0 rounded-full bg-[#edf2eb] px-2 py-0.5 text-[11px] font-medium text-[#455d3b]">
-            ● on now
+          <span className="shrink-0">
+            <span className="fl-display mt-1 inline-flex h-6 items-center gap-1.5 rounded-full bg-[#90f972] px-2.5 pt-[2px] text-xs font-bold leading-none text-[#1a3025]">
+              <span className="-mt-[2px] h-[7px] w-[7px] rounded-full bg-[#1a3025]" />
+              on now
+            </span>
           </span>
         )}
       </div>
-      <p className="mt-0.5 truncate text-xs text-neutral-500">
+      <p className="mt-1 truncate text-[13px] leading-snug text-[#1a3025]/75">
         {dayLabel(n.created_at)}
         {n.label && n.venue?.name ? ` · ${n.venue.name}` : ""}
       </p>
       {thumbs.length > 0 && (
-        <span className="mt-2.5 grid grid-cols-3 gap-1">
+        <span className="mt-3 grid grid-cols-3 gap-1">
           {thumbs.map((p) => (
             <img
               key={p.id}
               src={p.url}
               alt=""
-              className="h-24 w-full rounded-lg object-cover"
+              className="h-[100px] w-full object-cover"
             />
           ))}
         </span>
       )}
       {n.photoCount > 0 && (
-        <p className="mt-2 text-xs text-neutral-500">
+        <p className="mt-2.5 text-[13px] text-[#1a3025]/75">
           {n.photoCount} photo{n.photoCount === 1 ? "" : "s"}
         </p>
       )}
@@ -263,30 +280,33 @@ function QuietRow({ n, onOpen, live }) {
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-center gap-3 rounded-2xl border border-[#efe8dc] bg-white px-3.5 py-2.5 text-left active:bg-neutral-50 transition"
+      className={`flex w-full items-center gap-3 px-3.5 py-3 text-left active:scale-[0.99] transition ${FL_PANEL}`}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f1ece3] text-[#8a8175]">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
           <circle cx="12" cy="9.5" r="2.5" />
         </svg>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-neutral-900">
+        <span className="fl-display block truncate text-base font-bold leading-tight text-[#1a3025]">
           {n.venue?.name || n.label || "Somewhere"}
           {n.isOthers && (
-            <span className="font-normal text-neutral-400"> · {n.ownerName}'s</span>
+            <span className="font-normal text-[#1a3025]/60"> · {n.ownerName}'s</span>
           )}
         </span>
-        <span className="block truncate text-xs text-neutral-500">
+        <span className="block truncate text-[13px] leading-snug text-[#1a3025]/75">
           {live ? (
-            <span className="font-medium text-[#455d3b]">● on now</span>
+            <span className="fl-display mt-1 inline-flex h-6 items-center gap-1.5 rounded-full bg-[#90f972] px-2.5 pt-[2px] text-xs font-bold leading-none text-[#1a3025]">
+              <span className="-mt-[2px] h-[7px] w-[7px] rounded-full bg-[#1a3025]" />
+              on now
+            </span>
           ) : (
             dayLabel(n.created_at)
           )}
         </span>
       </span>
-      <span className="text-lg leading-none text-neutral-300">›</span>
+      <Chevron />
     </button>
   );
 }
@@ -331,30 +351,32 @@ function ComingCard({ n, onOpen }) {
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-center gap-3 rounded-[18px] border border-[#efe8dc] bg-white p-3 text-left active:bg-neutral-50 transition"
+      className={`flex w-full items-center gap-3 p-3 text-left active:scale-[0.99] transition ${FL_PANEL}`}
     >
-      <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-[#eef1ea] text-[#455d3b]">
-        <span className="text-[10px] font-semibold uppercase tracking-wide">
+      <span className="flex h-[52px] w-[46px] shrink-0 flex-col items-center justify-center gap-px rounded-[13px] bg-[#1a3025] text-[#fdfbf9]">
+        <span className="fl-display text-[10px] font-bold uppercase leading-none tracking-[0.1em]">
           {d.toLocaleDateString("en-AU", { weekday: "short" })}
         </span>
-        <span className="text-lg font-bold leading-none">{d.getDate()}</span>
+        <span className="fl-gothic text-[26px] leading-none">{d.getDate()}</span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold text-neutral-900">
+        <span className="fl-gothic block break-words text-[26px] leading-none text-[#1a3025]">
           {n.label || n.venue?.name || "Somewhere"}
           {n.isOthers && (
-            <span className="font-normal text-neutral-400"> · {n.ownerName}'s</span>
+            <span className="text-[#1a3025]/60"> · {n.ownerName}'s</span>
           )}
         </span>
-        <span className="block truncate text-xs text-neutral-500">
+        <span className="mt-1 block truncate text-[13px] leading-snug text-[#1a3025]/75">
           {dayLabel(n.created_at, true)}
           {n.label && n.venue?.name ? ` · ${n.venue.name}` : ""}
         </span>
         {n.invited && (
-          <span className="block text-xs font-medium text-[#455d3b]">You're invited</span>
+          <span className="fl-display mt-1.5 inline-flex h-6 items-center rounded-full bg-[#90f972] px-2.5 pt-[2px] text-xs font-bold leading-none text-[#1a3025]">
+            You're invited
+          </span>
         )}
       </span>
-      <span className="text-lg leading-none text-neutral-300">›</span>
+      <Chevron />
     </button>
   );
 }
@@ -632,12 +654,10 @@ export function ProfileNights({
     (coming && coming.length > 0) || sessions.length > 0 || decidedPlans.length > 0;
 
   return (
-    <div className="mb-3">
+    <div className="fl-body mb-3 text-[#1a3025]">
       {hasComing && (
         <section className="mb-5">
-          <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-            Coming up
-          </p>
+          <p className={`mb-2.5 ${FL_LABEL}`}>Coming up</p>
           <div className="flex flex-col gap-2.5">
             {(coming || []).map((n) => (
               <ComingCard key={n.id} n={n} onOpen={() => open(n)} />
@@ -647,17 +667,17 @@ export function ProfileNights({
                 key={`d_${s.id}`}
                 type="button"
                 onClick={() => onOpenSession?.(s.id)}
-                className="flex w-full items-center gap-3 rounded-2xl border border-[#cfdcc9] bg-[#edf2eb]/60 px-3.5 py-2.5 text-left active:bg-[#edf2eb] transition"
+                className={`flex w-full items-center gap-3 px-3.5 py-3 text-left active:scale-[0.99] transition ${FL_PANEL}`}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-[#2f4429]">
+                  <span className="fl-display block truncate text-base font-bold leading-tight text-[#1a3025]">
                     {s.venueName}
                   </span>
-                  <span className="block truncate text-[11px] text-[#55614d]">
+                  <span className="block truncate text-[13px] leading-snug text-[#1a3025]/75">
                     {dayLabel(s.decided_for, true)} · decided together
                   </span>
                 </span>
-                <span className="text-lg leading-none text-neutral-300">›</span>
+                <Chevron />
               </button>
             ))}
             {sessions.map((s) => (
@@ -665,17 +685,17 @@ export function ProfileNights({
                 key={`s_${s.id}`}
                 type="button"
                 onClick={() => onOpenSession?.(s.id)}
-                className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#cfdcc9] px-3.5 py-2.5 text-left active:bg-[#edf2eb]/50 transition"
+                className="flex w-full items-center gap-3 rounded-[18px] border-[1.5px] border-dashed border-[#1a3025]/60 px-3.5 py-3 text-left active:scale-[0.99] transition"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-[#455d3b]">
-                    Still deciding 🤔
+                  <span className="fl-display block truncate text-base font-bold leading-tight text-[#1a3025]">
+                    Still deciding
                   </span>
-                  <span className="block truncate text-[11px] text-neutral-500">
+                  <span className="block truncate text-[13px] leading-snug text-[#1a3025]/75">
                     {s.mode === "curated" ? "Shortlist" : "Pick together"} · opens the board
                   </span>
                 </span>
-                <span className="text-lg leading-none text-neutral-300">›</span>
+                <Chevron />
               </button>
             ))}
           </div>
@@ -687,7 +707,7 @@ export function ProfileNights({
           it.type === "month" ? (
             <p
               key={it.key}
-              className="mt-2 px-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b665e]"
+              className="fl-display mt-2.5 text-base font-bold uppercase leading-tight tracking-[0.1em] text-[#d64fd1]"
             >
               {it.label}
             </p>
@@ -698,7 +718,7 @@ export function ProfileNights({
       </div>
 
       {!firstLoad && past.length === 0 && !hasComing && (
-        <p className="py-6 text-center text-sm text-neutral-500">
+        <p className="py-6 text-center text-sm text-[#1a3025]/75">
           {isMe
             ? "Your nights land here. The + knows what to do."
             : `Nothing from ${subjectName} yet.`}
@@ -708,12 +728,12 @@ export function ProfileNights({
       {hasMore && (
         <div ref={sentinelRef} className="py-4 text-center">
           {loadingMore || firstLoad ? (
-            <p className="text-xs text-neutral-500">Loading…</p>
+            <p className="text-xs text-[#1a3025]/60">Loading…</p>
           ) : (
             <button
               type="button"
               onClick={() => loadPage()}
-              className="text-xs font-medium text-[#455d3b]"
+              className="fl-display text-[13px] font-bold text-[#1a3025]"
             >
               Load more
             </button>

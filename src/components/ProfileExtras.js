@@ -12,8 +12,9 @@ import { useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { FriendAvatar } from "./FriendAvatar";
 
+// RESTYLE (Dec 17): homepage look (kit: styles.css "FLANIT BRAND").
 const lbl =
-  "text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b665e]";
+  "fl-display text-xs font-bold uppercase leading-none tracking-[0.1em] text-[#1a3025]";
 
 // FRIENDS card (Mark, Dec 17: "regardless of whether someone has added top
 // friends, their friend list should show", then "should be combined"): ONE
@@ -64,26 +65,34 @@ export function TheirFriends({ topIds, friends, viewerId, ownerFirst, onOpenProf
         key={p.id}
         type="button"
         onClick={() => !me && onOpenProfile?.(p.id)}
-        className="relative flex w-14 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
+        className="relative flex w-14 shrink-0 flex-col items-center gap-1.5 active:scale-95 transition"
       >
         {me && rank != null && (
-          <span className="dr-hand absolute -top-4 left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap text-[15px] text-[#c8321f]">
+          <span className="fl-hand absolute -top-5 left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap text-[13px] leading-none text-[#1a3025]">
             you're #{rank + 1}
           </span>
         )}
         <span
-          className="rounded-full"
+          className="relative rounded-full"
           style={
             rank === 0
-              ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px #e0b23c" }
+              ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px #1a3025" }
               : undefined
           }
         >
           <FriendAvatar profile={p} />
+          {rank === 0 && (
+            <span
+              aria-hidden="true"
+              className="fl-display absolute -bottom-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#90f972] px-1 pt-[2px] text-[11px] font-bold leading-none text-[#1a3025] ring-2 ring-white"
+            >
+              1
+            </span>
+          )}
         </span>
         <span
-          className={`w-full truncate text-center text-[11px] ${
-            me ? "font-semibold text-neutral-900" : "text-neutral-700"
+          className={`w-full truncate text-center text-xs leading-tight text-[#1a3025] ${
+            me ? "font-bold" : ""
           }`}
         >
           {first(p)}
@@ -93,8 +102,8 @@ export function TheirFriends({ topIds, friends, viewerId, ownerFirst, onOpenProf
   };
 
   return (
-    <div className="mb-3 rounded-2xl border border-[#efe8dc] bg-white px-2.5 pb-2.5 pt-3">
-      <div className="mb-1 flex items-center justify-between px-1">
+    <div className="fl-body mb-5 rounded-[18px] bg-white px-3 pb-3 pt-3.5 text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+      <div className="mb-1 flex items-center justify-between px-0.5">
         <p className={lbl}>
           {ownerFirst}'s {topList.length > 0 ? "top friends" : "friends"}
         </p>
@@ -102,35 +111,35 @@ export function TheirFriends({ topIds, friends, viewerId, ownerFirst, onOpenProf
           <button
             type="button"
             onClick={onSeeAll}
-            className="text-xs font-medium text-[#455d3b]"
+            className="text-[13px] font-bold text-[#1a3025]"
           >
             See all {total} friend{total === 1 ? "" : "s"} ›
           </button>
         )}
       </div>
       {/* ONE row (Mark: "should be combined"): top friends lead, then the
-          rest of their friends carry on sideways. pt-5 when you're in the
-          top keeps "you're #N" inside the scroll box; pt-2 fits the ring. */}
+          rest of their friends carry on sideways. pt-7 when you're in the
+          top keeps "you're #N" inside the scroll box; pt-3 fits the ring. */}
       <div
-        className={`-mx-1 flex items-start gap-1.5 overflow-x-auto overscroll-x-contain px-2 pb-0.5 ${
-          topList.some((p) => p.id === viewerId) ? "pt-5" : "pt-2"
+        className={`-mx-1 flex items-start gap-1.5 overflow-x-auto overscroll-x-contain px-2 pb-2 ${
+          topList.some((p) => p.id === viewerId) ? "pt-7" : "pt-3"
         }`}
       >
         {topList.map((p, i) => person(p, i))}
         {topList.length > 0 && shown.length > 0 && (
-          <span aria-hidden className="mx-1 mt-2 h-6 w-px shrink-0 bg-[#e0d8ca]" />
+          <span aria-hidden className="mx-1 mt-2 h-6 w-[1.5px] shrink-0 bg-[#1a3025]/20" />
         )}
         {shown.map((p) => person(p, null))}
         {more > 0 && onSeeAll && (
           <button
             type="button"
             onClick={onSeeAll}
-            className="flex w-14 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
+            className="flex w-14 shrink-0 flex-col items-center gap-1.5 active:scale-95 transition"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3eee6] text-xs font-semibold text-[#455d3b]">
+            <span className="fl-display flex h-10 w-10 items-center justify-center rounded-full bg-[#1a3025] pt-[2px] text-[13px] font-bold leading-none text-[#fdfbf9]">
               +{more}
             </span>
-            <span className="text-[11px] text-neutral-500">more</span>
+            <span className="text-xs leading-tight text-[#1a3025]/75">more</span>
           </button>
         )}
       </div>
@@ -208,8 +217,8 @@ export function TheirLists({ userId, ownerFirst, onOpenList, onOpenSpots, showTo
   }
 
   return (
-    <div className="mb-4">
-      <p className={`mb-2 px-1 ${lbl}`}>{ownerFirst}'s lists</p>
+    <div className="fl-body mb-5 text-[#1a3025]">
+      <p className={`mb-2.5 ${lbl}`}>{ownerFirst}'s lists</p>
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {cards.map((c) => (
           <button
@@ -217,13 +226,13 @@ export function TheirLists({ userId, ownerFirst, onOpenList, onOpenSpots, showTo
             type="button"
             onClick={() => open(c)}
             disabled={busy === c.key}
-            className="w-[150px] shrink-0 rounded-[14px] border border-[#efe8dc] bg-white px-3 py-2.5 text-left active:scale-[0.98] transition disabled:opacity-60"
+            className="w-[150px] shrink-0 rounded-[13px] bg-white p-3 text-left shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-[0.98] transition disabled:opacity-60"
           >
             <span className="block text-lg leading-none">{c.emoji}</span>
-            <span className="mt-1.5 block truncate text-[13px] font-semibold text-neutral-900">
+            <span className="fl-display mt-2 block truncate text-base font-bold leading-tight text-[#1a3025]">
               {c.name}
             </span>
-            <span className="block truncate text-[11px] text-neutral-500">
+            <span className="mt-0.5 block truncate text-[11px] text-[#1a3025]/75">
               {c.count} {c.unit}
               {c.count === 1 ? "" : "s"} · on the map ›
             </span>

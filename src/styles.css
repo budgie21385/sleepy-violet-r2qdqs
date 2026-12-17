@@ -121,3 +121,13 @@ body {
 }
 .dr-tape { background: #ff6f91; color: #2b0a12; }
 .dr-stamp { border: 2px solid #d4462c; color: #d4462c; }
+
+/* FLANIT BRAND (Dec 17, 2026): the homepage look inside the app. The kit
+   (colours, type, parts, how the words sound) is the "Flanit" design system:
+   https://claude.ai/artifact/RrUEH6dftdgyrjfNoqhXH4 (see NOTES.md, "Design
+   direction"). Colours are written inline as Tailwind values: paper #fdfbf9,
+   ink #1a3025, lime #90f972, pink #d64fd1. These classes are the four faces. */
+.fl-display { font-family: 'League Spartan', sans-serif; }
+.fl-gothic { font-family: 'League Gothic', sans-serif; font-weight: 400; letter-spacing: 0.01em; }
+.fl-body { font-family: 'Atkinson Hyperlegible', sans-serif; }
+.fl-hand { font-family: 'More Sugar', 'Patrick Hand', cursive; text-transform: uppercase; letter-spacing: 0.04em; }

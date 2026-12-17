@@ -110,6 +110,38 @@ Rules for any chat doing design:
    contrast. Night looks (Darkroom) are per-night skins INSIDE the card;
    the app restyle is the frame around them.
 
+**The kit (Dec 17):** the homepage is captured as the "Flanit" design
+system: https://claude.ai/artifact/RrUEH6dftdgyrjfNoqhXH4 (colours, type,
+spacing, parts with live previews, how the words sound). Any chat can open
+it by that link or by asking for "the Flanit design system". Mock-ups,
+today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
+(one page per journey; Profile is done).
+
+**Settled so far (Mark, Dec 17):**
+- Page is off-white #fdfbf9, every word deep green #1a3025. Lime #90f972
+  is only for the one thing to tap and for "happening now" (the +, the
+  camera badge, "on now", "You're invited"). Pink #d64fd1 only as bold
+  capitals 16px and up (month names). Lime is never used for words on
+  off-white.
+- Fonts: League Spartan for screen titles (heaviest) and labels; League
+  Gothic for the name of a place or visit, counts, and lower-case button
+  words; Atkinson Hyperlegible for reading; the hand-written face only for
+  small asides ("you're #2"). More Sugar isn't in the code, so the hand
+  face is Patrick Hand for now.
+- Chosen chip = deep green fill. Cards in the page = white, 18px corners,
+  a faint green line, no shadow. Photos have square corners.
+- A profile photo is a tilted square print; small faces in rows stay round.
+- Scrapbook touches (tilt, hand-writing) only on headers, welcome and
+  empty moments; lists, forms and the map stay straight.
+- No emoji in the app's own words (people's own list emojis stay).
+- In code: the four font classes are `fl-display`, `fl-gothic`, `fl-body`,
+  `fl-hand` in `src/styles.css`; colours are written inline as Tailwind
+  values. Restyle one area per push; the old olive look stays elsewhere
+  until its turn.
+- Still in the old look (next in line): the map and place card, check-in
+  card, Activity, My Lists, Friends, Settings, the + menu, the desktop
+  side rail.
+
 ## Adding a new look (the standard, Dec 17)
 
 Darkroom is the first look and the template for every later one (Magazine
@@ -182,6 +214,35 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · App restyle, step 1: Profile, tab bar and the +
+
+- Mark: "i want you in charge of the look and feel of the app and i want
+  it to feel more like our home pages". Kit captured from the homepage,
+  the profile mocked today next to new (plus four variations); Mark picked
+  the first new look. See "Design direction" for the links and the
+  settled decisions.
+- Your profile and a friend's profile now wear the homepage look: off-white
+  page, deep green words, chunky "Profile" / name title, the profile photo
+  as a tilted square print (lime camera badge on yours), Lists / friends as
+  outlined pills, #1 top friend = green ring + small lime "1" (was gold),
+  visit names in the tall font, square photo corners, month names in pink
+  capitals, lime "on now" / "You're invited" pills, "you're #2" in the
+  homepage's hand-writing. A friend's Add friend / Accept / Invite buttons
+  are the homepage's lime button (lower-case words).
+- Nothing works differently: same sections, same buttons, same places,
+  same pop-ups. Darkroom cards are untouched.
+- One wording change: "Still deciding 🤔" lost the emoji.
+- Tab bar (phone): off-white, the tab you're on is deep green with its
+  icon filled, unread count is a green pill with a lime number. The + is
+  lime with a green plus (green with a cross when open).
+- Files: `App.js` (ProfileTab face, ProfileLookupScreen hero / buttons /
+  counts), `ProfileNights.js` (Plain cards, labels), `TopFriends.js`,
+  `ProfileExtras.js`, `Chrome.js`, `styles.css` (`fl-*` font classes),
+  `public/index.html` (League Spartan up to weight 900, Patrick Hand).
+- Checked by running the real built app at phone size against a pretend
+  database (own profile, a friend's profile, scrolled). Build and the 46
+  unit tests pass.
 
 ### Dec 17, 2026 · Night card: the header scrolls away with the photos
 
