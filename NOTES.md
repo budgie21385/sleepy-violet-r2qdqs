@@ -230,6 +230,13 @@ The steps, in order:
 
 ## Log
 
+### Dec 17, 2026 · Filters: a close X
+
+Design chat (Mark: "Filters menu needs an x"). A 36px white ringed X sits
+top right of the Filters sheet, next to "Clear all" when that shows. It
+only closes the sheet; the chosen filters stay, same as tapping outside.
+Checked with the build, tests and a pretend-data screenshot.
+
 ### Dec 17, 2026 · App restyle, step 4: Activity
 
 Design chat. Look only: every row opens and behaves as before.

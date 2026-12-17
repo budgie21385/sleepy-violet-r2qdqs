@@ -2226,15 +2226,27 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1a3025]/20" />
                 <div className="flex items-center justify-between">
                   <h2 className="fl-display text-[22px] font-bold leading-tight">Filters</h2>
-                  {activeCount > 0 && (
+                  <div className="flex items-center gap-3">
+                    {activeCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={clearAll}
+                        className="text-[13px] font-bold text-[#b3261e]"
+                      >
+                        Clear all
+                      </button>
+                    )}
+                    {/* Close (Dec 17, Mark: "needs an x"). Same as tapping
+                        outside or the lime button: filters stay as set. */}
                     <button
                       type="button"
-                      onClick={clearAll}
-                      className="text-xs font-medium text-red-600"
+                      aria-label="Close filters"
+                      onClick={() => setShowFilters(false)}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition"
                     >
-                      Clear all
+                      <X size={18} strokeWidth={2.4} />
                     </button>
-                  )}
+                  </div>
                 </div>
               </div>
 
