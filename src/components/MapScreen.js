@@ -238,7 +238,7 @@ function MapRef({ mapRef }) {
   return null;
 }
 
-export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckIn, onOpenThread, onOpenProfile, hiddenIds, areas = [], onVenueAdded, showToast, searchOpen, onSearchOpenChange, userId, personFilter = null, onPersonFilter, onClearPersonFilter, listFilter = null, onClearListFilter, onSetListFilter, onSaveListFilter, onFiltersSnapshot, onOpenSpot, spotsRefresh = 0 }) {
+export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckIn, onOpenThread, onOpenProfile, hiddenIds, areas = [], onVenueAdded, showToast, searchOpen, onSearchOpenChange, userId, personFilter = null, onPersonFilter, onClearPersonFilter, spotOwner = null, onClearSpotOwner, listFilter = null, onClearListFilter, onSetListFilter, onSaveListFilter, onFiltersSnapshot, onOpenSpot, spotsRefresh = 0 }) {
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [mapFilter, setMapFilter] = useState("all");
   const [mapBounds, setMapBounds] = useState(null); // current Leaflet viewport
@@ -798,9 +798,21 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
     };
   }, [wantSpots, userId, spotsRefresh]);
 
+  // ONE FRIEND'S SPOTS (Dec 17): opened from their profile's lists row,
+  // the friends Spots lens narrowed to that person, with a ✕ chip.
+  const spotOwnerId = spotOwner?.userId || null;
+  useEffect(() => {
+    if (!spotOwnerId) return;
+    setMapFilter("friends");
+    setFriendLens("spots");
+  }, [spotOwnerId]);
   const friendSpots = useMemo(
-    () => (spots || []).filter((s) => s.user_id !== userId),
-    [spots, userId]
+    () =>
+      (spots || []).filter(
+        (s) =>
+          s.user_id !== userId && (!spotOwnerId || s.user_id === spotOwnerId)
+      ),
+    [spots, userId, spotOwnerId]
   );
   // Your Spots lens = spots you ADDED plus friends' spots you saved to
   // your map (spot_saves — the bookmark on a friend's spot card).
@@ -1754,7 +1766,23 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           </button>
         </div>
       )}
-      {!personFilter && !searchUi && !listView && mapFilter === "friends" && friendLens === "spots" && spots !== null && friendSpots.length === 0 && (
+      {spotOwner && !personFilter && !listFilter && (
+        <div
+          className="absolute left-1/2 -translate-x-1/2 z-[2100]"
+          style={{ top: 120 }}
+        >
+          <button
+            type="button"
+            onClick={onClearSpotOwner}
+            className="flex items-center gap-2 rounded-full bg-white/95 border border-neutral-100 shadow-lg px-4 py-2 text-xs font-medium text-neutral-800 active:scale-95 transition"
+          >
+            {String(spotOwner.name || "Their").split(" ")[0]}'s spots ·{" "}
+            {friendSpots.length}
+            <span className="text-neutral-400">✕</span>
+          </button>
+        </div>
+      )}
+      {!spotOwner && !personFilter && !searchUi && !listView && mapFilter === "friends" && friendLens === "spots" && spots !== null && friendSpots.length === 0 && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2100] max-w-[85%]" style={{ top: 120 }}>
           <div className="rounded-2xl bg-white/95 border border-neutral-100 shadow-lg px-4 py-3 text-center">
             <p className="text-sm font-medium text-neutral-800">

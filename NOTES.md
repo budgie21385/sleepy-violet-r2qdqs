@@ -149,6 +149,26 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · A friend's profile: Top friends, lists, the nights list
+
+- `ProfileLookupScreen` (friends): the live banner, Events grid, Also been
+  and the bottom Friends rail are replaced by, in order: their Top friends
+  (`TheirTopFriends`, read-only, #1 gold ring, "you're #N" in hand when
+  you're in their four, See all → their full friends list), their lists
+  (`TheirLists`: Spots, Saved, then each list they let friends see; empty
+  lists hidden; swipe sideways), then `ProfileNights` for them (Coming up =
+  only nights you're invited to or that are on the map for friends).
+  Counts row (Events / Photos / Places) kept.
+- Tap one of their lists → your map with that list as a lens ("from Resha"
+  + Save, the same lens a shared map uses; missing venues fetched first).
+  Tap Spots → your map, friends Spots lens narrowed to them, with a
+  "Resha's spots · N ✕" chip (`MapScreen` `spotOwner` prop).
+- Profile query now reads `top_friends`. Lists come from
+  `get_profile_lists` / `get_profile_list_venues`: until
+  `sql/2026-12-17_profile-lists-and-spots.sql` runs, the lists row stays
+  hidden (everything else works).
+- New `src/components/ProfileExtras.js`.
+
 ### Dec 17, 2026 · Profile: Coming up, then everything you've done (your profile)
 
 - Your profile no longer has the Now / Next / Been tabs. New

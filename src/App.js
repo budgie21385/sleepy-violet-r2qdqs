@@ -63,6 +63,7 @@ import { ActivityDrawer } from "./components/ActivityDrawer";
 import { FriendAvatar } from "./components/FriendAvatar";
 import { TopFriends } from "./components/TopFriends";
 import { ProfileNights } from "./components/ProfileNights";
+import { TheirTopFriends, TheirLists } from "./components/ProfileExtras";
 import { ListsScreen } from "./components/ListsScreen";
 import { CheckinThreadSheet } from "./components/CheckinThreadSheet";
 import { CheckinSheet } from "./components/CheckinSheet";
@@ -872,6 +873,8 @@ export default function RestaurantSwipeMVP() {
   const [lookupHidden, setLookupHidden] = useState(false);
   // Profile "Places" counter → the map wearing one friend's trail.
   const [mapPersonFilter, setMapPersonFilter] = useState(null); // {userId, profile}
+  // A FRIEND'S SPOTS on your map (Dec 17, from their profile): {userId, name}
+  const [mapSpotOwner, setMapSpotOwner] = useState(null);
   // SPOTS (Sep 6 — the friend knowledge layer): sheet + add form + a bump
   // counter so the map's Spots lens refetches after an add or delete.
   const [spotSheet, setSpotSheet] = useState(null); // a spots row or null
@@ -5478,6 +5481,8 @@ if (authLoading || guestLoading) {
           searchOpen={mapSearchOpen}
           onSearchOpenChange={setMapSearchOpen}
           personFilter={mapPersonFilter}
+          spotOwner={mapSpotOwner}
+          onClearSpotOwner={() => setMapSpotOwner(null)}
           onOpenSpot={(s) => setSpotSheet(s)}
           spotsRefresh={spotsRefresh}
           onPersonFilter={(pf) => setMapPersonFilter(pf)}
@@ -5576,6 +5581,44 @@ if (authLoading || guestLoading) {
           onShowOnMap={(p) => {
             setLookupUserId(null);
             setMapPersonFilter({ userId: lookupUserId, profile: p });
+            setTab("map");
+          }}
+          onOpenListOnMap={async (l) => {
+            // A friend's list from their profile (Dec 17): the same lens a
+            // shared map opens, "from Resha" + Save. Venues not in your pool
+            // yet are fetched first so every pin shows.
+            const have = new Set(venues.map((v) => v.id));
+            const missing = l.ids.filter((id) => !have.has(id));
+            if (missing.length) {
+              const { data: extra } = await supabase
+                .from("venues")
+                .select("*")
+                .in("id", missing.slice(0, 300));
+              if (extra?.length) {
+                setVenues((prev) => {
+                  const h = new Set(prev.map((v) => v.id));
+                  const add = extra.filter((v) => !h.has(v.id));
+                  return add.length ? [...prev, ...add] : prev;
+                });
+              }
+            }
+            setLookupUserId(null);
+            setMapPersonFilter(null);
+            setMapSpotOwner(null);
+            setListMapFilter({
+              id: `profile:${lookupUserId}:${l.key}`,
+              name: l.name,
+              emoji: l.emoji || "📍",
+              ids: new Set(l.ids),
+              sharedBy: l.ownerName,
+            });
+            setTab("map");
+          }}
+          onOpenSpotsOnMap={(o) => {
+            setLookupUserId(null);
+            setMapPersonFilter(null);
+            setListMapFilter(null);
+            setMapSpotOwner(o);
             setTab("map");
           }}
           onOpenThread={(t) => {
@@ -8351,6 +8394,8 @@ function ProfileLookupScreen({
   onOpenThread,
   onOpenProfile,
   onShowOnMap,
+  onOpenListOnMap, // (Dec 17) one of their lists → your map as a lens
+  onOpenSpotsOnMap, // (Dec 17) their spots → your map
   hidden = false,
 }) {
   // Subviews behind the counters (July 25): "photos" = flat grid,
@@ -8379,7 +8424,7 @@ function ProfileLookupScreen({
     const [profileRes, friendshipsRes, accountsRes] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, display_name, username, tier, avatar_url")
+        .select("id, display_name, username, tier, avatar_url, top_friends")
         .eq("id", userId)
         .maybeSingle(),
       // RLS limits this to rows where the viewer is a party. Find the one
@@ -9004,146 +9049,45 @@ function ProfileLookupScreen({
                     </p>
                   </button>
                 </div>
-                {(() => {
-                  const latest = theirCheckins?.[0];
-                  // Presence is the toggle (Aug, Mark) — a quiet check-in
-                  // never claims "Is at ... right now" on their profile.
-                  const live =
-                    latest &&
-                    latest.show_live !== false &&
-                    Date.now() - new Date(latest.created_at).getTime() <
-                      3 * 60 * 60 * 1000;
-                  return live ? (
-                    <div className="mb-3 flex items-center gap-2 rounded-2xl bg-[#edf2eb] border border-[#cdd9c6] px-3 py-2.5">
-                      <span className="h-2 w-2 rounded-full bg-[#455d3b] animate-pulse" />
-                      <p className="text-sm text-[#2f3f29]">
-                        Is at{" "}
-                        <strong className="font-medium">
-                          {latest.venueName}
-                        </strong>{" "}
-                        right now
-                        {latest.label ? ` · ${latest.label}` : ""}
-                      </p>
-                    </div>
-                  ) : null;
-                })()}
-                {theirData.albums.length > 0 && (
-                  <>
-                    <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
-                      Events
-                    </p>
-                    <div className="mb-4 grid grid-cols-2 gap-2">
-                      {theirData.albums.map((al) => (
-                        <button
-                          key={al.activityId}
-                          type="button"
-                          onClick={() =>
-                            onOpenThread?.({
-                              activityId: al.activityId,
-                              ownerId: userId,
-                              ownerName:
-                                profile?.display_name || "A friend",
-                              ownerProfile: profile || null,
-                              venueName: al.venueName,
-                              label: al.label,
-                              venueObj: al.venueObj,
-                              timestamp: al.created_at,
-                            })
-                          }
-                          className="text-left active:scale-[0.98] transition"
-                        >
-                          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#dfe9da]">
-                            {al.coverUrl && (
-                              <img
-                                src={al.coverUrl}
-                                alt=""
-                                className="h-full w-full object-cover"
-                              />
-                            )}
-                            {al.count > 0 && (
-                              <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white">
-                                {al.count} 📷
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-1 truncate text-xs font-semibold text-neutral-900">
-                            {al.title}
-                          </p>
-                          <p className="truncate text-[10px] text-neutral-500">
-                            {al.label ? `${al.venueName} · ` : ""}
-                            {new Date(al.created_at).toLocaleDateString(
-                              "en-AU",
-                              { day: "numeric", month: "short" }
-                            )}
-                          </p>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-                {theirData.alsoBeen.length > 0 && (
-                  <>
-                    <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
-                      Also been
-                    </p>
-                    <div className="space-y-2">
-                      {theirData.alsoBeen.slice(0, 6).map((c) => (
-                        <CheckinHistoryRow key={c.id} c={c} />
-                      ))}
-                    </div>
-                  </>
-                )}
-                {theirData.albums.length === 0 &&
-                  theirData.alsoBeen.length === 0 && (
-                    <div className="rounded-3xl bg-white p-6 shadow-sm border border-neutral-100 text-center">
-                      <p className="text-sm text-neutral-600">
-                        Nothing here yet — when{" "}
-                        {profile?.display_name || "they"} checks in somewhere,
-                        it shows up here.
-                      </p>
-                    </div>
-                  )}
-              </>
-            )}
-            {theirFriends !== null && theirFriends.length > 0 && (
-              <>
-                <p className="mb-2 mt-4 px-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
-                  Friends · {theirFriends.length}
-                </p>
-                {/* Compact avatar rail (Mark: full-width rows were too much
-                    chrome) — horizontal scroll, you first, mutuals next. */}
-                <div className="flex gap-3 overflow-x-auto pb-2 px-1 -mx-1">
-                  {theirFriends.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => onOpenProfile?.(f.id)}
-                      className="flex w-16 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
-                    >
-                      <FriendAvatar profile={f} />
-                      <span className="w-full truncate text-center text-[10px] text-neutral-700">
-                        {f.self ? "You" : f.display_name || "Someone"}
-                      </span>
-                      {f.mutual && !f.self && (
-                        <span className="-mt-0.5 text-[8px] font-medium text-[#455d3b]">
-                          mutual
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setSubView("friends")}
-                    className="flex w-16 shrink-0 flex-col items-center gap-1 active:scale-95 transition"
-                  >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-white text-base text-neutral-500">
-                      ›
-                    </span>
-                    <span className="text-[10px] text-neutral-500">
-                      See all
-                    </span>
-                  </button>
-                </div>
+                {/* PROFILE REDESIGN (Dec 17, Mark): their Top friends (public
+                    shelf, "you're #N"), their lists (Spots, Saved, lists they
+                    let friends see), then the same nights list as your own
+                    profile: Coming up (only nights you're invited to or on
+                    the map for friends), then everything, endless, with the
+                    live night first. Replaces the live banner, Events and
+                    Also been. */}
+                <TheirTopFriends
+                  topIds={profile?.top_friends || []}
+                  viewerId={viewerUserId}
+                  ownerFirst={(profile?.display_name || "Their").split(" ")[0]}
+                  onOpenProfile={onOpenProfile}
+                  onSeeAll={() => setSubView("friends")}
+                />
+                <TheirLists
+                  userId={userId}
+                  ownerFirst={(profile?.display_name || "Their").split(" ")[0]}
+                  showToast={showToast}
+                  onOpenList={(l) =>
+                    onOpenListOnMap?.({
+                      ...l,
+                      ownerName: profile?.display_name || "A friend",
+                    })
+                  }
+                  onOpenSpots={() =>
+                    onOpenSpotsOnMap?.({
+                      userId,
+                      name: profile?.display_name || "A friend",
+                    })
+                  }
+                />
+                <ProfileNights
+                  subjectId={userId}
+                  viewerId={viewerUserId}
+                  subjectName={profile?.display_name || "A friend"}
+                  onOpenThread={(t) =>
+                    onOpenThread?.({ ...t, ownerProfile: t.ownerId === userId ? profile || null : null })
+                  }
+                />
               </>
             )}
           </>
