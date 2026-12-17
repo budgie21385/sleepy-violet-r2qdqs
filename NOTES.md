@@ -110,6 +110,40 @@ Rules for any chat doing design:
    contrast. Night looks (Darkroom) are per-night skins INSIDE the card;
    the app restyle is the frame around them.
 
+## Adding a new look (the standard, Dec 17)
+
+Darkroom is the first look and the template for every later one (Magazine
+next, if Mark wants it). One look per chat, in a fresh chat, canvas first.
+The steps, in order:
+
+1. **Canvas first.** Mock the look on the design canvas
+   (https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei, read its live
+   `canvas.json` and merge, Mark edits it too) in every state a Darkroom
+   night has: coming up, on now, been with photos, been with none (a slim
+   card, no envelope), the gallery, a photo with a caption, and the
+   profile tile. Mark says yes before any build.
+2. **Make looks pluggable on the second one.** Darkroom is wired in by
+   name today (`CheckinThreadSheet.js`, `DarkroomCollage.js`,
+   `ProfileNights.js` tiles, `lib/profileNights.js` `nightCardKind`).
+   Before adding look #2, turn those spots into one per-look switch so
+   look #3 is just new files. Plain stays byte-for-byte the old card.
+3. **SQL.** `activities_look_check` only allows 'darkroom'. Each new look
+   needs a new `sql/YYYY-MM-DD_look-<name>.sql` (drop constraint if
+   exists, re-add with the full list). Mark runs it BEFORE the push; the
+   app shows "Looks need the database update first" until then.
+4. **Code.** Add the name to `LOOKS` in `lib/looks.js`; the picker lives
+   in the cog's Look section (host only, no new buttons on the card); the
+   whole card shell and header wear the look in every view; the gallery
+   arranges itself; captions stay host-written. CSS classes get a short
+   prefix per look (`dr-` is Darkroom), fonts self-hosted in
+   `public/fonts/<look>/`.
+5. **Same rules as Darkroom.** Photos are never altered (display only);
+   nothing opens differently; the look follows the night through every
+   tense; no em-dashes; phone first at 390px. Pure layout maths gets
+   tests in `lib/looks.test.js`.
+6. **Not yet built for ANY look** (do once, for all looks): the guest
+   (no-account) album page and the friend-profile feed.
+
 ## How Flanit works: the night (Mark, Dec 16, plain words)
 
 - **One thing: a night.** A check-in, a plan, an event and an album are the
@@ -148,6 +182,12 @@ Rules for any chat doing design:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · Notes: how to add a new look
+
+- New "Adding a new look" section: Darkroom is the template; one look per
+  fresh chat, canvas first, make looks pluggable when look #2 arrives, a
+  small SQL per look (the look check constraint), and the shared rules.
 
 ### Dec 17, 2026 · Your top friends and your friends are ONE list
 
