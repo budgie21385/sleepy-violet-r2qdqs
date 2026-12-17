@@ -46,7 +46,7 @@ import { spotCategory } from "./SpotSheet";
 function createSpotIcon(category) {
   const c = spotCategory(category);
   return L.divIcon({
-    html: `<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:2.5px solid #455d3b;box-shadow:0 1px 3px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:16px;">${c.emoji}</div>`,
+    html: `<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:2.5px solid #1a3025;box-shadow:0 1px 3px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:16px;">${c.emoji}</div>`,
     className: "friend-checkin-icon",
     iconSize: [38, 38],
     iconAnchor: [19, 19],
@@ -58,10 +58,12 @@ import { timeAgoShort, FRESH_MS } from "../lib/checkins";
 
 function createEmojiIcon(emoji) {
   return L.divIcon({
-    html: `<div style="font-size:24px;line-height:1;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.25));">${emoji}</div>`,
+    // RESTYLE (Dec 17): the emoji sits on a small off-white disc with a
+    // deep green ring, so it reads against any street colour.
+    html: `<div style="width:38px;height:38px;border-radius:50%;background:#fdfbf9;box-shadow:inset 0 0 0 2px #1a3025,0 4px 10px rgba(26,48,37,0.28);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;">${emoji}</div>`,
     className: "venue-emoji-icon",
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
   });
 }
 
@@ -81,7 +83,7 @@ function createFriendsIcon(group) {
     const age = Date.now() - new Date(e.created_at).getTime();
     return age >= 0 && age < FRESH_MS;
   });
-  const ring = fresh ? "#455d3b" : "#b5b2ab";
+  const ring = fresh ? "#1a3025" : "#b5b2ab";
   const shown = group.entries.slice(0, 3);
   const avatars = shown
     .map((e, i) => {
@@ -92,7 +94,7 @@ function createFriendsIcon(group) {
       const initial = esc(
         (e.profile?.display_name || "?").trim().charAt(0).toUpperCase()
       );
-      return `<div style="${style}background:#455d3b;color:#fff;display:flex;align-items:center;justify-content:center;font:600 13px sans-serif;">${initial}</div>`;
+      return `<div style="${style}background:#1a3025;color:#fff;display:flex;align-items:center;justify-content:center;font:600 13px sans-serif;">${initial}</div>`;
     })
     .join("");
   const first = (group.entries[0].profile?.display_name || "A friend").split(" ")[0];
@@ -105,7 +107,7 @@ function createFriendsIcon(group) {
   return L.divIcon({
     html: `<div style="display:flex;flex-direction:column;align-items:center;${fresh ? "" : "opacity:0.6;"}">
       <div style="display:flex;">${avatars}</div>
-      <div style="margin-top:2px;background:#fff;border-radius:9999px;padding:1px 7px;font:600 10px sans-serif;color:${fresh ? "#455d3b" : "#6b6a65"};box-shadow:0 1px 2px rgba(0,0,0,0.25);white-space:nowrap;">${label}</div>
+      <div style="margin-top:2px;background:#fff;border-radius:9999px;padding:1px 7px;font:600 10px sans-serif;color:${fresh ? "#1a3025" : "#6b6a65"};box-shadow:0 1px 2px rgba(0,0,0,0.25);white-space:nowrap;">${label}</div>
     </div>`,
     className: "friend-checkin-icon",
     iconSize: [90, 52],
@@ -126,12 +128,12 @@ function pastAvatarHtml(profile, size, extra = "") {
   const initial = esc(
     (profile?.display_name || "?").trim().charAt(0).toUpperCase()
   );
-  return `<div style="${style}background:#455d3b;color:#fff;display:flex;align-items:center;justify-content:center;font:600 ${Math.round(size * 0.42)}px sans-serif;">${initial}</div>`;
+  return `<div style="${style}background:#1a3025;color:#fff;display:flex;align-items:center;justify-content:center;font:600 ${Math.round(size * 0.42)}px sans-serif;">${initial}</div>`;
 }
 
 function createPastSingleIcon(profile) {
   return L.divIcon({
-    html: `<div style="display:flex;">${pastAvatarHtml(profile, 30, "border-color:#455d3b;")}</div>`,
+    html: `<div style="display:flex;">${pastAvatarHtml(profile, 30, "border-color:#1a3025;")}</div>`,
     className: "friend-checkin-icon",
     iconSize: [34, 34],
     iconAnchor: [17, 17],
@@ -155,7 +157,7 @@ function createPastClusterIcon(group) {
     .map((p, i) => pastAvatarHtml(p, 20, i > 0 ? "margin-left:-8px;" : ""))
     .join("");
   return L.divIcon({
-    html: `<div style="display:inline-flex;align-items:center;gap:5px;background:#455d3b;border-radius:9999px;padding:3px 9px 3px 3px;box-shadow:0 1px 3px rgba(0,0,0,0.3);">
+    html: `<div style="display:inline-flex;align-items:center;gap:5px;background:#1a3025;border-radius:9999px;padding:3px 9px 3px 3px;box-shadow:0 1px 3px rgba(0,0,0,0.3);">
       <div style="display:flex;">${avatars}</div>
       <span style="font:600 11px sans-serif;color:#fff;">${group.nights.length}</span>
     </div>`,
@@ -167,7 +169,7 @@ function createPastClusterIcon(group) {
 
 function createPastMarkIcon() {
   return L.divIcon({
-    html: `<div style="width:18px;height:18px;border-radius:50%;background:#455d3b;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;"><div style="width:6px;height:6px;border-radius:50%;background:#fff;"></div></div>`,
+    html: `<div style="width:18px;height:18px;border-radius:50%;background:#1a3025;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;"><div style="width:6px;height:6px;border-radius:50%;background:#fff;"></div></div>`,
     className: "friend-checkin-icon",
     iconSize: [22, 22],
     iconAnchor: [11, 11],
@@ -178,10 +180,10 @@ function createPastMarkIcon() {
 // every venue they've checked in, visit count + recency on the label.
 function createPersonIcon(group, profile) {
   const style =
-    "width:30px;height:30px;border-radius:50%;border:2px solid #455d3b;box-shadow:0 1px 3px rgba(0,0,0,0.3);";
+    "width:30px;height:30px;border-radius:50%;border:2px solid #1a3025;box-shadow:0 1px 3px rgba(0,0,0,0.3);";
   const avatar = profile?.avatar_url
     ? `<img src="${esc(profile.avatar_url)}" style="${style}object-fit:cover;background:#fff;" />`
-    : `<div style="${style}background:#455d3b;color:#fff;display:flex;align-items:center;justify-content:center;font:600 13px sans-serif;">${esc(
+    : `<div style="${style}background:#1a3025;color:#fff;display:flex;align-items:center;justify-content:center;font:600 13px sans-serif;">${esc(
         (profile?.display_name || "?").trim().charAt(0).toUpperCase()
       )}</div>`;
   const n = group.visits.length;
@@ -191,7 +193,7 @@ function createPersonIcon(group, profile) {
   return L.divIcon({
     html: `<div style="display:flex;flex-direction:column;align-items:center;">
       <div>${avatar}</div>
-      <div style="margin-top:2px;background:#fff;border-radius:9999px;padding:1px 7px;font:600 10px sans-serif;color:#455d3b;box-shadow:0 1px 2px rgba(0,0,0,0.25);white-space:nowrap;">${label}</div>
+      <div style="margin-top:2px;background:#fff;border-radius:9999px;padding:1px 7px;font:600 10px sans-serif;color:#1a3025;box-shadow:0 1px 2px rgba(0,0,0,0.25);white-space:nowrap;">${label}</div>
     </div>`,
     className: "friend-checkin-icon",
     iconSize: [90, 52],
@@ -1151,9 +1153,9 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           chips, count. The filter button moved to the bottom-right stack,
           above the plus. */}
       {!searchUi && (
-        <div className="absolute top-0 left-0 right-0 z-[2000] px-4 pt-3 pointer-events-none">
+        <div className="fl-body absolute top-0 left-0 right-0 z-[2000] px-4 pt-3 pointer-events-none">
           <div className="flex items-center gap-2.5 pointer-events-auto">
-            <div className="flex flex-1 min-w-0 gap-0.5 rounded-full bg-white p-1 shadow-[0_2px_10px_rgba(30,27,23,0.14)] lg:flex-none">
+            <div className="flex flex-1 min-w-0 gap-0.5 rounded-full bg-white p-1 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)] lg:flex-none">
               {[
                 { key: "all", label: "All" },
                 { key: "my_list", label: "Mine" },
@@ -1169,10 +1171,10 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                     if (personFilter) onClearPersonFilter?.();
                     setMapFilter(seg.key);
                   }}
-                  className={`h-9 flex-1 rounded-full text-[13.5px] font-medium transition lg:flex-none lg:px-6 ${
+                  className={`fl-display h-9 flex-1 rounded-full pt-[3px] text-[15px] font-bold leading-none transition lg:flex-none lg:px-6 ${
                     mapFilter === seg.key
-                      ? "bg-[#455d3b] text-white"
-                      : "text-neutral-500"
+                      ? "bg-[#1a3025] text-[#fdfbf9]"
+                      : "text-[#1a3025]"
                   }`}
                 >
                   {seg.label}
@@ -1187,7 +1189,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 type="button"
                 onClick={() => setSearchUi(true)}
                 aria-label="Search places"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#455d3b] shadow-[0_2px_10px_rgba(30,27,23,0.14)] active:scale-95 transition lg:hidden"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)] active:scale-95 transition lg:hidden"
               >
                 <Search size={17} strokeWidth={1.8} />
               </button>
@@ -1196,7 +1198,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           <div className="mt-2.5 flex items-center gap-2 overflow-x-auto pb-1 pointer-events-auto">
             {(mapFilter === "friends" || mapFilter === "my_list") &&
               !personFilter && (
-                <div className="flex shrink-0 gap-0.5 rounded-full bg-white p-[3px] shadow-[0_2px_10px_rgba(30,27,23,0.12)]">
+                <div className="flex shrink-0 gap-0.5 rounded-full bg-white p-[3px] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)]">
                   {(mapFilter === "friends"
                     ? [
                         { key: "now", label: "Now" },
@@ -1225,8 +1227,8 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                         }
                         className={`h-[30px] rounded-full px-3.5 text-[13px] font-medium transition ${
                           active
-                            ? "bg-[#edf2eb] text-[#455d3b]"
-                            : "text-neutral-500"
+                            ? "bg-white text-[#1a3025]"
+                            : "text-[#1a3025]/75"
                         }`}
                       >
                         {lens.label}
@@ -1245,7 +1247,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                   key={c.key}
                   type="button"
                   onClick={c.onRemove}
-                  className="shrink-0 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#c7d4c0] bg-[#e7ede3] pl-3 pr-2 text-[13px] font-medium text-[#33402c] shadow-sm"
+                  className="shrink-0 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1a3025]/20 bg-[#1a3025]/[0.06] pl-3 pr-2 text-[13px] font-medium text-[#1a3025] shadow-sm"
                 >
                   {c.label}
                   <X size={11} />
@@ -1259,7 +1261,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           row-2 tally got cut off once the number grew). */}
       {!searchUi && !personFilter && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2050] bottom-[104px] lg:bottom-[24px]">
-          <span className="block rounded-full bg-white/95 px-3.5 py-1.5 text-[12.5px] font-medium text-neutral-700 shadow-[0_2px_10px_rgba(30,27,23,0.14)] whitespace-nowrap">
+          <span className="fl-display block rounded-full bg-white px-4 pb-[7px] pt-[10px] text-sm font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)] whitespace-nowrap">
               {mapFilter === "friends" && friendLens === "spots"
                 ? `${friendSpots.length} ${
                     friendSpots.length === 1 ? "spot" : "spots"
@@ -1462,18 +1464,18 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           stay live above it, so lens/filter switching updates in place. */}
       {listView && !personFilter && !searchUi && (
         <div
-          className="absolute inset-x-0 bottom-0 z-[1900] overflow-y-auto overscroll-contain bg-white"
+          className="fl-body absolute inset-x-0 bottom-0 z-[1900] overflow-y-auto overscroll-contain bg-[#fdfbf9]"
           style={{ top: chips.length > 0 ? 150 : 110 }}
         >
           <div className="mx-auto w-full max-w-lg px-4 pb-32 pt-1">
             {/* Filter-this-list (Sep 9, Mark: "search should also work") —
                 narrows the rows by name/suburb/cuisine, per surface. */}
-            <div className="sticky top-0 z-10 bg-white pb-2 pt-2">
+            <div className="sticky top-0 z-10 bg-[#fdfbf9] pb-2 pt-2">
               <input
                 value={listQuery}
                 onChange={(e) => setListQuery(e.target.value)}
                 placeholder="Search this list"
-                className="h-10 w-full rounded-full border border-neutral-200 bg-neutral-50 px-4 text-base focus:border-[#455d3b] focus:outline-none placeholder:text-neutral-400"
+                className="h-12 w-full rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white px-4 text-base text-[#1a3025] focus:border-[#1a3025] focus:outline-none placeholder:text-[#1a3025]/60"
               />
             </div>
             {(() => {
@@ -1495,15 +1497,15 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                     key={canExpand ? undefined : key}
                     type="button"
                     onClick={onClick}
-                    className="flex w-full min-w-0 flex-1 items-center gap-3 py-3 text-left active:bg-neutral-50"
+                    className="flex w-full min-w-0 flex-1 items-center gap-3 py-3 text-left active:bg-[#fdfbf9]"
                   >
                     {left}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14.5px] font-medium text-neutral-900">
+                      <span className="fl-display block truncate text-[17px] font-bold leading-tight text-[#1a3025]">
                         {title}
                       </span>
                       {sub && (
-                        <span className="block truncate text-[12.5px] text-neutral-500">
+                        <span className="block truncate text-[13px] text-[#1a3025]/75">
                           {sub}
                         </span>
                       )}
@@ -1513,12 +1515,12 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 );
                 if (!canExpand)
                   return (
-                    <div key={key} className="border-b border-neutral-100">
+                    <div key={key} className="border-b border-[#1a3025]/[0.12]">
                       {rowBtn}
                     </div>
                   );
                 return (
-                  <div key={key} className="border-b border-neutral-100">
+                  <div key={key} className="border-b border-[#1a3025]/[0.12]">
                     <div className="flex items-center gap-1">
                       {rowBtn}
                       <button
@@ -1528,7 +1530,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                           setExpandedListVenue(isOpen ? null : historyVenue.id)
                         }
                         className={`shrink-0 p-2 text-sm ${
-                          isOpen ? "text-[#455d3b]" : "text-neutral-300"
+                          isOpen ? "text-[#1a3025]" : "text-[#1a3025]/40"
                         }`}
                       >
                         {isOpen ? "▾" : "▸"}
@@ -1557,7 +1559,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                     : raw
                   : null;
                 return (
-                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#edf2eb] text-sm font-semibold text-[#455d3b]">
+                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden bg-[#1a3025]/[0.06] fl-display text-sm font-bold text-[#1a3025]">
                     {(v.name || "?").charAt(0).toUpperCase()}
                     {src && (
                       <img
@@ -1574,13 +1576,13 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
               };
               const ratingChip = (v) =>
                 Number(v.rating) > 0 ? (
-                  <span className="flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-neutral-600">
-                    <Star size={12} className="text-amber-400" fill="#fbbf24" />
+                  <span className="fl-display flex shrink-0 items-center gap-1 pt-[2px] text-sm font-bold leading-none text-[#1a3025]">
+                    <Star size={15} className="-mt-[3px] text-[#1a3025]" fill="#90f972" />
                     {v.rating}
                   </span>
                 ) : null;
               const empty = (text) => (
-                <p className="pt-8 text-center text-sm text-neutral-400">{text}</p>
+                <p className="pt-8 text-center text-sm text-[#1a3025]/60">{text}</p>
               );
 
               if (mapFilter === "friends" && friendLens === "now") {
@@ -1613,7 +1615,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                     venueThumb(g.venue),
                     g.venue.name,
                     [g.venue.cuisine_bucket, g.venue.suburb].filter(Boolean).join(" · "),
-                    <span className="shrink-0 rounded-full bg-[#edf2eb] px-2.5 py-0.5 text-[11.5px] font-medium text-[#455d3b]">
+                    <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11.5px] font-medium text-[#1a3025]">
                       {g.friendNights.length || g.friendMarks.length}{" "}
                       {g.friendNights.length === 1 ? "night" : g.friendNights.length > 1 ? "nights" : "been"}
                     </span>
@@ -1632,7 +1634,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                   rowShell(
                     `sp_${s.id}`,
                     () => onOpenSpot?.(s),
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#edf2eb] text-lg">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-lg">
                       {spotCategory(s.category).emoji}
                     </span>,
                     s.title,
@@ -1685,17 +1687,17 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 setQ(listQuery.trim());
                 setSearchUi(true);
               }}
-              className="mt-1 flex w-full items-center gap-3 border-t border-neutral-100 py-3 text-left"
+              className="mt-1 flex w-full items-center gap-3 border-t border-[#1a3025]/[0.12] py-3 text-left"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#edf2eb] text-[#455d3b]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#1a3025]">
                 <Search size={15} strokeWidth={1.8} />
               </span>
-              <span className="flex-1 text-sm font-medium text-[#455d3b]">
+              <span className="flex-1 text-sm font-medium text-[#1a3025]">
                 {listQuery.trim()
                   ? `Search everywhere for "${listQuery.trim()}"`
                   : "Search everywhere"}
               </span>
-              <span className="text-[#455d3b]">›</span>
+              <span className="text-[#1a3025]">›</span>
             </button>
           </div>
           {/* Readability wash for the floating controls (Sep 9, Mark) —
@@ -1705,11 +1707,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
       )}
       {!personFilter && !searchUi && !listView && mapFilter === "my_list" && myListLens === "not_been" && pastGroups !== null && displayedPlottable.length === 0 && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2100] max-w-[85%]" style={{ top: 120 }}>
-          <div className="rounded-2xl bg-white/95 border border-neutral-100 shadow-lg px-4 py-3 text-center">
-            <p className="text-sm font-medium text-neutral-800">
+          <div className="rounded-2xl bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-3 text-center">
+            <p className="text-sm font-medium text-[#1a3025]">
               You've been to everything on your list
             </p>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[#1a3025]/75 mt-0.5">
               Save some new spots to try next
             </p>
           </div>
@@ -1727,23 +1729,23 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           <button
             type="button"
             onClick={onClearListFilter}
-            className="min-w-0 flex items-center gap-2 rounded-full bg-white/95 border border-neutral-100 shadow-lg px-4 py-2 text-xs font-medium text-neutral-800 active:scale-95 transition"
+            className="min-w-0 flex items-center gap-2 rounded-full bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-2 text-xs font-medium text-[#1a3025] active:scale-95 transition"
           >
             <span>{listFilter.emoji}</span>
             <span className="truncate">{listFilter.name}</span>
             {listFilter.sharedBy && (
-              <span className="shrink-0 text-neutral-500">
+              <span className="shrink-0 text-[#1a3025]/75">
                 · from {String(listFilter.sharedBy).split(" ")[0]}
               </span>
             )}
             <span className="shrink-0">· {displayedPlottable.length}</span>
-            <span className="text-neutral-400">✕</span>
+            <span className="text-[#1a3025]/60">✕</span>
           </button>
           {listFilter.sharedBy && onSaveListFilter && (
             <button
               type="button"
               onClick={() => onSaveListFilter(listFilter)}
-              className="shrink-0 rounded-full bg-[#455d3b] px-3.5 py-2 text-xs font-medium text-white shadow-lg active:scale-95 transition"
+              className="shrink-0 rounded-full bg-[#1a3025] px-3.5 py-2 text-xs font-medium text-white shadow-lg active:scale-95 transition"
             >
               Save
             </button>
@@ -1758,11 +1760,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           <button
             type="button"
             onClick={onClearPersonFilter}
-            className="flex items-center gap-2 rounded-full bg-white/95 border border-neutral-100 shadow-lg px-4 py-2 text-xs font-medium text-neutral-800 active:scale-95 transition"
+            className="flex items-center gap-2 rounded-full bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-2 text-xs font-medium text-[#1a3025] active:scale-95 transition"
           >
             {(personFilter.profile?.display_name || "Their").split(" ")[0]}'s
             places · {personPins.length}
-            <span className="text-neutral-400">✕</span>
+            <span className="text-[#1a3025]/60">✕</span>
           </button>
         </div>
       )}
@@ -1774,21 +1776,21 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
           <button
             type="button"
             onClick={onClearSpotOwner}
-            className="flex items-center gap-2 rounded-full bg-white/95 border border-neutral-100 shadow-lg px-4 py-2 text-xs font-medium text-neutral-800 active:scale-95 transition"
+            className="flex items-center gap-2 rounded-full bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-2 text-xs font-medium text-[#1a3025] active:scale-95 transition"
           >
             {String(spotOwner.name || "Their").split(" ")[0]}'s spots ·{" "}
             {friendSpots.length}
-            <span className="text-neutral-400">✕</span>
+            <span className="text-[#1a3025]/60">✕</span>
           </button>
         </div>
       )}
       {!spotOwner && !personFilter && !searchUi && !listView && mapFilter === "friends" && friendLens === "spots" && spots !== null && friendSpots.length === 0 && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2100] max-w-[85%]" style={{ top: 120 }}>
-          <div className="rounded-2xl bg-white/95 border border-neutral-100 shadow-lg px-4 py-3 text-center">
-            <p className="text-sm font-medium text-neutral-800">
+          <div className="rounded-2xl bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-3 text-center">
+            <p className="text-sm font-medium text-[#1a3025]">
               No friend spots yet
             </p>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[#1a3025]/75 mt-0.5">
               Their toilets, study spots and parks will land here
             </p>
           </div>
@@ -1796,11 +1798,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
       )}
       {!personFilter && !searchUi && !listView && mapFilter === "my_list" && myListLens === "spots" && spots !== null && mySpots.length === 0 && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2100] max-w-[85%]" style={{ top: 120 }}>
-          <div className="rounded-2xl bg-white/95 border border-neutral-100 shadow-lg px-4 py-3 text-center">
-            <p className="text-sm font-medium text-neutral-800">
+          <div className="rounded-2xl bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-3 text-center">
+            <p className="text-sm font-medium text-[#1a3025]">
               No spots yet
             </p>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[#1a3025]/75 mt-0.5">
               Know a good toilet, study spot or park? Add it from the plus
             </p>
           </div>
@@ -1808,11 +1810,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
       )}
       {!personFilter && !listView && mapFilter === "friends" && friendLens === "now" && friendCheckins !== null && friendPins.length === 0 && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2100] max-w-[85%]" style={{ top: 120 }}>
-          <div className="rounded-2xl bg-white/95 border border-neutral-100 shadow-lg px-4 py-3 text-center">
-            <p className="text-sm font-medium text-neutral-800">
+          <div className="rounded-2xl bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-3 text-center">
+            <p className="text-sm font-medium text-[#1a3025]">
               No friends out in the last 24 hours
             </p>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[#1a3025]/75 mt-0.5">
               Check in somewhere and get things moving
             </p>
           </div>
@@ -1820,11 +1822,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
       )}
       {!personFilter && !listView && mapFilter === "friends" && friendLens === "past" && pastGroups !== null && friendPastPins.length === 0 && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2100] max-w-[85%]" style={{ top: 120 }}>
-          <div className="rounded-2xl bg-white/95 border border-neutral-100 shadow-lg px-4 py-3 text-center">
-            <p className="text-sm font-medium text-neutral-800">
+          <div className="rounded-2xl bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-3 text-center">
+            <p className="text-sm font-medium text-[#1a3025]">
               No friend nights on the map yet
             </p>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[#1a3025]/75 mt-0.5">
               Their check-ins and been spots will live here
             </p>
           </div>
@@ -1832,11 +1834,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
       )}
       {!personFilter && mapFilter === "my_list" && myListLens === "been" && pastGroups !== null && myBeenPins.length === 0 && (
         <div className="absolute left-1/2 -translate-x-1/2 z-[2100] max-w-[85%]" style={{ top: 120 }}>
-          <div className="rounded-2xl bg-white/95 border border-neutral-100 shadow-lg px-4 py-3 text-center">
-            <p className="text-sm font-medium text-neutral-800">
+          <div className="rounded-2xl bg-white/95 border border-[#1a3025]/[0.12] shadow-lg px-4 py-3 text-center">
+            <p className="text-sm font-medium text-[#1a3025]">
               Nowhere marked been yet
             </p>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[#1a3025]/75 mt-0.5">
               Check in, or tick Been on a venue you know
             </p>
           </div>
@@ -1848,10 +1850,10 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
         <button
           type="button"
           onClick={() => setSearchUi(true)}
-          className="hidden lg:flex absolute left-1/2 top-[18px] z-[2000] h-11 w-[320px] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[#ede7df] bg-white px-4 text-left shadow-[0_2px_10px_rgba(30,27,23,0.14)] hover:border-[#ddd7ce] transition"
+          className="hidden lg:flex absolute left-1/2 top-[18px] z-[2000] h-11 w-[320px] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[#ede7df] bg-white px-4 text-left shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)] hover:border-[#ddd7ce] transition"
         >
-          <Search size={15} className="shrink-0 text-neutral-400" />
-          <span className="text-[14.5px] text-neutral-400">Search places</span>
+          <Search size={15} className="shrink-0 text-[#1a3025]/60" />
+          <span className="text-[14.5px] text-[#1a3025]/60">Search places</span>
         </button>
       )}
       {/* Zoom stack (left) + the relocated filter button (right, above the
@@ -1859,12 +1861,12 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
       {!searchUi && !personFilter && (
         <>
           {!listView && (
-          <div className="absolute left-4 bottom-[140px] z-[2050] w-11 overflow-hidden rounded-xl bg-white shadow-[0_2px_10px_rgba(30,27,23,0.14)] lg:bottom-[18px]">
+          <div className="absolute left-4 bottom-[140px] z-[2050] w-11 overflow-hidden rounded-xl bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)] lg:bottom-[18px]">
             <button
               type="button"
               aria-label="Zoom in"
               onClick={() => mapRef.current?.zoomIn()}
-              className="flex h-11 w-11 items-center justify-center border-b border-neutral-100 text-[#455d3b] active:bg-neutral-50"
+              className="flex h-11 w-11 items-center justify-center border-b border-[#1a3025]/[0.12] text-[#1a3025] active:bg-[#fdfbf9]"
             >
               <Plus size={17} strokeWidth={1.9} />
             </button>
@@ -1872,7 +1874,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
               type="button"
               aria-label="Zoom out"
               onClick={() => mapRef.current?.zoomOut()}
-              className="flex h-11 w-11 items-center justify-center text-[#455d3b] active:bg-neutral-50"
+              className="flex h-11 w-11 items-center justify-center text-[#1a3025] active:bg-[#fdfbf9]"
             >
               <Minus size={17} strokeWidth={1.9} />
             </button>
@@ -1885,7 +1887,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
               setListView((v) => !v);
               setListQuery("");
             }}
-            className="absolute left-4 bottom-[84px] z-[2050] flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#455d3b] shadow-[0_2px_10px_rgba(30,27,23,0.14)] active:scale-95 transition lg:bottom-[74px]"
+            className="absolute left-4 bottom-[84px] z-[2050] flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)] active:scale-95 transition lg:bottom-[74px]"
           >
             {listView ? (
               <MapIcon size={17} strokeWidth={1.8} />
@@ -1897,11 +1899,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
             type="button"
             aria-label="Filters"
             onClick={() => setShowFilters(true)}
-            className="absolute right-4 bottom-[140px] z-[2050] flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#455d3b] shadow-[0_2px_10px_rgba(30,27,23,0.16)] active:scale-95 transition lg:bottom-[86px]"
+            className="absolute right-4 bottom-[140px] z-[2050] flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2),0_8px_24px_rgba(26,48,37,0.18)] active:scale-95 transition lg:bottom-[86px]"
           >
             <SlidersHorizontal size={17} strokeWidth={1.8} />
             {activeCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#c0492f] px-1 text-[11px] font-semibold text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full fl-display border-2 border-white bg-[#1a3025] px-1 pt-[2px] text-[11px] font-bold leading-none text-[#90f972]">
                 {activeCount}
               </span>
             )}
@@ -1920,7 +1922,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 type="button"
                 aria-label="Back to the map"
                 onClick={closeSearch}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#455d3b] active:bg-neutral-100"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#1a3025] active:bg-[#1a3025]/[0.06]"
               >
                 <ChevronLeft size={16} strokeWidth={2} />
               </button>
@@ -1934,14 +1936,14 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                     ? "Search friends or places"
                     : "Search places"
                 }
-                className="h-11 min-w-0 flex-1 bg-transparent text-base text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none"
               />
               {q && (
                 <button
                   type="button"
                   aria-label="Clear"
                   onClick={() => setQ("")}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 active:bg-neutral-200"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1a3025]/[0.06] text-[#1a3025]/75 active:bg-[#1a3025]/[0.12]"
                 >
                   <X size={12} strokeWidth={2} />
                 </button>
@@ -1964,24 +1966,24 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                           closeSearch();
                           onPersonFilter?.({ userId: p.id, profile: p });
                         }}
-                        className="flex w-full items-center gap-3 py-[11px] text-left active:bg-neutral-50"
+                        className="flex w-full items-center gap-3 py-[11px] text-left active:bg-[#fdfbf9]"
                       >
                         {p.avatar_url ? (
                           <img
                             src={p.avatar_url}
                             alt=""
-                            className="h-[34px] w-[34px] shrink-0 rounded-full object-cover bg-neutral-100"
+                            className="h-[34px] w-[34px] shrink-0 rounded-full object-cover bg-[#1a3025]/[0.06]"
                           />
                         ) : (
-                          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#455d3b] text-[13px] font-semibold text-white">
+                          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#1a3025] text-[13px] font-semibold text-white">
                             {(p.display_name || "?").trim().charAt(0).toUpperCase()}
                           </span>
                         )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[14.5px] text-neutral-900">
+                          <span className="block truncate text-[14.5px] text-[#1a3025]">
                             {p.display_name || p.username || "A friend"}
                           </span>
-                          <span className="block truncate text-[12.5px] text-neutral-400">
+                          <span className="block truncate text-[12.5px] text-[#1a3025]/60">
                             See their places
                           </span>
                         </span>
@@ -1994,7 +1996,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                   <>
                     {friendSection}
                     {!friendSection && (
-                      <p className="pt-6 text-sm text-neutral-400">
+                      <p className="pt-6 text-sm text-[#1a3025]/60">
                         {mapFilter === "friends"
                           ? "Search friends or places"
                           : "Search places, like Market Lane"}
@@ -2031,16 +2033,16 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                     closeSearch();
                     flyToVenue(v);
                   }}
-                  className="flex w-full items-center gap-3 py-[11px] text-left active:bg-neutral-50"
+                  className="flex w-full items-center gap-3 py-[11px] text-left active:bg-[#fdfbf9]"
                 >
-                  <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-neutral-100">
-                    <MapPin size={15} className="text-neutral-400" />
+                  <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#1a3025]/[0.06]">
+                    <MapPin size={15} className="text-[#1a3025]/60" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14.5px] text-neutral-900">
+                    <span className="block truncate text-[14.5px] text-[#1a3025]">
                       {v.name}
                     </span>
-                    <span className="block truncate text-[12.5px] text-neutral-400">
+                    <span className="block truncate text-[12.5px] text-[#1a3025]/60">
                       {sub ||
                         [v.cuisine_bucket, v.suburb]
                           .filter(Boolean)
@@ -2052,7 +2054,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 </button>
               );
               const chip = (text) => (
-                <span className="flex h-6 shrink-0 items-center rounded-full bg-[#e7ede3] px-2.5 text-[11.5px] font-medium text-[#33402c]">
+                <span className="flex h-6 shrink-0 items-center rounded-full bg-[#1a3025]/[0.06] px-2.5 text-[11.5px] font-medium text-[#1a3025]">
                   {text}
                 </span>
               );
@@ -2060,7 +2062,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 <>
                   {friendSection}
                   {searching && (
-                    <p className="pt-4 text-xs text-neutral-400">Searching…</p>
+                    <p className="pt-4 text-xs text-[#1a3025]/60">Searching…</p>
                   )}
                   {sMine.length > 0 && label("In My List · Been")}
                   {sMine.map((v) =>
@@ -2107,20 +2109,20 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                           setAddingId(null);
                         }
                       }}
-                      className="flex w-full items-center gap-3 py-[11px] text-left active:bg-neutral-50 disabled:opacity-60"
+                      className="flex w-full items-center gap-3 py-[11px] text-left active:bg-[#fdfbf9] disabled:opacity-60"
                     >
-                      <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-dashed border-neutral-300 bg-neutral-50">
-                        <Search size={14} className="text-neutral-400" />
+                      <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-dashed border-[#1a3025]/20 bg-[#fdfbf9]">
+                        <Search size={14} className="text-[#1a3025]/60" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14.5px] text-neutral-900">
+                        <span className="block truncate text-[14.5px] text-[#1a3025]">
                           {r.name}
                         </span>
-                        <span className="block truncate text-[12.5px] text-neutral-400">
+                        <span className="block truncate text-[12.5px] text-[#1a3025]/60">
                           {r.address || "From search"}
                         </span>
                       </span>
-                      <span className="flex h-6 shrink-0 items-center gap-1 rounded-full border border-dashed border-[#c7d4c0] px-2.5 text-[11.5px] font-medium text-[#4e5c45]">
+                      <span className="flex h-6 shrink-0 items-center gap-1 rounded-full border border-dashed border-[#1a3025]/20 px-2.5 text-[11.5px] font-medium text-[#1a3025]">
                         {addingId === r.place_id ? (
                           "Adding…"
                         ) : (
@@ -2133,7 +2135,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                     </button>
                   ))}
                   {!searching && nothing && !friendSection && (
-                    <p className="pt-5 text-sm text-neutral-400">
+                    <p className="pt-5 text-sm text-[#1a3025]/60">
                       Nothing found for "{q.trim()}"
                     </p>
                   )}
@@ -2219,11 +2221,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
               onClick={() => setShowFilters(false)}
               className="absolute inset-0 bg-black/30"
             />
-            <div className="absolute left-0 right-0 bottom-0 max-h-[85%] flex flex-col bg-white rounded-t-3xl shadow-2xl">
-              <div className="px-5 pt-3 pb-2 border-b border-neutral-100">
-                <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-200" />
+            <div className="fl-body absolute left-0 right-0 bottom-0 max-h-[85%] flex flex-col bg-[#fdfbf9] text-[#1a3025] rounded-t-[18px] shadow-[0_-10px_40px_rgba(26,48,37,0.25)]">
+              <div className="px-5 pt-3 pb-3 border-b-[1.5px] border-[#1a3025]/[0.12]">
+                <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1a3025]/20" />
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-semibold">Filters</h2>
+                  <h2 className="fl-display text-[22px] font-bold leading-tight">Filters</h2>
                   {activeCount > 0 && (
                     <button
                       type="button"
@@ -2251,8 +2253,8 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                           onClick={() => pickListFilter(l)}
                           className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                             listFilter?.id === l.id
-                              ? "border-[#455d3b] bg-[#edf2eb] text-[#455d3b]"
-                              : "border-neutral-200 bg-white text-neutral-600"
+                              ? "border-[#1a3025] bg-white text-[#1a3025]"
+                              : "border-[#1a3025]/20 bg-white text-[#1a3025]/75"
                           }`}
                         >
                           {l.emoji || "📍"} {l.name}
@@ -2333,7 +2335,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                   </MapFilterGroup>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-sm font-medium text-neutral-800">
+                    <span className="text-sm font-medium text-[#1a3025]">
                       Open now
                     </span>
                     <button
@@ -2342,7 +2344,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                       aria-checked={fOpenNow}
                       onClick={() => setFOpenNow((v) => !v)}
                       className={`relative w-11 h-6 rounded-full transition ${
-                        fOpenNow ? "bg-[#455d3b]" : "bg-neutral-300"
+                        fOpenNow ? "bg-[#1a3025]" : "bg-[#1a3025]/20"
                       }`}
                     >
                       <span
@@ -2358,14 +2360,14 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                       for planning ahead; Open now stays the live shortcut.
                       Both selects set = active; Any on either = off. */}
                   <div className="flex items-center justify-between pt-3">
-                    <span className="text-sm font-medium text-neutral-800">
+                    <span className="text-sm font-medium text-[#1a3025]">
                       Open at
                     </span>
                     <span className="flex items-center gap-1.5">
                       <select
                         value={fOpenDay}
                         onChange={(e) => setFOpenDay(e.target.value)}
-                        className="appearance-none rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-base text-neutral-800 focus:outline-none"
+                        className="appearance-none rounded-full border border-[#1a3025]/20 bg-white px-3 py-1.5 text-base text-[#1a3025] focus:outline-none"
                       >
                         <option value="">Any day</option>
                         {OPEN_AT_DAY_OPTIONS.map((d) => (
@@ -2377,7 +2379,7 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                       <select
                         value={fOpenTime}
                         onChange={(e) => setFOpenTime(e.target.value)}
-                        className="appearance-none rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-base text-neutral-800 focus:outline-none"
+                        className="appearance-none rounded-full border border-[#1a3025]/20 bg-white px-3 py-1.5 text-base text-[#1a3025] focus:outline-none"
                       >
                         <option value="">Any time</option>
                         {OPEN_AT_TIME_OPTIONS.map((t) => (
@@ -2391,11 +2393,11 @@ export function MapScreen({ venues, savedIds, onSave, onUnsave, onHide, onCheckI
                 </div>
               </div>
 
-              <div className="px-5 py-3 border-t border-neutral-100">
+              <div className="px-5 py-3 border-t-[1.5px] border-[#1a3025]/[0.12]">
                 <button
                   type="button"
                   onClick={() => setShowFilters(false)}
-                  className="w-full rounded-2xl bg-[#455d3b] py-3 font-medium text-white"
+                  className="fl-gothic lowercase w-full min-h-[52px] rounded-[13px] bg-[#90f972] text-2xl leading-none text-[#1a3025]"
                 >
                   Show {displayedPlottable.length}{" "}
                   {displayedPlottable.length === 1 ? "place" : "places"}

@@ -143,3 +143,13 @@ body {
 .fl-gothic { font-family: 'League Gothic', sans-serif; font-weight: 400; letter-spacing: 0.01em; }
 .fl-body { font-family: 'Atkinson Hyperlegible', sans-serif; }
 .fl-hand { font-family: 'More Sugar', 'Patrick Hand', cursive; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* MAP CLUSTERS (Dec 17 restyle): a deep green disc with a lime number and a
+   soft lime halo, in place of the plugin's green / yellow / orange. */
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large { background-color: rgba(144, 249, 114, 0.55) !important; }
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div { background-color: #1a3025 !important; color: #90f972 !important; }
+.marker-cluster span { font-family: 'League Spartan', sans-serif; font-weight: 700; font-size: 15px; }

@@ -11,6 +11,7 @@ import {
   Dog,
   Users,
   CalendarCheck,
+  Star,
 } from "lucide-react";
 import {
   getTodayDayKey,
@@ -31,8 +32,8 @@ import { useVenueDetails } from "../lib/venueDetails";
 export function BeenPill({ been, visitCount, onToggle }) {
   const label = visitCount >= 2 ? `Been ×${visitCount}` : "Been";
   const cls = been
-    ? "bg-[#455d3b] text-white"
-    : "bg-black/50 backdrop-blur text-white/85";
+    ? "fl-display bg-[#90f972] font-bold text-[#1a3025]"
+    : "fl-display bg-[#fdfbf9] font-bold text-[#1a3025]";
   const body = been ? (
     <>✓ {label}</>
   ) : (
@@ -168,7 +169,7 @@ export function VenueHeroCarousel({ venue, disableSwipe = false, beenPill = null
   }
   return (
     <div
-      className={`relative overflow-hidden bg-neutral-100 ${className}`}
+      className={`relative overflow-hidden bg-[#1a3025]/[0.06] ${className}`}
       onTouchStart={disableSwipe ? undefined : handleTouchStart}
       onTouchMove={disableSwipe ? undefined : handleTouchMove}
       onTouchEnd={disableSwipe ? undefined : handleTouchEnd}
@@ -187,8 +188,9 @@ export function VenueHeroCarousel({ venue, disableSwipe = false, beenPill = null
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
       <div className="absolute left-4 top-4 flex items-center gap-1.5">
-        <div className="rounded-full bg-black/50 backdrop-blur px-3 py-1 text-xs text-white">
-          ⭐ {venue.rating}
+        <div className="fl-display rounded-full bg-[#fdfbf9] px-3 py-1 text-xs font-bold text-[#1a3025]">
+          <Star size={12} className="-mt-[2px] mr-1 inline text-[#1a3025]" fill="#90f972" />
+          {venue.rating}
         </div>
         {beenPill}
       </div>
@@ -218,8 +220,8 @@ export function VenueHeroCarousel({ venue, disableSwipe = false, beenPill = null
       {/* Google Places ToS — attribution for the currently-shown image. */}
       <PhotoAttribution attribution={attributions[safeIndex]} />
       <div className="absolute bottom-0 left-0 right-0 p-5 text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">
-        <p className="text-sm text-white/80 mb-1">{venue.type}</p>
-        <h2 className="text-[28px] font-semibold leading-tight mb-1">
+        <p className="fl-display mb-1 text-xs font-bold uppercase tracking-[0.1em] text-white">{venue.type}</p>
+        <h2 className="fl-gothic mb-1.5 text-[46px] leading-[0.95]">
           {venue.name}
         </h2>
        <div className="flex items-center gap-2 text-sm text-white/90">
@@ -267,14 +269,15 @@ export function VenueRating({ venue }) {
   const price = formatPriceSymbols(venue);
   if (!venue.rating && !venue.review_count && !price) return null;
   return (
-    <p className="mt-4 text-sm font-medium text-neutral-700">
-      ⭐ {venue.rating || "No rating"}
+    <p className="mt-4 text-[15px] font-bold text-[#1a3025]">
+      <Star size={17} className="-mt-[3px] mr-1 inline text-[#1a3025]" fill="#90f972" />
+      {venue.rating || "No rating"}
       {venue.review_count
         ? ` · ${venue.review_count} ${
             Number(venue.review_count) === 1 ? "review" : "reviews"
           }`
         : ""}
-      {price ? <span className="text-[#2f6f3b]">{` · ${price}`}</span> : ""}
+      {price ? <span className="text-[#1a3025]">{` · ${price}`}</span> : ""}
     </p>
   );
 }
@@ -284,7 +287,7 @@ export function VenueRating({ venue }) {
 export function VenueEditorial({ venue }) {
   const text = (venue.editorial_summary || "").trim();
   if (!text) return null;
-  return <p className="text-sm italic leading-6 text-neutral-600">{text}</p>;
+  return <p className="text-sm italic leading-6 text-[#1a3025]/75">{text}</p>;
 }
 
 // Outlined amenity badges — the experiential attributes only (the mundane ones
@@ -308,9 +311,9 @@ export function VenueAmenities({ venue, max = 6 }) {
       {active.map(({ key, label, Icon }) => (
         <span
           key={key}
-          className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs text-neutral-700"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#1a3025]/20 bg-white px-2.5 py-1 text-xs text-[#1a3025]"
         >
-          <Icon size={13} className="shrink-0 text-[#5a7a4c]" />
+          <Icon size={13} className="shrink-0 text-[#1a3025]" />
           {label}
         </span>
       ))}
@@ -348,15 +351,15 @@ export function VenueReview({ venue }) {
             : text;
         const stars = Number(r.rating);
         return (
-          <div key={i} className="rounded-2xl bg-neutral-50 px-4 py-3">
+          <div key={i} className="rounded-[13px] bg-white px-4 py-3 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             {Number.isFinite(stars) && stars > 0 ? (
               <p className="mb-1 text-xs text-amber-500">
                 {"★".repeat(Math.round(stars))}
               </p>
             ) : null}
-            <p className="text-sm leading-6 text-neutral-600">“{snippet}”</p>
+            <p className="text-sm leading-6 text-[#1a3025]/75">“{snippet}”</p>
             {r.author || r.relative ? (
-              <p className="mt-1 text-xs text-neutral-400">
+              <p className="mt-1 text-xs text-[#1a3025]/60">
                 {r.author}
                 {r.author && r.relative ? " · " : ""}
                 {r.relative}
@@ -369,7 +372,7 @@ export function VenueReview({ venue }) {
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="px-1 text-xs font-medium text-[#455d3b]"
+          className="px-1 text-xs font-medium text-[#1a3025]"
         >
           {expanded
             ? "Show less"
@@ -389,7 +392,7 @@ export function VenueVibes({ venue }) {
       {vibes.map((v) => (
         <span
           key={v}
-          className="rounded-full bg-[#edf2eb] px-2.5 py-1 text-xs font-medium text-[#455d3b] border border-[#c5d4c2]"
+          className="fl-display rounded-full bg-white px-3 pb-[5px] pt-[7px] text-[13px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
         >
           {v}
         </span>
@@ -479,40 +482,40 @@ export function OpeningHours({ venue }) {
   let statusClass;
   if (status.open) {
     statusLabel = `Open · Closes ${minTo12h(status.until)}`;
-    statusClass = "text-[#2f6f3b]";
+    statusClass = "text-[#1a3025]";
   } else if (status.closedToday) {
     statusLabel = "Closed today";
-    statusClass = "text-neutral-500";
+    statusClass = "text-[#1a3025]/75";
   } else if (status.next != null) {
     statusLabel = `Closed · Opens ${minTo12h(status.next)}`;
-    statusClass = "text-neutral-500";
+    statusClass = "text-[#1a3025]/75";
   } else {
     statusLabel = "Closed";
-    statusClass = "text-neutral-500";
+    statusClass = "text-[#1a3025]/75";
   }
 
   return (
-    <div className="mt-3 text-sm text-neutral-600">
+    <div className="mt-3 text-sm text-[#1a3025]/75">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between rounded-2xl bg-neutral-50 px-4 py-3 text-left"
+        className="flex w-full items-center justify-between rounded-[13px] bg-white px-4 py-3 text-left shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
       >
         <span className="flex flex-col">
-          <span className={`font-medium ${statusClass}`}>{statusLabel}</span>
+          <span className={`fl-display text-base font-bold leading-tight ${statusClass}`}>{statusLabel}</span>
           {today.value && (
-            <span className="text-neutral-500">{formatDayValue(today.value)}</span>
+            <span className="text-[#1a3025]/75">{formatDayValue(today.value)}</span>
           )}
         </span>
         <span>{isOpen ? "⌃" : "⌄"}</span>
       </button>
       {isOpen && (
-        <div className="mt-2 rounded-2xl bg-neutral-50 px-4 py-3">
+        <div className="mt-2 rounded-[13px] bg-white px-4 py-3 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
           {days.map((day, i) => (
             <div
               key={day.label}
               className={`flex justify-between py-1 ${
-                i === todayIndex ? "font-medium text-neutral-800" : ""
+                i === todayIndex ? "font-medium text-[#1a3025]" : ""
               }`}
             >
               <span>{day.label}</span>
@@ -531,7 +534,7 @@ export function OpenMapsButton({ url }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-white py-4 font-medium text-neutral-800"
+      className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-[#1a3025]/20 bg-white py-4 font-medium text-[#1a3025]"
     >
       Open in Maps <ExternalLink size={17} />
     </a>
@@ -543,7 +546,7 @@ export function VenueCard({ venue: venueLight, beenPill = null }) {
   // bootstrap only ships light columns now. Body below is unchanged.
   const venue = useVenueDetails(venueLight);
   return (
-    <div className={`overflow-hidden rounded-[2rem] bg-white p-6 shadow-sm border border-neutral-100 ${venueHasHero(venue) ? "pt-0" : ""}`}>
+    <div className={`overflow-hidden rounded-[2rem] bg-white p-6 shadow-sm border border-[#1a3025]/[0.12] ${venueHasHero(venue) ? "pt-0" : ""}`}>
       <VenueHeroCarousel
         venue={venue}
         beenPill={beenPill}
@@ -553,7 +556,7 @@ export function VenueCard({ venue: venueLight, beenPill = null }) {
         <VenueRating venue={venue} />
         <OpeningHours venue={venue} />
         <VenueEditorial venue={venue} />
-        <p className="text-sm leading-6 text-neutral-500">{venue.address}</p>
+        <p className="text-sm leading-6 text-[#1a3025]/75">{venue.address}</p>
         <VenueVibes venue={venue} />
         <VenueAmenities venue={venue} />
         <VenueReview venue={venue} />

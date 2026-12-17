@@ -6,7 +6,7 @@ import { X, Check, ChevronUp, ChevronDown } from "lucide-react";
 export function MapFilterGroup({ title, children }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-2">
+      <p className="fl-display mb-2.5 text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
         {title}
       </p>
       <div className="flex flex-wrap gap-2">{children}</div>
@@ -19,10 +19,10 @@ export function MapFilterChip({ on, label, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`text-sm rounded-full px-3 py-1.5 border transition ${
+      className={`fl-display h-9 rounded-full px-3.5 pt-[3px] text-[15px] font-bold leading-none transition ${
         on
-          ? "bg-[#455d3b] text-white border-[#455d3b]"
-          : "bg-white text-neutral-700 border-neutral-200"
+          ? "bg-[#1a3025] text-[#fdfbf9]"
+          : "bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025]"
       }`}
     >
       {label}
@@ -36,21 +36,21 @@ export function MapFilterChip({ on, label, onClick }) {
 export function MapFilterSection({ title, summary, accent, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-b border-neutral-100">
+    <div className="border-b border-[#1a3025]/[0.12]">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between py-3"
       >
-        <span className="text-sm font-medium text-neutral-800">{title}</span>
+        <span className="fl-display text-base font-bold text-[#1a3025]">{title}</span>
         <span className="flex items-center gap-2">
-          <span className={`text-xs ${accent ? "text-[#455d3b]" : "text-neutral-400"}`}>
+          <span className={`text-xs ${accent ? "text-[#1a3025]" : "text-[#1a3025]/60"}`}>
             {summary}
           </span>
           {open ? (
-            <ChevronUp size={16} className="text-neutral-400" />
+            <ChevronUp size={16} className="text-[#1a3025]/60" />
           ) : (
-            <ChevronDown size={16} className="text-neutral-400" />
+            <ChevronDown size={16} className="text-[#1a3025]/60" />
           )}
         </span>
       </button>
@@ -76,7 +76,7 @@ export function SearchableChips({ options, selected, onToggle, placeholder }) {
               key={o}
               type="button"
               onClick={() => onToggle(o)}
-              className="inline-flex items-center gap-1 text-xs bg-[#edf2eb] text-[#455d3b] rounded-full pl-3 pr-2 py-1"
+              className="inline-flex items-center gap-1 text-xs bg-white text-[#1a3025] rounded-full pl-3 pr-2 py-1"
             >
               {o}
               <X size={12} />
@@ -89,7 +89,7 @@ export function SearchableChips({ options, selected, onToggle, placeholder }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={placeholder}
-        className="w-full mb-3 rounded-xl border border-neutral-200 px-3 py-2 text-base focus:outline-none focus:border-[#455d3b]"
+        className="w-full mb-3 rounded-xl border border-[#1a3025]/20 px-3 py-2 text-base focus:outline-none focus:border-[#1a3025]"
       />
       <div className="flex flex-wrap gap-2">
         {matches.map((o) => (
@@ -101,7 +101,7 @@ export function SearchableChips({ options, selected, onToggle, placeholder }) {
           />
         ))}
         {matches.length === 0 && (
-          <p className="text-sm text-neutral-400 py-1">No matches</p>
+          <p className="text-sm text-[#1a3025]/60 py-1">No matches</p>
         )}
       </div>
     </div>
@@ -136,7 +136,7 @@ export function MapAreaFilter({ areas, selected, onToggle }) {
               key={a.name}
               type="button"
               onClick={() => onToggle(a)}
-              className="inline-flex items-center gap-1 text-xs bg-[#edf2eb] text-[#455d3b] rounded-full pl-3 pr-2 py-1"
+              className="inline-flex items-center gap-1 text-xs bg-white text-[#1a3025] rounded-full pl-3 pr-2 py-1"
             >
               {a.name}
               <X size={12} />
@@ -148,7 +148,7 @@ export function MapAreaFilter({ areas, selected, onToggle }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search suburb"
-        className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-base focus:outline-none focus:border-[#455d3b]"
+        className="w-full rounded-xl border border-[#1a3025]/20 px-3 py-2 text-base focus:outline-none focus:border-[#1a3025]"
       />
       {ql ? (
         <div className="mt-2 flex flex-col">
@@ -157,23 +157,23 @@ export function MapAreaFilter({ areas, selected, onToggle }) {
               key={a.name}
               type="button"
               onClick={() => onToggle(a)}
-              className="flex items-center justify-between py-2 px-2 rounded-lg text-sm hover:bg-neutral-50"
+              className="flex items-center justify-between py-2 px-2 rounded-lg text-sm hover:bg-[#fdfbf9]"
             >
               {a.name}
-              {isOn(a) && <Check size={15} className="text-[#455d3b]" />}
+              {isOn(a) && <Check size={15} className="text-[#1a3025]" />}
             </button>
           ))}
           {searchMatches.length === 0 && (
-            <p className="text-sm text-neutral-400 py-2 px-2">No matches</p>
+            <p className="text-sm text-[#1a3025]/60 py-2 px-2">No matches</p>
           )}
         </div>
       ) : (
         <div className="mt-3">
-          <p className="text-xs font-medium text-neutral-500 mb-1">
+          <p className="text-xs font-medium text-[#1a3025]/75 mb-1">
             Browse by region
           </p>
           {regions.map(([region, list]) => (
-            <div key={region} className="border-t border-neutral-100">
+            <div key={region} className="border-t border-[#1a3025]/[0.12]">
               <button
                 type="button"
                 onClick={() =>
@@ -181,11 +181,11 @@ export function MapAreaFilter({ areas, selected, onToggle }) {
                 }
                 className="w-full flex items-center justify-between py-2.5"
               >
-                <span className="text-sm text-neutral-700">{region}</span>
+                <span className="text-sm text-[#1a3025]">{region}</span>
                 {openRegion === region ? (
-                  <ChevronUp size={15} className="text-neutral-400" />
+                  <ChevronUp size={15} className="text-[#1a3025]/60" />
                 ) : (
-                  <ChevronDown size={15} className="text-neutral-400" />
+                  <ChevronDown size={15} className="text-[#1a3025]/60" />
                 )}
               </button>
               {openRegion === region && (

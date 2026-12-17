@@ -151,8 +151,9 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
 - The night card's reactions, comments and bottom bar are dressed per
   look (`components/CardSocial.js`, one entry per look; a new look adds
   an entry there). Plain wears the app look.
-- Still in the old look (next in line): the map and place card, check-in
-  card, Activity, My Lists, Settings, Find friends, the desktop side rail.
+- Still in the old look (next in line): check-in card, Activity, My Lists,
+  Settings, Find friends, the desktop side rail. The map's Mine / Friends
+  views, search screen and lower filters have the new colours only.
 
 ## Adding a new look (the standard, Dec 17)
 
@@ -228,6 +229,32 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · App restyle, step 3: the map, place card, list and filters
+
+Design chat. Look only: nothing about how the map works changed.
+
+- Map (`MapScreen.js`): All / Mine / Friends, search, zoom, list and filter
+  buttons and the "N places" pill are white with the thin green ring; the
+  chosen one is deep green. Place pins are the emoji on a small off-white
+  disc with a green ring. Clusters are a deep green disc with a lime number
+  (CSS at the end of `styles.css`). Filter count badge is green with a lime
+  number.
+- Map as a list: paper background, square photos, bold names, lime star.
+- Filters (`MapFilters.js` + the sheet in `MapScreen.js`): pink capital
+  headings, outlined pill chips (chosen = deep green), lime "show N places".
+- Place card (`MapVenueSheet.js`, `VenueBits.js`): name in League Gothic,
+  type in capitals, paper pills for rating / been, paper close circle, lime
+  star, white ringed hours box and tags, lime "plan" button.
+- Every old olive and grey in those four files became ink at 100/75/60%.
+  That reaches the Mine / Friends views, the search screen and the lower
+  filters (Open now, cuisine, areas) by colour only; they have not been
+  designed properly yet.
+- `VenueBits.js` is shared, so the swipe deck card and the public place
+  page (/v/) picked up the same hero, pills and hours box.
+- Checked with the build, unit tests and pretend-data screenshots at phone
+  size (All view, zoomed, a place card, list, filters). Not checked: Mine /
+  Friends views, search, the swipe deck, /v/ page, desktop, a real phone.
 
 ### Dec 17, 2026 · Night card: reactions strip, camera in the bar, every photo shows
 

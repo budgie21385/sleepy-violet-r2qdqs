@@ -42,7 +42,7 @@ const HINT_KEY = "flanit_mapcard_swipe_hint"; // localStorage seen-flag
 function miniPinIcon() {
   return L.divIcon({
     className: "",
-    html: '<div style="width:18px;height:18px;border-radius:50%;background:#455d3b;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>',
+    html: '<div style="width:18px;height:18px;border-radius:50%;background:#1a3025;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>',
     iconSize: [18, 18],
     iconAnchor: [9, 9],
   });
@@ -543,7 +543,7 @@ export function MapVenueSheet({
   // the same on-screen placement the old `absolute` had inside the fixed map.
   return createPortal(
     <div
-      className="fixed left-0 right-0 mx-auto max-w-sm bg-white rounded-3xl border border-neutral-100 shadow-2xl flex flex-col"
+      className="fl-body fixed left-0 right-0 mx-auto max-w-sm bg-[#fdfbf9] text-[#1a3025] rounded-3xl border border-[#1a3025]/[0.12] shadow-2xl flex flex-col"
       style={{
         bottom: 80,
         width: "calc(100% - 1.5rem)",
@@ -572,13 +572,13 @@ export function MapVenueSheet({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className={`mt-3.5 mr-4 flex h-9 w-9 shrink-0 items-center justify-center active:scale-90 transition ${
+          className={`mt-3.5 mr-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1a3025] active:scale-90 transition ${
             venueHasHero(venue)
-              ? "text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]"
-              : "text-neutral-500"
+              ? "bg-[#fdfbf9]"
+              : "bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
           }`}
         >
-          <X size={22} strokeWidth={2.2} />
+          <X size={18} strokeWidth={2.4} />
         </button>
       </div>
 
@@ -605,7 +605,7 @@ export function MapVenueSheet({
         <VenueRating venue={venue} />
         <OpeningHours venue={venue} />
         {strip && !strip.none && strip.live && (
-          <div className="w-full flex items-center gap-2.5 rounded-2xl bg-[#edf2eb] border border-[#cdd9c6] px-3 py-2.5">
+          <div className="w-full flex items-center gap-2.5 rounded-[13px] bg-[#90f972] px-3 py-2.5">
             <span className="flex shrink-0">
               {strip.selfFresh && strip.selfProfile && (
                 <FriendAvatar profile={strip.selfProfile} small />
@@ -626,7 +626,7 @@ export function MapVenueSheet({
               onClick={openStripThread}
               className="flex-1 min-w-0 flex items-center gap-2 text-left active:scale-[0.99] transition"
             >
-              <p className="flex-1 min-w-0 text-sm text-[#2f3f29] truncate">
+              <p className="flex-1 min-w-0 text-sm text-[#1a3025] truncate">
                 <strong className="font-medium">
                   {strip.selfFresh
                     ? strip.liveCount === 1
@@ -641,7 +641,7 @@ export function MapVenueSheet({
                 here · {timeAgoShort(strip.live.created_at)}
                 {strip.live.label ? ` · ${strip.live.label}` : ""}
               </p>
-              <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-[#455d3b]">
+              <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-[#1a3025]">
                 <MessageCircle size={14} />
                 {strip.commentCount > 0 ? strip.commentCount : ""}
               </span>
@@ -649,7 +649,7 @@ export function MapVenueSheet({
           </div>
         )}
         {strip && !strip.none && !strip.live && (
-          <div className="w-full flex items-center gap-2.5 rounded-2xl border border-neutral-200 px-3 py-2.5">
+          <div className="w-full flex items-center gap-2.5 rounded-[13px] bg-white px-3 py-2.5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             <button
               type="button"
               aria-label="View profile"
@@ -669,7 +669,7 @@ export function MapVenueSheet({
               onClick={openStripThread}
               className="flex-1 min-w-0 flex items-center gap-2 text-left active:scale-[0.99] transition"
             >
-              <p className="flex-1 min-w-0 text-sm text-neutral-600 truncate">
+              <p className="flex-1 min-w-0 text-sm text-[#1a3025]/75 truncate">
                 {strip.memoryHasSelf
                   ? strip.memoryCount === 1
                     ? "You've been here"
@@ -678,12 +678,12 @@ export function MapVenueSheet({
                   ? `${strip.memory[0]?.display_name || "A friend"} has been here`
                   : `${strip.memoryCount} friends have been here`}
               </p>
-              <ChevronRight size={14} className="shrink-0 text-neutral-400" />
+              <ChevronRight size={14} className="shrink-0 text-[#1a3025]/60" />
             </button>
           </div>
         )}
         <VenueEditorial venue={venue} />
-        <p className="text-sm leading-6 text-neutral-500">{venue.address}</p>
+        <p className="text-sm leading-6 text-[#1a3025]/75">{venue.address}</p>
         <VenueVibes venue={venue} />
         <VenueAmenities venue={venue} />
         <VenueReview venue={venue} />
@@ -698,7 +698,7 @@ export function MapVenueSheet({
               type="button"
               aria-label="Open the map"
               onClick={() => setMapFull(true)}
-              className="relative mb-3 block h-32 w-full overflow-hidden rounded-2xl border border-neutral-100 active:scale-[0.99] transition"
+              className="relative mb-3 block h-32 w-full overflow-hidden rounded-2xl border border-[#1a3025]/[0.12] active:scale-[0.99] transition"
             >
               <MapContainer
                 center={[Number(venue.latitude), Number(venue.longitude)]}
@@ -718,7 +718,7 @@ export function MapVenueSheet({
                   icon={miniPinIcon()}
                 />
               </MapContainer>
-              <span className="absolute bottom-2 right-2 z-[400] flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-neutral-600 shadow">
+              <span className="absolute bottom-2 right-2 z-[400] flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#1a3025]/75 shadow">
                 <Maximize2 size={13} />
               </span>
             </button>
@@ -736,11 +736,11 @@ export function MapVenueSheet({
         </div>
       )}
 
-      <div className="p-4 pt-3 border-t border-neutral-100 bg-white rounded-b-3xl">
+      <div className="p-4 pt-3 border-t-[1.5px] border-[#1a3025]/[0.12] bg-[#fdfbf9] rounded-b-3xl">
         {/* Post-save snackbar (Oct 12): the list door for a few seconds,
             then gone — ignoring it costs nothing. */}
         {savedSnack && (
-          <div className="mb-2.5 flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2">
+          <div className="mb-2.5 flex items-center gap-2 rounded-full bg-[#1a3025] px-4 py-2">
             <span className="flex-1 text-xs text-white">Saved ✓</span>
             <button
               type="button"
@@ -759,7 +759,7 @@ export function MapVenueSheet({
             type="button"
             onClick={() => setMapMenuOpen(true)}
             aria-label="More options"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 active:scale-95 transition"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[#1a3025]/75 hover:bg-[#1a3025]/[0.06] active:scale-95 transition"
           >
             <MoreVertical size={20} />
           </button>
@@ -788,10 +788,10 @@ export function MapVenueSheet({
                 }
                 setPlanOpen(true);
               }}
-              className={`flex-1 mx-1 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-medium active:scale-95 transition ${
+              className={`fl-gothic lowercase flex-1 mx-1 flex h-[46px] items-center justify-center gap-2 rounded-[13px] text-2xl leading-none text-[#1a3025] active:scale-95 transition ${
                 checkedIn
-                  ? "bg-[#edf2eb] text-[#455d3b]"
-                  : "bg-[#455d3b] text-white"
+                  ? "bg-white shadow-[inset_0_0_0_1.5px_#1a3025]"
+                  : "bg-[#90f972]"
               }`}
             >
               {checkedIn ? <MessageCircle size={15} /> : <CalendarDays size={15} />}
@@ -802,11 +802,11 @@ export function MapVenueSheet({
             type="button"
             onClick={userId ? openShareSheet : handleShare}
             aria-label="Share"
-            className="relative flex h-11 w-11 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100 active:scale-95 transition"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-[#1a3025]/75 hover:bg-[#1a3025]/[0.06] active:scale-95 transition"
           >
             <Send size={20} />
             {copied && (
-              <span className="absolute bottom-full mb-1 whitespace-nowrap rounded-full bg-neutral-900 px-2 py-1 text-[10px] font-medium text-white">
+              <span className="absolute bottom-full mb-1 whitespace-nowrap rounded-full bg-[#1a3025] px-2 py-1 text-[10px] font-medium text-white">
                 Link copied
               </span>
             )}
@@ -821,12 +821,12 @@ export function MapVenueSheet({
             onMouseUp={bookmarkHoldEnd}
             onMouseLeave={bookmarkHoldEnd}
             aria-label={bookmarkFilled ? "Manage saves and lists" : "Save"}
-            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-neutral-100 active:scale-95 transition"
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[#1a3025]/[0.06] active:scale-95 transition"
           >
             <Bookmark
               size={20}
-              fill={bookmarkFilled ? "#455d3b" : "none"}
-              className={bookmarkFilled ? "text-[#455d3b]" : "text-neutral-600"}
+              fill={bookmarkFilled ? "#1a3025" : "none"}
+              className={bookmarkFilled ? "text-[#1a3025]" : "text-[#1a3025]/75"}
             />
           </button>
           {mapMenuOpen && (
@@ -835,7 +835,7 @@ export function MapVenueSheet({
                 className="fixed inset-0 z-[3400]"
                 onClick={() => setMapMenuOpen(false)}
               />
-              <div className="absolute bottom-full left-0 mb-2 bg-white border border-neutral-200 rounded-xl shadow-lg z-[3500] overflow-hidden">
+              <div className="absolute bottom-full left-0 mb-2 bg-white border border-[#1a3025]/20 rounded-xl shadow-lg z-[3500] overflow-hidden">
                 <button
                   type="button"
                   onClick={() => {
@@ -843,7 +843,7 @@ export function MapVenueSheet({
                     setMapMenuOpen(false);
                     onClose();
                   }}
-                  className="block px-5 py-3 text-red-700 font-medium hover:bg-neutral-50 whitespace-nowrap text-left"
+                  className="block px-5 py-3 text-red-700 font-medium hover:bg-[#fdfbf9] whitespace-nowrap text-left"
                 >
                   Don't show this again
                 </button>
@@ -864,26 +864,26 @@ export function MapVenueSheet({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-4 pb-2">
-              <p className="text-sm font-semibold text-neutral-900">
+              <p className="text-sm font-semibold text-[#1a3025]">
                 Share {venue.name}
               </p>
               <button
                 type="button"
                 onClick={() => setShareOpen(false)}
                 aria-label="Close"
-                className="p-1 text-neutral-400"
+                className="p-1 text-[#1a3025]/60"
               >
                 <X size={18} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-3">
               {shareFriends === null && (
-                <p className="py-2 text-xs text-neutral-400">
+                <p className="py-2 text-xs text-[#1a3025]/60">
                   Loading friends…
                 </p>
               )}
               {shareFriends !== null && shareFriends.length === 0 && (
-                <p className="py-2 text-xs text-neutral-400">
+                <p className="py-2 text-xs text-[#1a3025]/60">
                   No friends on Flanit yet — share the link instead.
                 </p>
               )}
@@ -894,7 +894,7 @@ export function MapVenueSheet({
                     className="flex items-center gap-3 rounded-xl px-1 py-2"
                   >
                     <FriendAvatar profile={f} small />
-                    <span className="flex-1 min-w-0 truncate text-sm text-neutral-900">
+                    <span className="flex-1 min-w-0 truncate text-sm text-[#1a3025]">
                       {f.display_name || "Someone"}
                     </span>
                     <button
@@ -903,8 +903,8 @@ export function MapVenueSheet({
                       onClick={() => sendVenueShare(f.id)}
                       className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium active:scale-95 transition disabled:opacity-50 ${
                         shareSent[f.id] === "sent"
-                          ? "bg-[#edf2eb] border border-[#cdd9c6] text-[#455d3b]"
-                          : "bg-[#455d3b] text-white"
+                          ? "bg-white border border-[#1a3025]/20 text-[#1a3025]"
+                          : "bg-[#1a3025] text-white"
                       }`}
                     >
                       {shareSent[f.id] === "sent"
@@ -919,14 +919,14 @@ export function MapVenueSheet({
                 ))}
               </div>
             </div>
-            <div className="border-t border-neutral-100 px-5 py-3">
+            <div className="border-t border-[#1a3025]/[0.12] px-5 py-3">
               <button
                 type="button"
                 onClick={() => {
                   setShareOpen(false);
                   handleShare();
                 }}
-                className="w-full rounded-full border border-neutral-200 py-2.5 text-sm font-medium text-neutral-700 active:scale-[0.99] transition"
+                className="w-full rounded-full border border-[#1a3025]/20 py-2.5 text-sm font-medium text-[#1a3025] active:scale-[0.99] transition"
               >
                 Share elsewhere
               </button>
@@ -968,23 +968,23 @@ export function MapVenueSheet({
             type="button"
             aria-label="Close map"
             onClick={() => setMapFull(false)}
-            className="absolute top-4 right-4 z-[1000] flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-700 shadow-md active:scale-95 transition"
+            className="absolute top-4 right-4 z-[1000] flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-md active:scale-95 transition"
           >
             <X size={18} />
           </button>
           <div className="absolute bottom-6 left-0 right-0 z-[1000] px-5">
             <div className="mx-auto max-w-sm rounded-2xl bg-white p-3 shadow-lg">
-              <p className="truncate text-sm font-semibold text-neutral-900">
+              <p className="truncate text-sm font-semibold text-[#1a3025]">
                 {venue.name}
               </p>
-              <p className="truncate text-xs text-neutral-500">
+              <p className="truncate text-xs text-[#1a3025]/75">
                 {venue.address}
               </p>
               <a
                 href={getMapsUrl(venue)}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 block rounded-full border border-[#455d3b] py-2 text-center text-xs font-medium text-[#455d3b]"
+                className="mt-2 block rounded-full border border-[#1a3025] py-2 text-center text-xs font-medium text-[#1a3025]"
               >
                 Open in Maps
               </a>
@@ -1007,7 +1007,7 @@ export function MapVenueSheet({
             className="absolute left-0 right-0 bottom-0 mx-auto max-w-md rounded-t-3xl bg-white px-5 pt-3 shadow-2xl"
             style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}
           >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-200" />
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1a3025]/[0.12]" />
             <h2 className="mb-3 text-base font-semibold">When?</h2>
             {[
               {
@@ -1036,16 +1036,16 @@ export function MapVenueSheet({
                   setPlanOpen(false);
                   onCheckIn(venue, null, opt.key);
                 }}
-                className="mb-2 flex w-full items-center gap-3 rounded-2xl border border-neutral-100 bg-white px-4 py-3 text-left active:scale-[0.99] transition"
+                className="mb-2 flex w-full items-center gap-3 rounded-2xl border border-[#1a3025]/[0.12] bg-white px-4 py-3 text-left active:scale-[0.99] transition"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f5f1ea] text-neutral-500">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025]/75">
                   {opt.icon}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-neutral-900">
+                  <span className="block text-sm font-medium text-[#1a3025]">
                     {opt.label}
                   </span>
-                  <span className="block text-[11px] text-neutral-500">
+                  <span className="block text-[11px] text-[#1a3025]/75">
                     {opt.sub}
                   </span>
                 </span>
