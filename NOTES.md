@@ -226,6 +226,15 @@ The steps, in order:
 
 ## Log
 
+### Dec 17, 2026 · Your profile: no "Account / Profile" title
+
+- Mark: "do we need the words account and profile up the top of the
+  profile?" No: the tab bar already says Profile. Removed both. The cog
+  stays top right, the photo sits just below it ("a bit more space at the
+  header"), and the @handle is now the big headline under the photo, like
+  the name on a friend's profile (it steps down in size for long handles;
+  with no handle the name is the headline). `App.js` ProfileTab only.
+
 ### Dec 17, 2026 · Magazine look v1 + looks now plug in
 
 - **Magazine** (Mark's yes on the canvas, option B). Cog → Look now has

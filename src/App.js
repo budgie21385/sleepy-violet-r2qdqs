@@ -6490,6 +6490,10 @@ function ProfileTab({
 
   const email = session?.user?.email || "";
   const initial = (trimmedDisplay || email || "?").charAt(0).toUpperCase();
+  // The profile's headline (Dec 17): the @handle, else the name.
+  const headline = profile?.username
+    ? `@${profile.username}`
+    : profile?.display_name || "";
   const tierLabel = {
     active: "Member",
     micro_influencer: "Micro Influencer",
@@ -6600,13 +6604,11 @@ function ProfileTab({
         />
       )}
       <div className="fl-body w-full max-w-sm text-[#1a3025]">
-        <div className="mb-3 flex items-start justify-between">
-          <div>
-            <p className="mb-1 text-[13px] text-[#1a3025]/75">Account</p>
-            <h1 className="fl-display text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
-              Profile
-            </h1>
-          </div>
+        {/* NO TITLE (Mark, Dec 17: "do we need the words account and
+            profile up the top?"): the tab bar already says Profile, so the
+            page opens on the photo and the @handle is the headline, like a
+            friend's profile. The cog keeps its top-right corner. */}
+        <div className="mb-1 flex justify-end">
           {/* THE COG (Oct 11, profile doctrine): identity on the face,
               maintenance behind the gear. */}
           <button
@@ -6713,13 +6715,22 @@ function ProfileTab({
           {/* Identity, not account plumbing (Oct 11, Mark: "shows my email
               and not my username") — @handle + name; the email lives with
               the rest of the maintenance behind the cog. */}
-          {profile?.username && (
-            <p className="fl-display mt-4 text-[22px] font-bold leading-tight text-[#1a3025]">
-              @{profile.username}
-            </p>
+          {(profile?.username || profile?.display_name) && (
+            <h1
+              className={`fl-display mt-[22px] break-words font-black leading-[0.9] tracking-[-0.03em] text-[#1a3025] ${
+                // Long handles step down so they stay on one line at 390px.
+                headline.length <= 10
+                  ? "text-[44px]"
+                  : headline.length <= 14
+                  ? "text-[34px]"
+                  : "text-[26px]"
+              }`}
+            >
+              {headline}
+            </h1>
           )}
-          {profile?.display_name && (
-            <p className={`text-sm text-[#1a3025]/75 ${profile?.username ? "" : "mt-4"}`}>
+          {profile?.username && profile?.display_name && (
+            <p className="mt-0.5 text-sm text-[#1a3025]/75">
               {profile.display_name}
             </p>
           )}
