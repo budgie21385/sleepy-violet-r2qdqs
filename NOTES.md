@@ -149,6 +149,15 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · My Lists: Saved privacy, new lists visible
+
+- Saved's detail page gets the ⋯ menu other lists have: "Make private" /
+  "Let friends see this list" (writes `profiles.saved_public`; before the
+  Dec 17 SQL runs it says "This needs the database update first"). The
+  index row says "· friends can see" or "· private".
+- New lists are created with `is_public: true` (visible to friends by
+  default, Mark Dec 17). Existing lists get switched on by the SQL.
+
 ### Dec 17, 2026 · A friend's profile: Top friends, lists, the nights list
 
 - `ProfileLookupScreen` (friends): the live banner, Events grid, Also been

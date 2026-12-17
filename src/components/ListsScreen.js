@@ -15,6 +15,7 @@ import { FriendAvatar } from "./FriendAvatar";
 import { MapVenueSheet } from "./MapVenueSheet";
 import { SPOT_CATEGORIES } from "./SpotSheet";
 import { VenueHistory } from "./VenueHistory";
+import { needsLooksSql } from "../lib/looks";
 
 function Thumb({ v }) {
   const raw = v.primary_image || null;
@@ -89,6 +90,11 @@ export function ListsScreen({
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  // SAVED is visible to friends by default (Dec 17, Mark); the owner can make
+  // it private from its own ⋯ menu, like any list. null = unknown (the
+  // column arrives with sql/2026-12-17_profile-lists-and-spots.sql).
+  const [savedPublic, setSavedPublic] = useState(null);
+  const [savedMenuOpen, setSavedMenuOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [renameDraft, setRenameDraft] = useState("");
   // STICKER (Oct 12, Mark: "a sticker with a border as the list display
@@ -211,6 +217,42 @@ export function ListsScreen({
     };
   }, [userId]);
 
+  useEffect(() => {
+    if (!userId) return undefined;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("saved_public")
+        .eq("id", userId)
+        .maybeSingle();
+      if (!cancelled) setSavedPublic(error || !data ? null : data.saved_public !== false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+  async function toggleSavedPublic() {
+    const next = !(savedPublic ?? true);
+    const { data: rows, error } = await supabase
+      .from("profiles")
+      .update({ saved_public: next })
+      .eq("id", userId)
+      .select("id");
+    setSavedMenuOpen(false);
+    if (error || !rows || rows.length === 0) {
+      console.error("Saved privacy change failed:", error);
+      showToast?.(
+        needsLooksSql(error) || /saved_public/.test(error?.message || "")
+          ? "This needs the database update first"
+          : "Couldn't change that"
+      );
+      return;
+    }
+    setSavedPublic(next);
+    showToast?.(next ? "Friends can see your Saved" : "Saved is private");
+  }
+
   // Own + saved spots for the Spots system list.
   useEffect(() => {
     if (!userId) return;
@@ -303,7 +345,8 @@ export function ListsScreen({
     if (!name) return;
     const { error } = await supabase
       .from("venue_lists")
-      .insert({ owner_id: userId, name });
+      // Visible to friends by default (Dec 17, Mark); ⋯ → Make private.
+      .insert({ owner_id: userId, name, is_public: true });
     if (error) {
       console.error("List create failed:", error);
       showToast?.("Couldn't create the list");
@@ -645,6 +688,11 @@ export function ListsScreen({
                       : `${l.rows.length} place${
                           l.rows.length === 1 ? "" : "s"
                         }`}
+                    {key === "saved" && savedPublic !== null
+                      ? savedPublic
+                        ? " · friends can see"
+                        : " · private"
+                      : ""}
                   </span>
                 </span>
                 <span className="text-lg leading-none text-neutral-300">
@@ -1029,12 +1077,37 @@ export function ListsScreen({
 
         {active && (
           <>
-            <h1 className="mb-4 text-2xl font-semibold tracking-tight">
-              {active.emoji} {active.name}{" "}
-              <span className="text-sm font-normal text-neutral-400">
-                · {active.rows.length}
-              </span>
-            </h1>
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {active.emoji} {active.name}{" "}
+                <span className="text-sm font-normal text-neutral-400">
+                  · {active.rows.length}
+                </span>
+              </h1>
+              {list === "saved" && (
+                <button
+                  type="button"
+                  aria-label="Saved options"
+                  onClick={() => setSavedMenuOpen((v) => !v)}
+                  className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white border border-neutral-100 text-neutral-500 shadow-sm"
+                >
+                  ⋯
+                </button>
+              )}
+            </div>
+            {list === "saved" && savedMenuOpen && (
+              <div className="mb-3 overflow-hidden rounded-2xl border border-neutral-100 bg-white shadow-sm">
+                <button
+                  type="button"
+                  onClick={toggleSavedPublic}
+                  className="block w-full px-4 py-3 text-left text-sm text-neutral-800 active:bg-neutral-50"
+                >
+                  {savedPublic === false
+                    ? "Let friends see this list"
+                    : "Make private"}
+                </button>
+              </div>
+            )}
             {actionPills(
               { id: list, name: active.name, emoji: active.emoji },
               active.rows.map((v) => v.id)
