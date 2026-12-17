@@ -149,6 +149,26 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · Profile: Coming up, then everything you've done (your profile)
+
+- Your profile no longer has the Now / Next / Been tabs. New
+  `src/components/ProfileNights.js`: Coming up on top (your plans + nights
+  you've accepted, plus still-deciding / decided sessions, as before), then
+  every night you've done, newest first, 20 at a time as you scroll
+  (IntersectionObserver, "Load more" fallback), month names as the only
+  markers. A night that's on now is first, stamped ON NOW, no month above
+  it. Darkroom nights show as the cream card with a mini collage of up to
+  4 prints; Plain nights with photos or a title get a card with 3 photos;
+  quiet check-ins are a small row. Tapping opens the same check-in card.
+  Legs fold into their night; a night you joined or were tagged onto shows
+  once.
+- Lists + friends are two small buttons under your name ("Lists · N saved",
+  "N friends"); the big My Lists card is gone. Top friends unchanged.
+- `src/lib/profileNights.js` (+7 tests): month labels, month markers,
+  merging/de-duping nights, card kind, a friend's Coming up rule.
+- `NightsTimeline.js` is no longer used (kept for now). The BeenScreen
+  "See all" door went with it (the list is endless now).
+
 ### Dec 17, 2026 · Profile redesign: the database change (SQL only)
 
 - Mark's profile decisions (Dec 17, design canvas, "Profile" row): one

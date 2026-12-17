@@ -62,7 +62,7 @@ import { AddHostFriendCard } from "./components/AddHostFriendCard";
 import { ActivityDrawer } from "./components/ActivityDrawer";
 import { FriendAvatar } from "./components/FriendAvatar";
 import { TopFriends } from "./components/TopFriends";
-import { NightsTimeline } from "./components/NightsTimeline";
+import { ProfileNights } from "./components/ProfileNights";
 import { ListsScreen } from "./components/ListsScreen";
 import { CheckinThreadSheet } from "./components/CheckinThreadSheet";
 import { CheckinSheet } from "./components/CheckinSheet";
@@ -6630,6 +6630,26 @@ function ProfileTab({
               {tierLabel}
             </span>
           )}
+          {/* LISTS + FRIENDS as two small buttons (Dec 17, Mark's profile
+              redesign): lists are a tool, the nights are the story, so the
+              big My Lists card moved up into a button. */}
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowMyList(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[#455d3b] bg-white px-3.5 text-[13px] font-semibold text-[#455d3b] active:scale-95 transition"
+            >
+              <Heart size={14} />
+              Lists · {savedIds?.size || 0} saved
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowFriends(true)}
+              className="inline-flex h-9 items-center rounded-full border border-[#e5e0d6] bg-white px-3.5 text-[13px] font-medium text-neutral-700 active:scale-95 transition"
+            >
+              {friendCount ?? 0} friend{friendCount === 1 ? "" : "s"}
+            </button>
+          </div>
         </div>
 
         {/* TOP FRIENDS (Oct 11, profile doctrine) — public shelf, up to 4,
@@ -6644,32 +6664,14 @@ function ProfileTab({
           requestCount={requestCount}
         />
 
-        <button
-          type="button"
-          onClick={() => setShowMyList(true)}
-          className="w-full rounded-3xl bg-white p-4 shadow-sm border border-neutral-100 flex items-center gap-3 text-left mb-3 hover:bg-neutral-50 active:scale-[0.99] transition"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#455d3b]/10 text-[#455d3b]">
-            <Heart size={18} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-medium">My Lists</p>
-            <p className="text-xs text-neutral-500">
-              {savedIds?.size || 0} saved
-            </p>
-          </div>
-          <span className="text-neutral-400 text-lg leading-none">›</span>
-        </button>
-
-        {/* THE TIMELINE (Oct 11, profile doctrine): Now / Next / Been —
-            the person's nights in three tenses. Replaces the Been card
-            and the retired Events tab's lists; active sessions ride Next
-            as dashed deciding rows. */}
-        <NightsTimeline
-          userId={session?.user?.id}
+        {/* THE NIGHTS (Dec 17, Mark): Coming up on top, then everything
+            you've done, endless scroll, month names as the only markers.
+            Replaces the Now / Next / Been toggle (NightsTimeline). */}
+        <ProfileNights
+          subjectId={session?.user?.id}
+          viewerId={session?.user?.id}
           onOpenThread={onOpenThread}
           onOpenSession={onOpenSession}
-          onSeeAllBeen={() => setShowBeen(true)}
           refreshSignal={beenRefresh}
         />
       </div>

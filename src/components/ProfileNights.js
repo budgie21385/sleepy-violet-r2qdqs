@@ -1,0 +1,725 @@
+// PROFILE NIGHTS (Dec 17, 2026, Mark's design-canvas "Profile" row). Replaces
+// the Now / Next / Been toggle (NightsTimeline) with ONE scrolling list:
+//   Coming up  - on top (own: your plans + still-deciding sessions;
+//                a friend's: only nights you're invited to or that they've
+//                put on the map for friends)
+//   then everything they've done, newest first, loading more as you scroll,
+//   month names as the only markers. A night that's on right now is simply
+//   first. No "Been" label, no "See all".
+// Each night shows in its own look: Darkroom (cream, prints, marker) or
+// Plain (photos / title) or a quiet row. Tapping opens the same check-in
+// card as everywhere else.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { supabase } from "../supabaseClient";
+import { nightTense } from "../lib/checkins";
+import { normalizeLook, darkroomStamp, printTilt } from "../lib/looks";
+import {
+  withMonthBreaks,
+  collapseNights,
+  nightCardKind,
+  visibleComingUp,
+} from "../lib/profileNights";
+
+const PAGE = 20;
+const BUCKET = "checkin-photos";
+const PREVIEW = 4; // photos signed per night for the card
+
+function dayLabel(ts, withTime) {
+  const d = new Date(ts);
+  const day = d.toLocaleDateString("en-AU", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  if (!withTime) return day;
+  const t = d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+  return `${day} · ${t}`;
+}
+
+// Venue, owner name, look and preview photos for a batch of night rows.
+async function decorate(rows, subjectId, subjectName) {
+  if (rows.length === 0) return [];
+  const vids = Array.from(new Set(rows.map((r) => r.venue_id).filter(Boolean)));
+  const ownerIds = Array.from(
+    new Set(rows.map((r) => r.user_id).filter((id) => id && id !== subjectId))
+  );
+  const rootIds = Array.from(new Set(rows.map((r) => r.rootId || r.id)));
+  const actIds = Array.from(new Set([...rows.map((r) => r.id), ...rootIds]));
+  const [vRes, pRes, lookRes, phRes] = await Promise.all([
+    vids.length
+      ? supabase.from("venues").select("*").in("id", vids)
+      : Promise.resolve({ data: [] }),
+    ownerIds.length
+      ? supabase.from("profiles").select("id, display_name").in("id", ownerIds)
+      : Promise.resolve({ data: [] }),
+    // Separate + error-tolerant (the look columns may not exist yet).
+    supabase.from("activities").select("id, look, tagline").in("id", rootIds),
+    supabase
+      .from("activity_photos")
+      .select("id, activity_id, web_path, kind, caption, created_at")
+      .in("activity_id", actIds)
+      .order("created_at", { ascending: true }),
+  ]);
+  const vById = Object.fromEntries((vRes.data || []).map((v) => [v.id, v]));
+  const pById = Object.fromEntries((pRes.data || []).map((p) => [p.id, p]));
+  const lookById = lookRes.error
+    ? {}
+    : Object.fromEntries((lookRes.data || []).map((a) => [a.id, a]));
+  // Group photos by night (a row's own id or its root).
+  const nightOf = {};
+  rows.forEach((r) => {
+    nightOf[r.id] = r.rootId || r.id;
+    nightOf[r.rootId || r.id] = r.rootId || r.id;
+  });
+  const photosByNight = {};
+  (phRes.data || []).forEach((p) => {
+    const k = nightOf[p.activity_id];
+    if (k == null) return;
+    (photosByNight[k] = photosByNight[k] || []).push(p);
+  });
+  // Sign only the preview photos.
+  const toSign = [];
+  Object.values(photosByNight).forEach((list) =>
+    list.slice(0, PREVIEW).forEach((p) => toSign.push(p.web_path))
+  );
+  let urlByPath = new Map();
+  if (toSign.length) {
+    const { data: signed } = await supabase.storage
+      .from(BUCKET)
+      .createSignedUrls(toSign, 60 * 60);
+    urlByPath = new Map(
+      (signed || []).filter((s) => s.signedUrl).map((s) => [s.path, s.signedUrl])
+    );
+  }
+  return rows.map((r) => {
+    const k = r.rootId || r.id;
+    const all = photosByNight[k] || [];
+    const lk = lookById[k] || {};
+    return {
+      ...r,
+      venue: r.venue_id ? vById[r.venue_id] || null : null,
+      ownerName:
+        r.user_id === subjectId
+          ? subjectName
+          : pById[r.user_id]?.display_name || "A friend",
+      look: normalizeLook(lk.look),
+      tagline: lk.tagline || null,
+      photoCount: all.length,
+      previews: all
+        .slice(0, PREVIEW)
+        .map((p) => ({ ...p, url: urlByPath.get(p.web_path) || null }))
+        .filter((p) => p.url),
+    };
+  });
+}
+
+// ── cards ───────────────────────────────────────────────────────────────
+
+function Strip() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-y-0 left-0 w-3"
+      style={{
+        background:
+          "radial-gradient(circle, #f4f1ea 0 2.5px, transparent 3px) 50% 30px / 12px 120px repeat-y, #d4462c",
+      }}
+    />
+  );
+}
+
+const MINI_SPOTS = [
+  [0, 6, 132, 118, 0],
+  [124, 0, 104, 92, 1],
+  [200, 10, 96, 104, 2],
+  [110, 88, 110, 80, 3],
+];
+
+function DarkroomTile({ n, onOpen }) {
+  const tense = nightTense(n.created_at);
+  const stamp = darkroomStamp(tense, n.created_at);
+  const place = n.venue?.name ? n.venue.name.toUpperCase() : "";
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="dr-paper relative block w-full overflow-hidden rounded-[18px] border border-[#e3dccf] py-3 pl-6 pr-4 text-left active:scale-[0.99] transition"
+    >
+      <Strip />
+      <div className="flex items-start justify-between gap-2">
+        <p className="dr-marker min-w-0 origin-left -rotate-2 text-[26px] leading-none text-[#111] break-words">
+          {n.label || n.venue?.name || "Somewhere"}
+        </p>
+        {stamp.kind === "stamp" ? (
+          <span className="dr-marker dr-stamp shrink-0 rotate-6 px-1.5 text-[11px] leading-snug">
+            ON NOW
+          </span>
+        ) : stamp.kind === "tape" ? (
+          <span className="dr-mono dr-tape shrink-0 rotate-3 px-1.5 py-0.5 text-[10px] font-bold">
+            {stamp.text}
+          </span>
+        ) : null}
+      </div>
+      {place && n.label && (
+        <p className="dr-mono mt-1.5 text-[10px] tracking-[0.08em] text-[#4a4a4a]">
+          {place}
+          {n.ownerName && n.ownerName !== "You" && n.isOthers ? ` · ${n.ownerName.toUpperCase()}'S` : ""}
+        </p>
+      )}
+      {n.tagline && (
+        <p className="dr-hand text-[19px] leading-tight text-[#3a3a3a] line-clamp-2">
+          {n.tagline}
+        </p>
+      )}
+      {n.previews.length > 0 && (
+        <span className="relative mx-auto mt-3 block" style={{ width: 300, height: 190 }}>
+          {n.previews.map((p, i) => {
+            const [x, y, w, h, t] = MINI_SPOTS[i];
+            return (
+              <span
+                key={p.id}
+                className="dr-print absolute"
+                style={{
+                  left: x,
+                  top: y,
+                  padding: "4px 4px 9px",
+                  transform: `rotate(${printTilt(t)}deg)`,
+                  zIndex: i + 1,
+                }}
+              >
+                <img
+                  src={p.url}
+                  alt=""
+                  className="dr-photo block object-cover"
+                  style={{ width: w, height: h }}
+                />
+              </span>
+            );
+          })}
+          {n.photoCount > n.previews.length && (
+            <span className="dr-marker absolute bottom-0 right-1 z-10 -rotate-3 text-lg text-[#111]">
+              +{n.photoCount - n.previews.length}
+            </span>
+          )}
+        </span>
+      )}
+      {n.photoCount > 0 && (
+        <p className="mt-2 text-xs text-[#6b665e]">
+          {n.photoCount} photo{n.photoCount === 1 ? "" : "s"}
+        </p>
+      )}
+    </button>
+  );
+}
+
+function AlbumTile({ n, onOpen, live }) {
+  const thumbs = n.previews.slice(0, 3);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="block w-full rounded-[18px] border border-[#efe8dc] bg-white p-3.5 text-left active:scale-[0.99] transition"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-[15px] font-semibold text-neutral-900">
+          {n.label || n.venue?.name || "Somewhere"}
+          {n.isOthers && (
+            <span className="font-normal text-neutral-400"> · {n.ownerName}'s</span>
+          )}
+        </p>
+        {live && (
+          <span className="shrink-0 rounded-full bg-[#edf2eb] px-2 py-0.5 text-[11px] font-medium text-[#455d3b]">
+            ● on now
+          </span>
+        )}
+      </div>
+      <p className="mt-0.5 truncate text-xs text-neutral-500">
+        {dayLabel(n.created_at)}
+        {n.label && n.venue?.name ? ` · ${n.venue.name}` : ""}
+      </p>
+      {thumbs.length > 0 && (
+        <span className="mt-2.5 grid grid-cols-3 gap-1">
+          {thumbs.map((p) => (
+            <img
+              key={p.id}
+              src={p.url}
+              alt=""
+              className="h-24 w-full rounded-lg object-cover"
+            />
+          ))}
+        </span>
+      )}
+      {n.photoCount > 0 && (
+        <p className="mt-2 text-xs text-neutral-500">
+          {n.photoCount} photo{n.photoCount === 1 ? "" : "s"}
+        </p>
+      )}
+    </button>
+  );
+}
+
+function QuietRow({ n, onOpen, live }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-full items-center gap-3 rounded-2xl border border-[#efe8dc] bg-white px-3.5 py-2.5 text-left active:bg-neutral-50 transition"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f1ece3] text-[#8a8175]">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+          <circle cx="12" cy="9.5" r="2.5" />
+        </svg>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-neutral-900">
+          {n.venue?.name || n.label || "Somewhere"}
+          {n.isOthers && (
+            <span className="font-normal text-neutral-400"> · {n.ownerName}'s</span>
+          )}
+        </span>
+        <span className="block truncate text-xs text-neutral-500">
+          {live ? (
+            <span className="font-medium text-[#455d3b]">● on now</span>
+          ) : (
+            dayLabel(n.created_at)
+          )}
+        </span>
+      </span>
+      <span className="text-lg leading-none text-neutral-300">›</span>
+    </button>
+  );
+}
+
+function NightCard({ n, onOpen }) {
+  const live = nightTense(n.created_at) === "now";
+  const kind = nightCardKind(n);
+  if (kind === "darkroom") return <DarkroomTile n={n} onOpen={onOpen} />;
+  if (kind === "album") return <AlbumTile n={n} onOpen={onOpen} live={live} />;
+  return <QuietRow n={n} onOpen={onOpen} live={live} />;
+}
+
+function ComingCard({ n, onOpen }) {
+  const d = new Date(n.created_at);
+  if (n.look === "darkroom") {
+    const stamp = darkroomStamp("coming_up", n.created_at);
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        className="dr-paper relative block w-full overflow-hidden rounded-[18px] border border-[#e3dccf] py-3 pl-6 pr-4 text-left active:scale-[0.99] transition"
+      >
+        <Strip />
+        <span className="dr-mono dr-tape inline-block -rotate-3 px-2 py-0.5 text-[10px] font-bold">
+          {stamp.text}
+        </span>
+        <p className="dr-marker mt-1.5 origin-left -rotate-2 text-[26px] leading-none text-[#111] break-words">
+          {n.label || n.venue?.name || "Somewhere"}
+        </p>
+        {n.venue?.name && (
+          <p className="dr-mono mt-1.5 text-[10px] tracking-[0.08em] text-[#4a4a4a]">
+            {n.venue.name.toUpperCase()}
+          </p>
+        )}
+        {n.invited && (
+          <p className="dr-hand text-[18px] text-[#c8321f]">you're invited!</p>
+        )}
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-full items-center gap-3 rounded-[18px] border border-[#efe8dc] bg-white p-3 text-left active:bg-neutral-50 transition"
+    >
+      <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-[#eef1ea] text-[#455d3b]">
+        <span className="text-[10px] font-semibold uppercase tracking-wide">
+          {d.toLocaleDateString("en-AU", { weekday: "short" })}
+        </span>
+        <span className="text-lg font-bold leading-none">{d.getDate()}</span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-semibold text-neutral-900">
+          {n.label || n.venue?.name || "Somewhere"}
+          {n.isOthers && (
+            <span className="font-normal text-neutral-400"> · {n.ownerName}'s</span>
+          )}
+        </span>
+        <span className="block truncate text-xs text-neutral-500">
+          {dayLabel(n.created_at, true)}
+          {n.label && n.venue?.name ? ` · ${n.venue.name}` : ""}
+        </span>
+        {n.invited && (
+          <span className="block text-xs font-medium text-[#455d3b]">You're invited</span>
+        )}
+      </span>
+      <span className="text-lg leading-none text-neutral-300">›</span>
+    </button>
+  );
+}
+
+// ── the list ────────────────────────────────────────────────────────────
+
+export function ProfileNights({
+  subjectId, // whose profile
+  viewerId, // who's looking
+  subjectName = "A friend",
+  onOpenThread,
+  onOpenSession, // own profile only: still-deciding / decided sessions
+  refreshSignal = 0,
+}) {
+  const isMe = !!subjectId && subjectId === viewerId;
+  const meName = isMe ? "You" : subjectName;
+  const [coming, setComing] = useState(null);
+  const [sessions, setSessions] = useState([]);
+  const [decidedPlans, setDecidedPlans] = useState([]);
+  const [past, setPast] = useState([]);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [firstLoad, setFirstLoad] = useState(true);
+  const cursorRef = useRef(null); // created_at of the oldest own row loaded
+  const seenRef = useRef(new Set());
+  const taggedRef = useRef(null); // ids of nights they were tagged onto
+  const genRef = useRef(0); // bumps on refresh so stale pages are dropped
+  const sentinelRef = useRef(null);
+
+  const open = useCallback(
+    (n) =>
+      onOpenThread?.({
+        activityId: n.id,
+        ownerId: n.user_id,
+        ownerName: n.user_id === viewerId ? "You" : n.ownerName,
+        venueName: n.venue?.name || n.label || "Somewhere",
+        label: n.label || null,
+        venueObj: n.venue,
+        timestamp: n.created_at,
+      }),
+    [onOpenThread, viewerId]
+  );
+
+  // COMING UP (+ own sessions) ------------------------------------------
+  useEffect(() => {
+    if (!subjectId || !viewerId) return undefined;
+    let cancelled = false;
+    (async () => {
+      const nowIso = new Date().toISOString();
+      const { data: mine } = await supabase
+        .from("activities")
+        .select("id, user_id, venue_id, label, created_at, joined_from, show_map")
+        .eq("user_id", subjectId)
+        .eq("kind", "checkin")
+        .gt("created_at", nowIso)
+        .order("created_at", { ascending: true })
+        .limit(30);
+      let rows = (mine || []).filter((a) => !a.joined_from);
+      let invitedIds = [];
+      if (isMe) {
+        // Nights I've accepted a tag onto that haven't happened yet.
+        const { data: tags } = await supabase
+          .from("activity_tags")
+          .select("activity_id")
+          .eq("tagged_user_id", subjectId)
+          .eq("status", "accepted")
+          .limit(200);
+        const tagIds = (tags || []).map((t) => t.activity_id);
+        if (tagIds.length) {
+          const { data: acts } = await supabase
+            .from("activities")
+            .select("id, user_id, venue_id, label, created_at, joined_from, show_map")
+            .in("id", tagIds)
+            .gt("created_at", nowIso);
+          const have = new Set(rows.map((r) => r.id));
+          rows = [...rows, ...(acts || []).filter((a) => !have.has(a.id))];
+        }
+      } else if (rows.length) {
+        // A friend's plans: only ones I'm invited to, or on the map for friends.
+        const { data: myTags } = await supabase
+          .from("activity_tags")
+          .select("activity_id, status")
+          .in("activity_id", rows.map((r) => r.id))
+          .eq("tagged_user_id", viewerId);
+        invitedIds = (myTags || [])
+          .filter((t) => t.status !== "declined")
+          .map((t) => t.activity_id);
+        rows = visibleComingUp(rows, invitedIds);
+      }
+      rows.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const decorated = await decorate(rows, subjectId, meName);
+      const inv = new Set(invitedIds);
+      const withFlags = decorated.map((n) => ({
+        ...n,
+        invited: inv.has(n.id),
+        isOthers: n.user_id !== subjectId,
+      }));
+
+      let live = [];
+      let decided = [];
+      if (isMe) {
+        const sinceIso = new Date(Date.now() - 14 * 864e5).toISOString();
+        const [{ data: hosted }, { data: partRows }, { data: hostedDecided }] =
+          await Promise.all([
+            supabase
+              .from("match_sessions")
+              .select("id, mode, created_at, decided_venue_id")
+              .eq("host_user_id", subjectId)
+              .is("decided_venue_id", null)
+              .gte("created_at", sinceIso)
+              .order("created_at", { ascending: false })
+              .limit(10),
+            supabase
+              .from("session_participants")
+              .select("session_id")
+              .eq("user_id", subjectId)
+              .limit(50),
+            supabase
+              .from("match_sessions")
+              .select("id, decided_venue_id, decided_for")
+              .eq("host_user_id", subjectId)
+              .not("decided_venue_id", "is", null)
+              .gte("decided_for", nowIso)
+              .order("decided_for", { ascending: true })
+              .limit(10),
+          ]);
+        let joined = [];
+        let joinedDecided = [];
+        const joinIds = (partRows || []).map((r) => r.session_id);
+        if (joinIds.length) {
+          const [{ data: js }, { data: jd }] = await Promise.all([
+            supabase
+              .from("match_sessions")
+              .select("id, mode, created_at, decided_venue_id")
+              .in("id", joinIds)
+              .is("decided_venue_id", null)
+              .gte("created_at", sinceIso)
+              .limit(10),
+            supabase
+              .from("match_sessions")
+              .select("id, decided_venue_id, decided_for")
+              .in("id", joinIds)
+              .not("decided_venue_id", "is", null)
+              .gte("decided_for", nowIso)
+              .limit(10),
+          ]);
+          joined = js || [];
+          joinedDecided = jd || [];
+        }
+        const sS = new Set();
+        live = [...(hosted || []), ...joined].filter((s) =>
+          sS.has(s.id) ? false : sS.add(s.id)
+        );
+        const sD = new Set();
+        decided = [...(hostedDecided || []), ...joinedDecided]
+          .filter((s) => (sD.has(s.id) ? false : sD.add(s.id)))
+          .sort((a, b) => new Date(a.decided_for) - new Date(b.decided_for));
+        const dv = Array.from(new Set(decided.map((s) => s.decided_venue_id).filter(Boolean)));
+        if (dv.length) {
+          const { data: vens } = await supabase.from("venues").select("id, name").in("id", dv);
+          const byId = Object.fromEntries((vens || []).map((v) => [v.id, v]));
+          decided = decided.map((s) => ({
+            ...s,
+            venueName: byId[s.decided_venue_id]?.name || "Somewhere",
+          }));
+        }
+      }
+      if (cancelled) return;
+      setComing(withFlags);
+      setSessions(live);
+      setDecidedPlans(decided);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [subjectId, viewerId, isMe, meName, refreshSignal]);
+
+  // EVERYTHING THEY'VE DONE (paged) -------------------------------------
+  const loadPage = useCallback(async () => {
+    if (!subjectId || !viewerId) return;
+    const gen = genRef.current;
+    setLoadingMore(true);
+    const nowIso = new Date().toISOString();
+    const cursor = cursorRef.current;
+    let q = supabase
+      .from("activities")
+      .select("id, user_id, venue_id, label, created_at, joined_from")
+      .eq("user_id", subjectId)
+      .eq("kind", "checkin")
+      .order("created_at", { ascending: false })
+      .limit(PAGE);
+    q = cursor ? q.lt("created_at", cursor) : q.lte("created_at", nowIso);
+    const { data: own } = await q;
+    const ownRows = own || [];
+    const full = ownRows.length === PAGE;
+    const windowStart = full ? ownRows[ownRows.length - 1].created_at : null;
+
+    // Nights they were tagged onto (someone else's), in the same time window.
+    if (taggedRef.current === null) {
+      const { data: tags } = await supabase
+        .from("activity_tags")
+        .select("activity_id")
+        .eq("tagged_user_id", subjectId)
+        .eq("status", "accepted")
+        .limit(300);
+      taggedRef.current = (tags || []).map((t) => t.activity_id);
+    }
+    let tagged = [];
+    if (taggedRef.current.length) {
+      let tq = supabase
+        .from("activities")
+        .select("id, user_id, venue_id, label, created_at, joined_from")
+        .in("id", taggedRef.current)
+        .neq("user_id", subjectId);
+      tq = cursor ? tq.lt("created_at", cursor) : tq.lte("created_at", nowIso);
+      if (windowStart) tq = tq.gte("created_at", windowStart);
+      const { data: t } = await tq;
+      tagged = t || [];
+    }
+    const merged = [...ownRows, ...tagged].sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at)
+    );
+    const parents = Array.from(
+      new Set(merged.map((r) => r.joined_from).filter(Boolean))
+    );
+    let parentOwner = {};
+    if (parents.length) {
+      const { data: ps } = await supabase
+        .from("activities")
+        .select("id, user_id")
+        .in("id", parents);
+      parentOwner = Object.fromEntries((ps || []).map((p) => [p.id, p.user_id]));
+    }
+    const nights = collapseNights(merged, subjectId, parentOwner, seenRef.current);
+    const decorated = await decorate(nights, subjectId, meName);
+    if (gen !== genRef.current) return; // a refresh started meanwhile
+    setPast((prev) => [
+      ...prev,
+      ...decorated.map((n) => ({ ...n, isOthers: n.user_id !== subjectId })),
+    ]);
+    cursorRef.current = full ? windowStart : cursor;
+    setHasMore(full);
+    setLoadingMore(false);
+    setFirstLoad(false);
+  }, [subjectId, viewerId, meName]);
+
+  // (Re)start from the top when the person or the refresh signal changes.
+  useEffect(() => {
+    genRef.current += 1;
+    cursorRef.current = null;
+    seenRef.current = new Set();
+    taggedRef.current = null;
+    setPast([]);
+    setHasMore(true);
+    setFirstLoad(true);
+    loadPage();
+  }, [loadPage, refreshSignal]);
+
+  // Endless scroll: load the next page as the bottom comes into view.
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !loadingMore) loadPage();
+      },
+      { rootMargin: "600px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, loadingMore, loadPage, past.length]);
+
+  const items = withMonthBreaks(past, new Date(), (n) => nightTense(n.created_at) === "now");
+  const hasComing =
+    (coming && coming.length > 0) || sessions.length > 0 || decidedPlans.length > 0;
+
+  return (
+    <div className="mb-3">
+      {hasComing && (
+        <section className="mb-5">
+          <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
+            Coming up
+          </p>
+          <div className="flex flex-col gap-2.5">
+            {(coming || []).map((n) => (
+              <ComingCard key={n.id} n={n} onOpen={() => open(n)} />
+            ))}
+            {decidedPlans.map((s) => (
+              <button
+                key={`d_${s.id}`}
+                type="button"
+                onClick={() => onOpenSession?.(s.id)}
+                className="flex w-full items-center gap-3 rounded-2xl border border-[#cfdcc9] bg-[#edf2eb]/60 px-3.5 py-2.5 text-left active:bg-[#edf2eb] transition"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-[#2f4429]">
+                    {s.venueName}
+                  </span>
+                  <span className="block truncate text-[11px] text-[#55614d]">
+                    {dayLabel(s.decided_for, true)} · decided together
+                  </span>
+                </span>
+                <span className="text-lg leading-none text-neutral-300">›</span>
+              </button>
+            ))}
+            {sessions.map((s) => (
+              <button
+                key={`s_${s.id}`}
+                type="button"
+                onClick={() => onOpenSession?.(s.id)}
+                className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#cfdcc9] px-3.5 py-2.5 text-left active:bg-[#edf2eb]/50 transition"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-[#455d3b]">
+                    Still deciding 🤔
+                  </span>
+                  <span className="block truncate text-[11px] text-neutral-500">
+                    {s.mode === "curated" ? "Shortlist" : "Pick together"} · opens the board
+                  </span>
+                </span>
+                <span className="text-lg leading-none text-neutral-300">›</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="flex flex-col gap-2.5">
+        {items.map((it) =>
+          it.type === "month" ? (
+            <p
+              key={it.key}
+              className="mt-2 px-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b665e]"
+            >
+              {it.label}
+            </p>
+          ) : (
+            <NightCard key={it.key} n={it.night} onOpen={() => open(it.night)} />
+          )
+        )}
+      </div>
+
+      {!firstLoad && past.length === 0 && !hasComing && (
+        <p className="py-6 text-center text-sm text-neutral-500">
+          {isMe
+            ? "Your nights land here. The + knows what to do."
+            : `Nothing from ${subjectName} yet.`}
+        </p>
+      )}
+
+      {hasMore && (
+        <div ref={sentinelRef} className="py-4 text-center">
+          {loadingMore || firstLoad ? (
+            <p className="text-xs text-neutral-500">Loading…</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => loadPage()}
+              className="text-xs font-medium text-[#455d3b]"
+            >
+              Load more
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
