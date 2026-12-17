@@ -92,7 +92,8 @@ import {
   PICK_TOGETHER_ENABLED,
   SEND_ALL_MAX,
 } from "./lib/constants";
-import { RotateCcw, ChevronDown, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon, Star, ChevronUp } from "lucide-react";
+import { RotateCcw, ChevronDown, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon, Star, ChevronUp, ChevronRight
+} from "lucide-react";
 import { supabase } from "./supabaseClient";
 import { prefetchVenueDetails } from "./lib/venueDetails";
 import { sendPush } from "./lib/push";
@@ -6302,7 +6303,10 @@ function ProfileTab({
   // bell badge shares the same source.
   const [showFriends, setShowFriends] = useState(false);
   const [friendCount, setFriendCount] = useState(null);
-  const [requestCount, setRequestCount] = useState(null);
+  // The waiting-requests number is no longer shown on the profile (Mark,
+  // Dec 17: "remove it"); requests still show in Activity and in Friends.
+  // The count is still fetched so the badge is a one-line job to bring back.
+  const [, setRequestCount] = useState(null);
 
   // Light-touch count fetch just for the card subtitle. The full sessions
   // list is fetched lazily when the user opens the SessionsScreen.
@@ -6742,9 +6746,10 @@ function ProfileTab({
               {tierLabel}
             </span>
           )}
-          {/* LISTS + FRIENDS as two small buttons (Dec 17, Mark's profile
-              redesign): lists are a tool, the nights are the story, so the
-              big My Lists card moved up into a button. */}
+          {/* LISTS as a small button (Dec 17, Mark's profile redesign):
+              lists are a tool, the nights are the story. The friends pill
+              that sat beside it is gone (Mark, Dec 17: "not needed"); the
+              Top friends shelf below is the way into Friends. */}
           <div className="mt-3.5 flex items-center justify-center gap-2">
             <button
               type="button"
@@ -6753,13 +6758,6 @@ function ProfileTab({
             >
               <Heart size={16} className="-mt-[3px]" />
               Lists · {savedIds?.size || 0} saved
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowFriends(true)}
-              className="fl-display inline-flex h-10 items-center rounded-full bg-white px-4 pt-[3px] text-[15px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
-            >
-              {friendCount ?? 0} friend{friendCount === 1 ? "" : "s"}
             </button>
           </div>
         </div>
@@ -6772,7 +6770,6 @@ function ProfileTab({
           profile={profile}
           onSeeAll={() => setShowFriends(true)}
           friendCount={friendCount}
-          requestCount={requestCount}
         />
 
         {/* THE NIGHTS (Dec 17, Mark): Coming up on top, then everything
@@ -6796,30 +6793,32 @@ function ProfileTab({
         /* z-1500: ABOVE the tab's own content, BELOW every screen this
            overlay launches (SessionsScreen z-2000, Import z-3500) — they
            must paint over it (Oct 11 field find: sessions opened under). */
-        <div className="fixed inset-0 z-[1500] overflow-y-auto bg-[#fdf6f0] px-6 pt-6 pb-28">
+        <div className="fl-body fixed inset-0 z-[1500] overflow-y-auto bg-[#fdfbf9] px-5 pt-3 pb-28 text-[#1a3025]">
           <div className="mx-auto w-full max-w-sm">
             <button
               type="button"
               onClick={() => setShowSettings(false)}
-              className="mb-4 flex items-center gap-1.5 text-sm font-medium text-[#455d3b]"
+              className="fl-display inline-flex h-11 items-center gap-1.5 text-[15px] font-bold leading-none text-[#1a3025] mb-1.5"
             >
-              <ArrowLeft size={16} /> Profile
+              <ArrowLeft size={18} className="-mt-[3px]" /> Profile
             </button>
-            <h1 className="mb-5 text-2xl font-semibold tracking-tight">
+            <h1 className="fl-display mb-[18px] text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
               Settings
             </h1>
 
+            {/* One card, three rows (Dec 17 restyle). Same three buttons. */}
+            <div className="mb-6 overflow-hidden rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             <button
               type="button"
               onClick={() => setShowSessions(true)}
-              className="w-full rounded-3xl bg-white p-4 shadow-sm border border-neutral-100 flex items-center gap-3 text-left mb-3 hover:bg-neutral-50 active:scale-[0.99] transition"
+              className="w-full flex items-center gap-3 px-3.5 py-3.5 text-left active:scale-[0.99] transition"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#455d3b]/10 text-[#455d3b]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
                 <Users size={18} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium">Your sessions</p>
-                <p className="text-xs text-neutral-500">
+                <p className="fl-display text-[17px] font-bold leading-tight">Your sessions</p>
+                <p className="text-[13px] leading-snug text-[#1a3025]/75">
                   {sessionsCount === null
                     ? "Loading..."
                     : sessionsCount === 0
@@ -6827,46 +6826,49 @@ function ProfileTab({
                     : `${sessionsCount} session${sessionsCount === 1 ? "" : "s"}`}
                 </p>
               </div>
-              <span className="text-neutral-400 text-lg leading-none">›</span>
+              <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
             </button>
 
             <button
               type="button"
               onClick={() => setShowImport(true)}
-              className="w-full rounded-3xl bg-white p-4 shadow-sm border border-neutral-100 flex items-center gap-3 text-left mb-3 hover:bg-neutral-50 active:scale-[0.99] transition"
+              className="w-full flex items-center gap-3 px-3.5 py-3.5 text-left active:scale-[0.99] transition border-t-[1.5px] border-[#1a3025]/[0.12]"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#455d3b]/10 text-[#455d3b]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
                 <Download size={18} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium">Import from Google Maps</p>
-                <p className="text-xs text-neutral-500">
+                <p className="fl-display text-[17px] font-bold leading-tight">Import from Google Maps</p>
+                <p className="text-[13px] leading-snug text-[#1a3025]/75">
                   Bring your saved places onto your map
                 </p>
               </div>
-              <span className="text-neutral-400 text-lg leading-none">›</span>
+              <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
             </button>
 
             <button
               type="button"
               onClick={() => setShowHidden(true)}
-              className="w-full rounded-3xl bg-white p-4 shadow-sm border border-neutral-100 flex items-center gap-3 text-left mb-4 hover:bg-neutral-50 active:scale-[0.99] transition"
+              className="w-full flex items-center gap-3 px-3.5 py-3.5 text-left active:scale-[0.99] transition border-t-[1.5px] border-[#1a3025]/[0.12]"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#455d3b]/10 text-[#455d3b]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
                 <Trash2 size={18} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium">Hidden venues</p>
-                <p className="text-xs text-neutral-500">
+                <p className="fl-display text-[17px] font-bold leading-tight">Hidden venues</p>
+                <p className="text-[13px] leading-snug text-[#1a3025]/75">
                   {hiddenIds?.size || 0} hidden from your map
                 </p>
               </div>
-              <span className="text-neutral-400 text-lg leading-none">›</span>
+              <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
             </button>
 
-            <div className="rounded-3xl bg-white p-5 shadow-sm border border-neutral-100 space-y-4">
+            </div>
+
+            <p className="fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1] mb-3">Your details</p>
+            <div className="space-y-4">
               <label className="block">
-                <span className="block text-xs font-medium text-neutral-700 mb-1.5">
+                <span className="fl-display mb-1.5 block text-sm font-bold leading-none text-[#1a3025]">
                   Your name
                 </span>
                 <input
@@ -6874,16 +6876,16 @@ function ProfileTab({
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   maxLength={60}
-                  className="w-full rounded-2xl bg-neutral-50 px-4 py-3 text-base outline-none border border-neutral-100"
+                  className="h-12 w-full rounded-[13px] px-4 border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] outline-none placeholder:text-[#1a3025]/60 focus:border-[#1a3025]"
                 />
               </label>
 
               <label className="block">
-                <span className="block text-xs font-medium text-neutral-700 mb-1.5">
+                <span className="fl-display mb-1.5 block text-sm font-bold leading-none text-[#1a3025]">
                   Username
                 </span>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 text-base">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a3025]/60 text-base">
                     @
                   </span>
                   <input
@@ -6895,7 +6897,7 @@ function ProfileTab({
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck="false"
-                    className="w-full rounded-2xl bg-neutral-50 pl-8 pr-4 py-3 text-base outline-none border border-neutral-100"
+                    className="h-12 w-full rounded-[13px] pl-8 pr-4 border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] outline-none placeholder:text-[#1a3025]/60 focus:border-[#1a3025]"
                   />
                 </div>
                 <UsernameHint status={usernameStatus} />
@@ -6905,27 +6907,27 @@ function ProfileTab({
             <button
               onClick={handleSave}
               disabled={!canSave}
-              className="w-full rounded-2xl bg-[#455d3b] py-4 mt-4 font-medium text-white disabled:bg-neutral-300"
+              className="fl-gothic lowercase mt-5 h-[52px] w-full rounded-[13px] bg-[#90f972] text-2xl leading-none text-[#1a3025] disabled:bg-[#1a3025]/[0.12] disabled:text-[#1a3025]/60"
             >
               {saving ? "Saving..." : saved ? "Saved" : "Save"}
             </button>
             {saveError && (
-              <p className="text-sm text-red-600 mt-2 text-center">
+              <p className="text-sm text-[#b3261e] mt-2 text-center">
                 {saveError}
               </p>
             )}
 
             {email && (
-              <p className="mt-3 text-center text-xs text-neutral-400">
+              <p className="mt-3 text-center text-[13px] text-[#1a3025]/60">
                 Signed in as {email}
               </p>
             )}
 
-            <div className="h-px bg-neutral-200 my-6" />
+            <div className="my-6 h-[1.5px] bg-[#1a3025]/[0.12]" />
 
             <button
               onClick={signOut}
-              className="w-full rounded-2xl bg-white border border-neutral-200 py-4 font-medium text-red-700 flex items-center justify-center gap-2"
+              className="fl-gothic lowercase flex h-[52px] w-full items-center justify-center gap-2 rounded-[13px] bg-white text-2xl leading-none text-[#b3261e] shadow-[inset_0_0_0_1.5px_#1a3025]"
             >
               <LogOut size={18} />
               Sign out
@@ -6940,35 +6942,35 @@ function ProfileTab({
 function UsernameHint({ status }) {
   if (status.state === "idle" || status.state === "current") return null;
   if (status.state === "checking") {
-    return <p className="text-xs mt-1.5 text-neutral-400">Checking...</p>;
+    return <p className="text-[13px] mt-1.5 text-[#1a3025]/60">Checking...</p>;
   }
   if (status.state === "tooShort") {
-    return <p className="text-xs mt-1.5 text-neutral-400">At least 3 characters</p>;
+    return <p className="text-[13px] mt-1.5 text-[#1a3025]/60">At least 3 characters</p>;
   }
   if (status.state === "invalid") {
     return (
-      <p className="text-xs mt-1.5 text-red-600">
+      <p className="text-[13px] mt-1.5 text-[#b3261e]">
         Letters, numbers, and underscores only
       </p>
     );
   }
   if (status.state === "available") {
     return (
-      <p className="text-xs mt-1.5 text-green-700 flex items-center gap-1">
+      <p className="text-[13px] mt-1.5 font-bold text-[#1a3025] flex items-center gap-1">
         <Check size={14} /> Available
       </p>
     );
   }
   if (status.state === "taken") {
     return (
-      <p className="text-xs mt-1.5 text-red-600 flex items-center gap-1">
+      <p className="text-[13px] mt-1.5 text-[#b3261e] flex items-center gap-1">
         <X size={14} /> Taken
       </p>
     );
   }
   if (status.state === "error") {
     return (
-      <p className="text-xs mt-1.5 text-neutral-500">
+      <p className="text-[13px] mt-1.5 text-[#1a3025]/60">
         Couldn't check availability
       </p>
     );
@@ -8428,26 +8430,26 @@ function FindFriendsSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-[3400] bg-[#fdf6f0] overflow-y-auto pb-24">
-      <div className="max-w-sm mx-auto p-4">
+    <div className="fixed inset-0 z-[3400] bg-[#fdfbf9] overflow-y-auto pb-24">
+      <div className="fl-body max-w-sm mx-auto px-5 pb-4 pt-3 text-[#1a3025]">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-600"
+          className="fl-display inline-flex h-11 items-center gap-1.5 text-[15px] font-bold leading-none text-[#1a3025] mb-1.5"
         >
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={18} className="-mt-[3px]" /> Back
         </button>
 
-        <h1 className="text-2xl font-semibold tracking-tight mb-4">
+        <h1 className="fl-display mb-[18px] text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
           Find friends
         </h1>
 
         {/* Search input */}
         <div className="relative mb-4">
           <Search
-            size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            size={18}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a3025]/60"
           />
           {/* No autoFocus (July 25, Mark): opening Find friends shouldn't
               throw up the keyboard — the QR and your own code are half the
@@ -8462,80 +8464,80 @@ function FindFriendsSheet({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search @username or email"
-            className="w-full pl-9 pr-3 py-2.5 rounded-full border border-neutral-200 bg-white text-base focus:outline-none focus:border-[#455d3b]"
+            className="h-12 w-full rounded-[13px] pl-11 pr-4 border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] outline-none placeholder:text-[#1a3025]/60 focus:border-[#1a3025]"
           />
         </div>
 
         {/* Search results / states */}
         {isEmail && query.trim() && (
-          <div className="rounded-3xl bg-white p-5 shadow-sm border border-neutral-100 text-center mb-4">
-            <p className="text-sm text-neutral-600 mb-1">
+          <div className="rounded-[18px] bg-white p-5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] text-center mb-4">
+            <p className="text-sm text-[#1a3025]/75 mb-1">
               Email search coming soon
             </p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-[#1a3025]/75">
               For now, invite by email below or share your link.
             </p>
           </div>
         )}
 
         {!isEmail && trimmed.length >= 2 && searching && (
-          <p className="text-sm text-neutral-500 text-center py-3">
+          <p className="text-sm text-[#1a3025]/75 text-center py-3">
             Searching…
           </p>
         )}
 
         {!isEmail && trimmed.length >= 2 && !searching && results !== null && results.length === 0 && (
-          <div className="rounded-3xl bg-white p-5 shadow-sm border border-neutral-100 text-center mb-4">
-            <p className="text-sm text-neutral-600">
+          <div className="rounded-[18px] bg-white p-5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] text-center mb-4">
+            <p className="text-sm text-[#1a3025]/75">
               No @{trimmed} on Flanit yet
             </p>
           </div>
         )}
 
         {!isEmail && results !== null && results.length > 0 && (
-          <div className="rounded-3xl bg-white shadow-sm border border-neutral-100 overflow-hidden mb-4">
+          <div className="rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] overflow-hidden mb-4">
             {results.map((r, idx) => (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => onOpenProfile?.(r.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-neutral-50 active:scale-[0.99] transition ${
-                  idx > 0 ? "border-t border-neutral-100" : ""
+                className={`w-full flex items-center gap-3 px-3.5 py-3 text-left active:scale-[0.99] transition ${
+                  idx > 0 ? "border-t-[1.5px] border-[#1a3025]/[0.12]" : ""
                 }`}
               >
                 <FriendAvatar profile={r} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">
+                  <p className="fl-display text-base font-bold leading-tight truncate">
                     {r.display_name || "Unknown"}
                   </p>
                   {r.username && (
-                    <p className="text-xs text-neutral-500 truncate">
+                    <p className="text-[13px] leading-snug text-[#1a3025]/75 truncate">
                       @{r.username}
                     </p>
                   )}
                 </div>
-                <span className="text-neutral-400 text-lg leading-none">›</span>
+                <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
               </button>
             ))}
           </div>
         )}
 
         {/* QR + share link block */}
-        <div className="rounded-3xl bg-white p-5 shadow-sm border border-neutral-100 mb-3 text-center">
-          <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-3">
+        <div className="rounded-[18px] bg-white p-5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] mb-3 text-center">
+          <p className="fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1] mb-4">
             Or share your code
           </p>
           {myHandle ? (
             <>
-              <div className="inline-block p-3 bg-white border border-neutral-200 rounded-2xl mb-3">
+              <div className="inline-block p-3 bg-white rounded-[13px] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] mb-3">
                 <QRCodeSVG value={inviteUrl} size={140} />
               </div>
-              <p className="text-sm text-neutral-700 mb-3 break-all">
+              <p className="text-[15px] text-[#1a3025] mb-4 break-all">
                 flanit.co/u/<strong>@{myHandle}</strong>
               </p>
             </>
           ) : (
-            <p className="text-sm text-neutral-500 mb-3">
+            <p className="text-sm text-[#1a3025]/75 mb-3">
               Set a @username on your profile first.
             </p>
           )}
@@ -8544,16 +8546,16 @@ function FindFriendsSheet({
               type="button"
               onClick={copyLink}
               disabled={!myHandle}
-              className="flex-1 rounded-full border border-neutral-300 py-2 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+              className="fl-gothic lowercase flex-1 h-11 rounded-[13px] text-[22px] leading-none text-[#1a3025] flex items-center justify-center gap-2 disabled:opacity-50 bg-[#90f972]"
             >
-              {copied ? <Check size={14} /> : <Upload size={14} />}
+              {copied ? <Check size={17} /> : <Upload size={17} />}
               {copied ? "Copied" : "Copy link"}
             </button>
             <button
               type="button"
               onClick={emailInvite}
               disabled={!myHandle}
-              className="flex-1 rounded-full border border-neutral-300 py-2 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+              className="fl-gothic lowercase flex-1 h-11 rounded-[13px] text-[22px] leading-none text-[#1a3025] flex items-center justify-center gap-2 disabled:opacity-50 bg-white shadow-[inset_0_0_0_1.5px_#1a3025]"
             >
               Invite by email
             </button>
@@ -9291,18 +9293,18 @@ function ProfileLookupScreen({
       {/* PHOTOS subview — the flat grid behind the Photos counter. Tiles
           open the check-in card with that photo's lightbox deep-linked. */}
       {subView === "photos" && theirData && (
-        <div className="fixed inset-0 z-[3910] bg-[#fdf6f0] overflow-y-auto pb-24">
-          <div className="max-w-sm mx-auto p-4">
+        <div className="fixed inset-0 z-[3910] bg-[#fdfbf9] overflow-y-auto pb-24">
+          <div className="fl-body max-w-sm mx-auto px-5 pb-4 pt-3 text-[#1a3025]">
             <button
               type="button"
               onClick={() => setSubView(null)}
-              className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-600"
+              className="fl-display inline-flex h-11 items-center gap-1.5 text-[15px] font-bold leading-none text-[#1a3025] mb-1.5"
             >
-              <ArrowLeft size={16} /> {displayName}
+              <ArrowLeft size={18} className="-mt-[3px]" /> {displayName}
             </button>
-            <p className="mb-3 text-lg font-semibold tracking-tight">
+            <h1 className="fl-display mb-[18px] text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
               Photos · {theirData.photoCount}
-            </p>
+            </h1>
             <div className="grid grid-cols-3 gap-1.5">
               {theirData.photoList.map((ph) => {
                 const meta = theirData.actMeta[ph.activity_id];
@@ -9324,7 +9326,7 @@ function ProfileLookupScreen({
                         photoId: ph.id,
                       })
                     }
-                    className="aspect-square overflow-hidden rounded-lg bg-[#dfe9da] active:scale-95 transition"
+                    className="aspect-square overflow-hidden bg-[#1a3025]/[0.06] active:scale-95 transition"
                   >
                     {gridUrls[ph.web_path] && (
                       <img
@@ -9343,35 +9345,41 @@ function ProfileLookupScreen({
 
       {/* FRIENDS subview — the full list behind "See all". */}
       {subView === "friends" && theirFriends && (
-        <div className="fixed inset-0 z-[3910] bg-[#fdf6f0] overflow-y-auto pb-24">
-          <div className="max-w-sm mx-auto p-4">
+        <div className="fixed inset-0 z-[3910] bg-[#fdfbf9] overflow-y-auto pb-24">
+          <div className="fl-body max-w-sm mx-auto px-5 pb-4 pt-3 text-[#1a3025]">
             <button
               type="button"
               onClick={() => setSubView(null)}
-              className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-600"
+              className="fl-display inline-flex h-11 items-center gap-1.5 text-[15px] font-bold leading-none text-[#1a3025] mb-1.5"
             >
-              <ArrowLeft size={16} /> {displayName}
+              <ArrowLeft size={18} className="-mt-[3px]" /> {displayName}
             </button>
-            <p className="mb-3 text-lg font-semibold tracking-tight">
+            <h1 className="fl-display mb-[18px] text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
               Friends · {theirFriends.length}
-            </p>
-            <div className="rounded-3xl bg-white p-3 shadow-sm border border-neutral-100 space-y-1">
-              {theirFriends.map((f) => (
+            </h1>
+            <div className="overflow-hidden rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+              {theirFriends.map((f, idx) => (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => onOpenProfile?.(f.id)}
-                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left active:bg-neutral-50"
+                  className={`flex w-full items-center gap-3 px-3.5 py-3 text-left active:scale-[0.99] transition ${
+                    idx > 0 ? "border-t-[1.5px] border-[#1a3025]/[0.12]" : ""
+                  }`}
                 >
-                  <FriendAvatar profile={f} small />
-                  <span className="flex-1 min-w-0 truncate text-sm text-neutral-800">
-                    {f.self ? "You" : f.display_name || "Someone"}
+                  <FriendAvatar profile={f} />
+                  <span className="flex-1 min-w-0">
+                    <span className="fl-display block truncate text-base font-bold leading-tight text-[#1a3025]">
+                      {f.self ? "You" : f.display_name || "Someone"}
+                    </span>
                     {f.username ? (
-                      <span className="text-neutral-400"> · @{f.username}</span>
+                      <span className="block truncate text-[13px] leading-snug text-[#1a3025]/75">
+                        @{f.username}
+                      </span>
                     ) : null}
                   </span>
                   {f.mutual && !f.self && (
-                    <span className="shrink-0 rounded-full bg-[#edf2eb] px-2 py-0.5 text-[10px] font-medium text-[#455d3b]">
+                    <span className="fl-display shrink-0 rounded-full bg-white px-2.5 pb-[4px] pt-[6px] text-xs font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
                       Mutual
                     </span>
                   )}

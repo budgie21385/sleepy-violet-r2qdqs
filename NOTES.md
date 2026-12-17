@@ -151,8 +151,8 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
 - The night card's reactions, comments and bottom bar are dressed per
   look (`components/CardSocial.js`, one entry per look; a new look adds
   an entry there). Plain wears the app look.
-- Still in the old look (next in line): check-in card, My Lists,
-  Settings, Find friends, the desktop side rail. The map's Mine / Friends
+- Still in the old look (next in line): check-in card, My Lists, the
+  desktop side rail. The map's Mine / Friends
   views, search screen and lower filters have the new colours only.
 
 ## Adding a new look (the standard, Dec 17)
@@ -229,6 +229,31 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · App restyle, step 5: Settings, Find friends, a friend's friends list
+
+Design chat (canvas page "Friends lists · Find friends · Settings"; Mark:
+"good to go"). Look only, plus two things removed from your own profile.
+
+- Your profile: the "N friends" pill beside Lists is gone (Mark: "not
+  needed"). The way into Friends is "See all N friends ›" by Top friends,
+  the top-friend faces and the +.
+- Your profile: the small number badge after "See all N friends ›" is gone
+  too (Mark: "remove it"). It was the count of friend requests waiting.
+  Requests still show in Activity and in Friends → Requests. The count is
+  still fetched in `ProfileTab` but not shown.
+- Settings: paper, big title, the three rows (sessions, Google Maps import,
+  hidden venues) in one ringed card, a pink "Your details" heading (new
+  words, Mark OK'd), sign-in shaped fields, lime "save", outlined red
+  "sign out".
+- Find friends: big title, sign-in shaped search, pink "Or share your
+  code", lime "copy link", outlined "invite by email".
+- A friend's profile → See all friends, and → Photos: paper, big title,
+  one ringed card of rows (bold name, @handle under), "Mutual" as an
+  outlined pill; photo tiles square.
+- Checked with the build, unit tests and pretend-data screenshots of each
+  screen. Not checked: search results with real matches, the username
+  hints (taken / available), a friend's Photos grid, desktop, a real phone.
 
 ### Dec 17, 2026 · Filters: a close X
 

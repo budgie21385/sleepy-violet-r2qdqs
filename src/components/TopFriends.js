@@ -18,7 +18,6 @@ export function TopFriends({
   profile,
   onSeeAll,
   friendCount = null,
-  requestCount = 0,
 }) {
   const topIds = profile?.top_friends || [];
   // Profiles for the shelf. null = loading.
@@ -73,14 +72,9 @@ export function TopFriends({
           <button
             type="button"
             onClick={onSeeAll}
-            className="flex items-center gap-1.5 text-[13px] font-bold text-[#1a3025]"
+            className="text-[13px] font-bold text-[#1a3025]"
           >
             See all{friendCount ? ` ${friendCount}` : ""} friends ›
-            {requestCount > 0 && (
-              <span className="fl-display inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1a3025] px-1 pt-[2px] text-[11px] font-bold leading-none text-[#90f972]">
-                {requestCount}
-              </span>
-            )}
           </button>
         </div>
         <div className="flex items-center gap-3">
