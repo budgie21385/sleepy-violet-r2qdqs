@@ -8,6 +8,10 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-17_look-magazine.sql` in Supabase (SQL Editor),
+  then tell the chat it's done.** It lets a night's look be "magazine".
+  One small change, safe to run twice. The Magazine code is built and
+  waiting; it gets pushed once this has run. Asked Dec 17.
 - **Run `sql/2026-12-17_profile-lists-and-spots.sql` in Supabase (SQL
   Editor).** Lists visible to friends by default (existing ones switched
   on), a Saved privacy switch, safe reads of a friend's lists, and Spots as
@@ -214,6 +218,16 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · Magazine look: the database change (SQL only)
+
+- Mark said yes to Magazine on the design canvas (row "Magazine v1 · every
+  state", https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei). His picks:
+  option B (the first photo is the cover, headline on top of it); the pull
+  quote sits straight under the cover and picks itself (the comment friends
+  reacted to most); the last word of the headline goes italic.
+- `sql/2026-12-17_look-magazine.sql`: `activities_look_check` now allows
+  'darkroom' and 'magazine'. No app change in this push.
 
 ### Dec 17, 2026 · App restyle, step 1: Profile, tab bar and the +
 
