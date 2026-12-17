@@ -142,9 +142,14 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
   `fl-hand` in `src/styles.css`; colours are written inline as Tailwind
   values. Restyle one area per push; the old olive look stays elsewhere
   until its turn.
+- Section names inside a screen or sheet ("Top friends", "A night out",
+  "Incoming") are pink capitals, 16px bold (Mark, Dec 17: "Add some of the
+  pink"). Screen-level labels on the profile stay deep green.
+- The default / main choice in a set of tiles is solid lime ("Coming up"
+  on the + menu). A switched-on star is lime with a green outline (was
+  gold). Search boxes use the sign-in field shape (13px corners).
 - Still in the old look (next in line): the map and place card, check-in
-  card, Activity, My Lists, Friends, Settings, the + menu, the desktop
-  side rail.
+  card, Activity, My Lists, Settings, Find friends, the desktop side rail.
 
 ## Adding a new look (the standard, Dec 17)
 
@@ -218,6 +223,27 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · App restyle, step 2: Friends screen and the + menu
+
+- Mark saw both on the canvas (today next to new) and said "Build it as
+  is" / "Both things".
+- **Friends screen** (Profile → friends; both tabs): off-white page,
+  chunky "With friends" title, deep green Friends / Requests switch, pink
+  section names, rank numbers in the tall font, #1 with a green ring (was
+  gold), lime star for a top friend (was gold), lime "accept" and outlined
+  "decline" (taller, lower-case), dashed outline around "Pending". Search
+  box has the sign-in field shape; the round move-up / remove buttons and
+  the add-friend button are a little bigger.
+- **The + menu**: off-white sheet, green-tinted dimming, "Coming up" solid
+  lime (was sage; inside a list the lime moves to Shortlist, same rule as
+  before), white outlined tiles, pink group names, bigger close button.
+  The hidden "Pick together / Send a shortlist" sub-view got the same look.
+- Nothing works differently; same rows, tiles, places and words.
+- Files: `App.js` (FriendsScreen only), `components/WhenSheet.js`.
+- Checked by running the real built app at phone size against a pretend
+  database (both Friends tabs; the + on Profile and on Map). Build and
+  unit tests pass.
 
 ### Dec 17, 2026 · Magazine look: the database change (SQL only)
 

@@ -1,5 +1,5 @@
 // THE WHEN-SHEET (Oct 9 doctrine; order RULED Oct 15) — one + per tab, one
-// question: "When?". "Coming up" leads and wears the sage tint (Mark's Oct 15
+// question: "When?". "Coming up" leads and wears the tint (lime since the Dec 17 restyle; was sage) (Mark's Oct 15
 // ruling); an open list hands the tint to the with-friends option instead.
 // GROUPED TILES (Mark, Dec 15 — the sheet had grown to 7 rows on the map):
 //   A NIGHT OUT    Coming up · Now · Been   (one night, three tenses)
@@ -56,32 +56,22 @@ export function WhenSheet({
       key={key}
       type="button"
       onClick={action}
-      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left active:scale-[0.99] transition ${
-        tinted
-          ? "border-[#c5d4c2] bg-[#edf2eb]"
-          : "border-neutral-100 bg-white"
+      className={`flex w-full items-center gap-3 rounded-[13px] px-4 py-3 text-left active:scale-[0.99] transition ${
+        tinted ? "bg-[#90f972]" : "bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
       }`}
     >
       <span
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-          tinted ? "bg-white text-[#455d3b]" : "bg-[#f5f1ea] text-neutral-500"
+        className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] ${
+          tinted ? "" : "shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
         }`}
       >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span
-          className={`block text-sm font-medium ${
-            tinted ? "text-[#2f4429]" : "text-neutral-900"
-          }`}
-        >
+        <span className="fl-display block text-[15px] font-bold leading-tight text-[#1a3025]">
           {label}
         </span>
-        <span
-          className={`block text-[11px] ${
-            tinted ? "text-[#55614d]" : "text-neutral-500"
-          }`}
-        >
+        <span className="block text-xs leading-tight text-[#1a3025]/75">
           {sub}
         </span>
       </span>
@@ -94,44 +84,34 @@ export function WhenSheet({
       key={key}
       type="button"
       onClick={action}
-      className={`flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-center active:scale-[0.97] transition ${
-        tinted
-          ? "border-[#c5d4c2] bg-[#edf2eb]"
-          : "border-neutral-100 bg-white"
+      className={`flex min-w-0 flex-col items-center justify-center gap-[7px] rounded-[13px] px-2 pb-3 pt-3.5 text-center active:scale-[0.97] transition ${
+        tinted ? "bg-[#90f972]" : "bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
       }`}
     >
       <span
-        className={`flex h-9 w-9 items-center justify-center rounded-full ${
-          tinted ? "bg-white text-[#455d3b]" : "bg-[#f5f1ea] text-neutral-500"
+        className={`flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] ${
+          tinted ? "" : "shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
         }`}
       >
         {icon}
       </span>
-      <span
-        className={`block text-[13px] font-medium leading-tight ${
-          tinted ? "text-[#2f4429]" : "text-neutral-900"
-        }`}
-      >
+      <span className="fl-display block text-[15px] font-bold leading-[1.1] text-[#1a3025]">
         {label}
       </span>
       {sub && (
-        <span
-          className={`block text-[11px] leading-tight ${
-            tinted ? "text-[#55614d]" : "text-neutral-500"
-          }`}
-        >
+        <span className="block text-xs leading-tight text-[#1a3025]/75">
           {sub}
         </span>
       )}
     </button>
   );
   const groupLabel = (text, aside) => (
-    <div className="mt-4 mb-1.5 flex items-baseline justify-between gap-3">
-      <p className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+    <div className="mt-5 mb-2.5 flex items-baseline justify-between gap-3">
+      <p className="shrink-0 fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
         {text}
       </p>
       {aside && (
-        <p className="min-w-0 truncate text-[11px] text-neutral-500">{aside}</p>
+        <p className="min-w-0 truncate text-xs text-[#1a3025]/75">{aside}</p>
       )}
     </div>
   );
@@ -145,20 +125,23 @@ export function WhenSheet({
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 bg-black/30"
+        className="absolute inset-0 bg-[#1a3025]/45"
       />
-      <div className="absolute left-0 right-0 bottom-0 mx-auto max-w-md rounded-t-3xl bg-white px-5 pt-3 shadow-2xl"
+      {/* RESTYLE (Dec 17): homepage look (kit: styles.css "FLANIT BRAND").
+          Same tiles, same places. The default tile is lime (was sage);
+          group names are pink capitals (Mark: "Add some of the pink"). */}
+      <div className="fl-body absolute left-0 right-0 bottom-0 mx-auto max-w-md rounded-t-[18px] bg-[#fdfbf9] px-5 pt-3 text-[#1a3025] shadow-[0_-10px_40px_rgba(26,48,37,0.25)]"
         style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-200" />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1a3025]/20" />
         {/* NO TITLE on the main sheet (Mark, Oct 15) — the four options
             speak for themselves. The deciding sub-view keeps its label. */}
         <div className="mb-3 flex items-center justify-between">
           {deciding ? (
-            <h2 className="text-base font-semibold">Make an unplanned plan</h2>
+            <h2 className="fl-display text-[22px] font-bold leading-tight">Make an unplanned plan</h2>
           ) : (
             // The first group's label rides the close button's line (Dec 15).
-            <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+            <p className="fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
               A night out
             </p>
           )}
@@ -166,9 +149,9 @@ export function WhenSheet({
             type="button"
             aria-label="Close"
             onClick={deciding ? () => setDeciding(false) : onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 active:bg-neutral-200"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
           >
-            <X size={13} strokeWidth={2} />
+            <X size={16} strokeWidth={2} />
           </button>
         </div>
 
@@ -176,7 +159,7 @@ export function WhenSheet({
           <div className="space-y-2">
             {row(
               "pick_together",
-              <HeartHandshake size={16} />,
+              <HeartHandshake size={18} />,
               "Pick together",
               listContext
                 ? `Everyone swipes ${listContext.name}, first match wins`
@@ -186,7 +169,7 @@ export function WhenSheet({
             )}
             {row(
               "shortlist",
-              <ListChecks size={16} />,
+              <ListChecks size={18} />,
               "Send a shortlist",
               listContext
                 ? `Send ${listContext.name} out, they vote`
@@ -197,7 +180,7 @@ export function WhenSheet({
             <button
               type="button"
               onClick={() => setDeciding(false)}
-              className="w-full pt-1 pb-0.5 text-center text-xs font-medium text-neutral-400"
+              className="fl-display w-full pt-2 pb-1 text-center text-[13px] font-bold text-[#1a3025]"
             >
               ‹ Back
             </button>
@@ -207,7 +190,7 @@ export function WhenSheet({
             <div className="grid grid-cols-3 gap-2">
               {tile(
                 "coming_up",
-                <CalendarDays size={16} />,
+                <CalendarDays size={18} />,
                 "Coming up",
                 null,
                 pick(onComingUp),
@@ -215,8 +198,8 @@ export function WhenSheet({
                 // list makes the with-friends option THE contextual one.
                 !listContext
               )}
-              {tile("now", <MapPin size={16} />, "Now", null, pick(onNow), false)}
-              {tile("past", <Moon size={16} />, "Been", null, pick(onPast), false)}
+              {tile("now", <MapPin size={18} />, "Now", null, pick(onNow), false)}
+              {tile("past", <Moon size={18} />, "Been", null, pick(onPast), false)}
             </div>
 
             {groupLabel("With friends", friendsContext)}
@@ -227,7 +210,7 @@ export function WhenSheet({
               {PICK_TOGETHER_ENABLED
                 ? tile(
                     "undecided",
-                    <Shuffle size={16} />,
+                    <Shuffle size={18} />,
                     "Decide",
                     "the app helps",
                     () => setDeciding(true),
@@ -235,7 +218,7 @@ export function WhenSheet({
                   )
                 : tile(
                     "shortlist",
-                    <ListChecks size={16} />,
+                    <ListChecks size={18} />,
                     "Shortlist",
                     "they vote",
                     pick(onShortlist),
@@ -244,7 +227,7 @@ export function WhenSheet({
               {onShareMap &&
                 tile(
                   "share_map",
-                  <Share2 size={16} />,
+                  <Share2 size={18} />,
                   "Share map",
                   "they browse",
                   pick(onShareMap),
@@ -259,7 +242,7 @@ export function WhenSheet({
                   {onAddSpot &&
                     tile(
                       "add_spot",
-                      <MapPin size={16} />,
+                      <MapPin size={18} />,
                       "Add a spot",
                       null,
                       pick(onAddSpot),
@@ -268,7 +251,7 @@ export function WhenSheet({
                   {onImportMap &&
                     tile(
                       "import_map",
-                      <Upload size={16} />,
+                      <Upload size={18} />,
                       "Import a map",
                       null,
                       pick(onImportMap),
@@ -284,7 +267,7 @@ export function WhenSheet({
                 <div className="grid grid-cols-2 gap-2">
                   {tile(
                     "add_friend",
-                    <UserPlus size={16} />,
+                    <UserPlus size={18} />,
                     "Add a friend",
                     null,
                     pick(onAddFriend),

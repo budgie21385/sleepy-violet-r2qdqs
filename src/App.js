@@ -8003,40 +8003,42 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
   });
 
   return (
-    <div className="fixed inset-0 z-[3400] bg-[#fdf6f0] overflow-y-auto pb-24">
-      <div className="max-w-sm mx-auto p-4">
-        <div className="flex items-center justify-between mb-4">
+    <div className="fixed inset-0 z-[3400] bg-[#fdfbf9] overflow-y-auto pb-24">
+      {/* RESTYLE (Dec 17): homepage look (kit: styles.css "FLANIT BRAND").
+          Same tabs, same rows, same buttons, same places. */}
+      <div className="fl-body max-w-sm mx-auto px-5 pb-4 pt-3 text-[#1a3025]">
+        <div className="flex items-center justify-between mb-1.5">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="inline-flex items-center gap-1 text-sm text-neutral-600"
+            className="fl-display inline-flex h-11 items-center gap-1.5 text-[15px] font-bold leading-none text-[#1a3025]"
           >
-            <ArrowLeft size={16} /> Back
+            <ArrowLeft size={18} className="-mt-[3px]" /> Back
           </button>
           <button
             type="button"
             onClick={onAddFriend}
             aria-label="Add friend"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#455d3b] hover:bg-[#455d3b]/10 transition"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
           >
-            <UserPlus size={18} />
+            <UserPlus size={20} />
           </button>
         </div>
 
-        <h1 className="text-2xl font-semibold tracking-tight mb-4">
+        <h1 className="fl-display mb-[18px] text-[44px] font-black leading-[0.9] tracking-[-0.03em]">
           With friends
         </h1>
 
         {/* Segmented toggle — same style as the All venues / My List pill. */}
-        <div className="flex bg-white border border-neutral-200 rounded-full p-1 mb-4 text-sm">
+        <div className="fl-display flex bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] rounded-full p-1 mb-3.5 text-[15px] font-bold leading-none">
           <button
             type="button"
             onClick={() => setView("friends")}
-            className={`flex-1 py-2 rounded-full font-medium transition ${
+            className={`flex-1 h-10 pt-[3px] rounded-full transition ${
               view === "friends"
-                ? "bg-[#455d3b] text-white"
-                : "text-neutral-600"
+                ? "bg-[#1a3025] text-[#fdfbf9]"
+                : "text-[#1a3025]"
             }`}
           >
             Friends · {friendCount}
@@ -8044,10 +8046,10 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
           <button
             type="button"
             onClick={() => setView("requests")}
-            className={`flex-1 py-2 rounded-full font-medium transition ${
+            className={`flex-1 h-10 pt-[3px] rounded-full transition ${
               view === "requests"
-                ? "bg-[#455d3b] text-white"
-                : "text-neutral-600"
+                ? "bg-[#1a3025] text-[#fdfbf9]"
+                : "text-[#1a3025]"
             }`}
           >
             Requests · {requestCount}
@@ -8056,26 +8058,26 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
 
         {view === "friends" && (
           <>
-            <div className="relative mb-4">
+            <div className="relative mb-[22px]">
               <Search
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                size={18}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1a3025]/60"
               />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search your friends"
-                className="w-full pl-9 pr-3 py-2 rounded-full border border-neutral-200 bg-white text-base focus:outline-none focus:border-[#455d3b]"
+                className="w-full h-12 pl-11 pr-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
               />
             </div>
 
             {friends === null && (
-              <p className="text-sm text-neutral-500 text-center py-8">Loading…</p>
+              <p className="text-sm text-[#1a3025]/60 text-center py-8">Loading…</p>
             )}
             {friends !== null && filteredFriends.length === 0 && (
-              <div className="rounded-3xl bg-white p-6 shadow-sm border border-neutral-100 text-center">
-                <p className="text-sm text-neutral-600 mb-3">
+              <div className="rounded-[18px] bg-white p-6 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] text-center">
+                <p className="text-sm text-[#1a3025]/75">
                   {friends.length === 0
                     ? "No friends yet. Tap the + to invite someone."
                     : "No matches for that search."}
@@ -8086,26 +8088,26 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                 while searching so results stay one plain list. */}
             {friends !== null && friends.length > 0 && !search.trim() && onSaveTop && (
               <>
-                <div className="mb-2 flex items-baseline justify-between px-1">
-                  <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <div className="mb-2.5 flex items-baseline justify-between">
+                  <p className="fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
                     Top friends
                   </p>
-                  <p className="text-[11px] text-neutral-400">Friends can see this</p>
+                  <p className="text-xs text-[#1a3025]/75">Friends can see this</p>
                 </div>
-                <div className="mb-4 rounded-3xl bg-white shadow-sm border border-neutral-100 overflow-hidden">
+                <div className="mb-[22px] rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] overflow-hidden">
                   {topRows.length === 0 && (
-                    <p className="px-4 py-3 text-sm text-neutral-500">
+                    <p className="px-4 py-3 text-sm text-[#1a3025]/75">
                       Tap the star next to a friend to add them. Up to 4.
                     </p>
                   )}
                   {topRows.map((f, i) => (
                     <div
                       key={f.otherId}
-                      className={`flex items-center gap-3 px-4 py-2.5 ${
-                        i > 0 ? "border-t border-neutral-100" : ""
+                      className={`flex items-center gap-3 px-3.5 py-2.5 ${
+                        i > 0 ? "border-t-[1.5px] border-[#1a3025]/[0.12]" : ""
                       }`}
                     >
-                      <span className="w-4 text-center text-xs font-semibold text-neutral-400">
+                      <span className="fl-gothic w-4 text-center text-2xl leading-none text-[#1a3025]">
                         {i + 1}
                       </span>
                       <button
@@ -8115,12 +8117,12 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                       >
                         <span
                           className={`rounded-full ${
-                            i === 0 ? "ring-2 ring-[#f4a820] ring-offset-2" : ""
+                            i === 0 ? "ring-2 ring-[#1a3025] ring-offset-2" : ""
                           }`}
                         >
                           <FriendAvatar profile={f.profile} small />
                         </span>
-                        <span className="truncate text-sm font-medium">
+                        <span className="truncate fl-display text-base font-bold leading-tight text-[#1a3025]">
                           {f.profile?.display_name || "Unknown"}
                         </span>
                       </button>
@@ -8130,9 +8132,9 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                           aria-label="Move up"
                           disabled={topBusy}
                           onClick={() => saveTop(moveTopUp(topIds, f.otherId))}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 active:scale-95 transition disabled:opacity-50"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition disabled:opacity-50"
                         >
-                          <ChevronUp size={14} />
+                          <ChevronUp size={16} />
                         </button>
                       )}
                       <button
@@ -8140,41 +8142,41 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                         aria-label="Remove from top friends"
                         disabled={topBusy}
                         onClick={() => saveTop(topIds.filter((x) => x !== f.otherId))}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 active:scale-95 transition disabled:opacity-50"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdfbf9] text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition disabled:opacity-50"
                       >
-                        <X size={13} />
+                        <X size={15} />
                       </button>
                     </div>
                   ))}
                 </div>
-                <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <p className="mb-2.5 fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
                   All friends
                 </p>
               </>
             )}
             {friends !== null && filteredFriends.length > 0 && (
-              <div className="rounded-3xl bg-white shadow-sm border border-neutral-100 overflow-hidden">
+              <div className="rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] overflow-hidden">
                 {filteredFriends.map((f, idx) => {
                   const isTop = topIds.includes(f.otherId);
                   return (
                     <div
                       key={f.id}
-                      className={`flex items-center gap-1 pr-2 ${
-                        idx > 0 ? "border-t border-neutral-100" : ""
+                      className={`flex items-center gap-1 pr-1.5 ${
+                        idx > 0 ? "border-t-[1.5px] border-[#1a3025]/[0.12]" : ""
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => onOpenProfile?.(f.otherId)}
-                        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left hover:bg-neutral-50 active:scale-[0.99] transition"
+                        className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left active:scale-[0.99] transition"
                       >
                         <FriendAvatar profile={f.profile} />
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">
+                          <p className="fl-display text-base font-bold leading-tight text-[#1a3025] truncate">
                             {f.profile?.display_name || "Unknown"}
                           </p>
                           {f.profile?.username && (
-                            <p className="text-xs text-neutral-500 truncate">
+                            <p className="text-[13px] leading-snug text-[#1a3025]/75 truncate">
                               @{f.profile.username}
                             </p>
                           )}
@@ -8187,12 +8189,12 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                           aria-pressed={isTop}
                           disabled={topBusy}
                           onClick={() => starTap(f.otherId)}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full active:scale-90 transition disabled:opacity-50"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full active:scale-90 transition disabled:opacity-50"
                         >
                           <Star
-                            size={18}
-                            className={isTop ? "text-[#f4a820]" : "text-neutral-300"}
-                            fill={isTop ? "#f4a820" : "none"}
+                            size={20}
+                            className={isTop ? "text-[#1a3025]" : "text-[#1a3025]/45"}
+                            fill={isTop ? "#90f972" : "none"}
                           />
                         </button>
                       )}
@@ -8206,26 +8208,26 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
 
         {view === "requests" && (
           <>
-            <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2 px-1">
+            <p className="mt-2 mb-2.5 fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
               Incoming · {incoming?.length ?? 0}
             </p>
             {incoming === null && (
-              <p className="text-sm text-neutral-500 text-center py-4">Loading…</p>
+              <p className="text-sm text-[#1a3025]/60 text-center py-4">Loading…</p>
             )}
             {incoming !== null && incoming.length === 0 && (
-              <div className="rounded-3xl bg-white p-5 shadow-sm border border-neutral-100 mb-4">
-                <p className="text-sm text-neutral-600">
+              <div className="rounded-[18px] bg-white p-5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] mb-[22px]">
+                <p className="text-sm text-[#1a3025]/75">
                   No incoming requests.
                 </p>
               </div>
             )}
             {incoming !== null && incoming.length > 0 && (
-              <div className="rounded-3xl bg-white shadow-sm border border-neutral-100 overflow-hidden mb-4">
+              <div className="rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] overflow-hidden mb-[22px]">
                 {incoming.map((r, idx) => (
                   <div
                     key={r.id}
-                    className={`px-4 py-3 ${
-                      idx > 0 ? "border-t border-neutral-100" : ""
+                    className={`p-3.5 ${
+                      idx > 0 ? "border-t-[1.5px] border-[#1a3025]/[0.12]" : ""
                     }`}
                   >
                     <button
@@ -8235,11 +8237,11 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                     >
                       <FriendAvatar profile={r.profile} />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate">
+                        <p className="fl-display text-base font-bold leading-tight text-[#1a3025] truncate">
                           {r.profile?.display_name || "Unknown"}
                         </p>
                         {r.profile?.username && (
-                          <p className="text-xs text-neutral-500 truncate">
+                          <p className="text-[13px] leading-snug text-[#1a3025]/75 truncate">
                             @{r.profile.username}
                           </p>
                         )}
@@ -8250,7 +8252,7 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                         type="button"
                         disabled={actingId === r.id}
                         onClick={() => setStatus(r.id, "accepted")}
-                        className="flex-1 rounded-full bg-[#455d3b] text-white text-xs font-medium py-2 disabled:opacity-50"
+                        className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-[#90f972] text-[22px] leading-none text-[#1a3025] disabled:opacity-50"
                       >
                         Accept
                       </button>
@@ -8258,7 +8260,7 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                         type="button"
                         disabled={actingId === r.id}
                         onClick={() => setStatus(r.id, "declined")}
-                        className="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 disabled:opacity-50"
+                        className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-white text-[22px] leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
                       >
                         Decline
                       </button>
@@ -8267,9 +8269,9 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                         disabled={actingId === r.id}
                         onClick={() => setStatus(r.id, "blocked")}
                         aria-label="Block"
-                        className="rounded-full border border-neutral-300 px-3 py-2 text-neutral-500 disabled:opacity-50"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] disabled:opacity-50"
                       >
-                        <X size={14} />
+                        <X size={16} />
                       </button>
                     </div>
                   </div>
@@ -8278,15 +8280,15 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
             )}
 
             {/* Pending sent — boxed sub-block, visually distinct from incoming. */}
-            <div className="bg-neutral-100 rounded-3xl p-4">
-              <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2">
+            <div className="rounded-[18px] border-[1.5px] border-dashed border-[#1a3025]/60 px-3.5 pb-3.5 pt-4">
+              <p className="mb-3 fl-display text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
                 Pending · you sent · {pending?.length ?? 0}
               </p>
               {pending === null && (
-                <p className="text-sm text-neutral-500 text-center py-2">Loading…</p>
+                <p className="text-sm text-[#1a3025]/60 text-center py-2">Loading…</p>
               )}
               {pending !== null && pending.length === 0 && (
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-[#1a3025]/75">
                   No outgoing requests.
                 </p>
               )}
@@ -8295,15 +8297,15 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                   {pending.map((r) => (
                     <div
                       key={r.id}
-                      className="flex items-center gap-3 bg-white rounded-2xl px-3 py-2"
+                      className="flex items-center gap-3 bg-white rounded-[13px] px-3 py-2.5 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]"
                     >
                       <FriendAvatar profile={r.profile} small />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate">
+                        <p className="fl-display text-base font-bold leading-tight text-[#1a3025] truncate">
                           {r.profile?.display_name || "Unknown"}
                         </p>
                         {r.profile?.username && (
-                          <p className="text-[11px] text-neutral-500 truncate">
+                          <p className="text-[13px] leading-snug text-[#1a3025]/75 truncate">
                             @{r.profile.username}
                           </p>
                         )}
@@ -8312,7 +8314,7 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, 
                         type="button"
                         disabled={actingId === r.id}
                         onClick={() => setStatus(r.id, "declined")}
-                        className="text-xs text-neutral-500 hover:text-red-600 disabled:opacity-50"
+                        className="px-1 py-2 text-[13px] font-bold text-[#1a3025] disabled:opacity-50"
                       >
                         Cancel
                       </button>
