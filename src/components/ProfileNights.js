@@ -17,6 +17,7 @@ import { lookParts } from "./nightLooks";
 import {
   withMonthBreaks,
   collapseNights,
+  nightOfMap,
   nightCardKind,
   visibleComingUp,
 } from "../lib/profileNights";
@@ -45,7 +46,24 @@ async function decorate(rows, subjectId, subjectName) {
     new Set(rows.map((r) => r.user_id).filter((id) => id && id !== subjectId))
   );
   const rootIds = Array.from(new Set(rows.map((r) => r.rootId || r.id)));
-  const actIds = Array.from(new Set([...rows.map((r) => r.id), ...rootIds]));
+  // EVERYONE'S PHOTOS (Dec 17, Mark: a Magazine night showed no photo on
+  // his profile because the photos were a friend's). A night's photos sit
+  // on whoever added them: the friends who joined have their own rows
+  // under the root. Collect the same two levels below the root that the
+  // check-in card does, so the tile and the card agree.
+  const { data: l1 } = await supabase
+    .from("activities")
+    .select("id, joined_from")
+    .in("joined_from", rootIds);
+  const { data: l2 } =
+    l1 && l1.length > 0
+      ? await supabase
+          .from("activities")
+          .select("id, joined_from")
+          .in("joined_from", l1.map((r) => r.id))
+      : { data: [] };
+  const nightOf = nightOfMap(rows, [...(l1 || []), ...(l2 || [])]);
+  const actIds = Object.keys(nightOf);
   const [vRes, pRes, lookRes, phRes] = await Promise.all([
     vids.length
       ? supabase.from("venues").select("*").in("id", vids)
@@ -66,12 +84,7 @@ async function decorate(rows, subjectId, subjectName) {
   const lookById = lookRes.error
     ? {}
     : Object.fromEntries((lookRes.data || []).map((a) => [a.id, a]));
-  // Group photos by night (a row's own id or its root).
-  const nightOf = {};
-  rows.forEach((r) => {
-    nightOf[r.id] = r.rootId || r.id;
-    nightOf[r.rootId || r.id] = r.rootId || r.id;
-  });
+  // Group photos by night (nightOf: any row of the night → its root).
   const photosByNight = {};
   (phRes.data || []).forEach((p) => {
     const k = nightOf[p.activity_id];

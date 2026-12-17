@@ -70,6 +70,27 @@ export function collapseNights(rows, subjectId, parentOwner = {}, seen = new Set
   return out;
 }
 
+// Which night does a row belong to? Maps every row of a night to its root:
+// the listed rows themselves, their roots, and the rows friends made by
+// joining (children: [{ id, joined_from }], parents before their own
+// children). Photos sit on whoever added them, so the profile list needs
+// all of these to find a night's photos. Keys are strings (ids from an
+// object's keys); a child of something unknown is ignored.
+export function nightOfMap(rows, children) {
+  const map = {};
+  (rows || []).forEach((r) => {
+    const root = r.rootId || r.id;
+    map[r.id] = root;
+    map[root] = root;
+  });
+  (children || []).forEach((c) => {
+    if (!c || c.id == null || map[c.id] != null) return;
+    const root = map[c.joined_from];
+    if (root != null) map[c.id] = root;
+  });
+  return map;
+}
+
 // Which card a night gets in the list.
 //   a look's name ("darkroom", "magazine") - the host picked that look
 //                (any tense, photos or not); its tile comes from

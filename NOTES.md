@@ -226,6 +226,18 @@ The steps, in order:
 
 ## Log
 
+### Dec 17, 2026 · Profile list: a night's tile shows everyone's photos
+
+- Mark (phone, first Magazine night): the card had its cover, but the tile
+  on his profile had no photo. Cause: the photos were Resha's. The profile
+  list only looked for photos on your own row and the night's root, while
+  the card looks across everyone who joined. Now the list collects the
+  same two levels under the root (`decorate` in ProfileNights.js;
+  `nightOfMap` in `lib/profileNights.js`, +1 test).
+- Not a Magazine bug: it fixes Darkroom and Plain tiles too. A Plain night
+  whose only photos are a friend's now gets the photo card instead of the
+  small row.
+
 ### Dec 17, 2026 · End all "Still deciding" sessions
 
 - Mark: "we need a way that we can end all sessions that are still

@@ -3,6 +3,7 @@ import {
   withMonthBreaks,
   collapseNights,
   nightCardKind,
+  nightOfMap,
   visibleComingUp,
 } from "./profileNights";
 
@@ -71,4 +72,28 @@ test("a friend's Coming up: invited or on the map for friends only", () => {
     { id: 3, show_map: false },
   ];
   expect(visibleComingUp(nights, [3]).map((n) => n.id)).toEqual([2, 3]);
+});
+
+test("a night's photos: friends' rows under the root count as the same night", () => {
+  // Mark's field case (Dec 17): his night, the photos were Resha's.
+  const rows = [
+    { id: "mine", rootId: "mine" },
+    { id: "joined", rootId: "theirRoot" }, // a night Mark joined
+  ];
+  const children = [
+    { id: "resha", joined_from: "mine" },
+    { id: "tom", joined_from: "theirRoot" },
+    { id: "reshaLeg", joined_from: "resha" }, // second level
+    { id: "stranger", joined_from: "elsewhere" }, // not one of these nights
+    { id: "joined", joined_from: "theirRoot" }, // already known: unchanged
+  ];
+  const m = nightOfMap(rows, children);
+  expect(m.mine).toBe("mine");
+  expect(m.resha).toBe("mine");
+  expect(m.reshaLeg).toBe("mine");
+  expect(m.joined).toBe("theirRoot");
+  expect(m.theirRoot).toBe("theirRoot");
+  expect(m.tom).toBe("theirRoot");
+  expect(m.stranger).toBeUndefined();
+  expect(nightOfMap([], null)).toEqual({});
 });
