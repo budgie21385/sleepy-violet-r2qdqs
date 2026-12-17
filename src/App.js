@@ -62,6 +62,7 @@ import { AddHostFriendCard } from "./components/AddHostFriendCard";
 import { ActivityDrawer } from "./components/ActivityDrawer";
 import { FriendAvatar } from "./components/FriendAvatar";
 import { TopFriends } from "./components/TopFriends";
+import { toggleTop, moveTopUp } from "./lib/topFriends";
 import { ProfileNights } from "./components/ProfileNights";
 import { TheirFriends, TheirLists } from "./components/ProfileExtras";
 import { ListsScreen } from "./components/ListsScreen";
@@ -91,7 +92,7 @@ import {
   PICK_TOGETHER_ENABLED,
   SEND_ALL_MAX,
 } from "./lib/constants";
-import { RotateCcw, ChevronDown, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon } from "lucide-react";
+import { RotateCcw, ChevronDown, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon, Star, ChevronUp } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import { prefetchVenueDetails } from "./lib/venueDetails";
 import { sendPush } from "./lib/push";
@@ -6538,6 +6539,21 @@ function ProfileTab({
           userId={session?.user?.id}
           onBack={() => setShowFriends(false)}
           showToast={showToast}
+          topIds={profile?.top_friends || []}
+          onSaveTop={async (next) => {
+            // Optimistic, reverted on failure (same as the old editor).
+            const prev = profile?.top_friends || [];
+            setProfile?.((p) => (p ? { ...p, top_friends: next } : p));
+            const { error } = await supabase
+              .from("profiles")
+              .update({ top_friends: next })
+              .eq("id", session?.user?.id);
+            if (error) {
+              console.error("Top friends save failed:", error);
+              setProfile?.((p) => (p ? { ...p, top_friends: prev } : p));
+              showToast?.("Couldn't save your top friends");
+            }
+          }}
           onOpenProfile={onOpenProfile}
           onAddFriend={onFindFriends}
         />
@@ -6734,7 +6750,6 @@ function ProfileTab({
         <TopFriends
           userId={session?.user?.id}
           profile={profile}
-          setProfile={setProfile}
           onSeeAll={() => setShowFriends(true)}
           friendCount={friendCount}
           requestCount={requestCount}
@@ -7843,13 +7858,32 @@ function SessionsScreen({ venues, userId, savedIds, onSave, onUnsave, onHide, on
 // Two-step fetch: friendships → profiles for referenced user_ids → merge in JS.
 // friendships table has no FK to profiles (both link to auth.users), so no
 // implicit Supabase join. Refetch on every mount + after every action.
-function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend }) {
+// FRIENDS screen. Since Dec 17 it is THE one friends list (Mark: tapping a
+// top friend and tapping See all used to open two different lists): top
+// friends sit at the top in order (move up / remove), and every friend row
+// has a star to put them in or take them out (up to 4).
+function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend, topIds = [], onSaveTop }) {
   const [view, setView] = useState("friends");
   const [friends, setFriends] = useState(null); // null = loading; array when loaded
   const [incoming, setIncoming] = useState(null);
   const [pending, setPending] = useState(null);
   const [search, setSearch] = useState("");
   const [actingId, setActingId] = useState(null); // friendship.id mid-update, blocks double-tap
+  const [topBusy, setTopBusy] = useState(false);
+  async function saveTop(next) {
+    if (topBusy || !onSaveTop) return;
+    setTopBusy(true);
+    await onSaveTop(next);
+    setTopBusy(false);
+  }
+  function starTap(otherId) {
+    const next = toggleTop(topIds, otherId);
+    if (!next) {
+      showToast?.("That's your top 4. Remove one to swap someone in.");
+      return;
+    }
+    saveTop(next);
+  }
 
   // Loads all three datasets in parallel then resolves profile rows for
   // referenced user_ids in a single batch fetch. Profile lookups indexed by
@@ -7942,6 +7976,11 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend }
   }
 
   const friendCount = friends?.length ?? 0;
+  const friendByOther = Object.fromEntries(
+    (friends || []).map((f) => [f.otherId, f])
+  );
+  // Only ids that are still friends show (an ex-friend just drops off).
+  const topRows = topIds.map((id) => friendByOther[id]).filter(Boolean);
   const requestCount = (incoming?.length ?? 0) + (pending?.length ?? 0);
 
   // Search filter applies to the Friends view only — case-insensitive match on
@@ -8034,31 +8073,123 @@ function FriendsScreen({ userId, onBack, showToast, onOpenProfile, onAddFriend }
                 </p>
               </div>
             )}
+            {/* TOP FRIENDS, in order, at the top of the same list. Hidden
+                while searching so results stay one plain list. */}
+            {friends !== null && friends.length > 0 && !search.trim() && onSaveTop && (
+              <>
+                <div className="mb-2 flex items-baseline justify-between px-1">
+                  <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                    Top friends
+                  </p>
+                  <p className="text-[11px] text-neutral-400">Friends can see this</p>
+                </div>
+                <div className="mb-4 rounded-3xl bg-white shadow-sm border border-neutral-100 overflow-hidden">
+                  {topRows.length === 0 && (
+                    <p className="px-4 py-3 text-sm text-neutral-500">
+                      Tap the star next to a friend to add them. Up to 4.
+                    </p>
+                  )}
+                  {topRows.map((f, i) => (
+                    <div
+                      key={f.otherId}
+                      className={`flex items-center gap-3 px-4 py-2.5 ${
+                        i > 0 ? "border-t border-neutral-100" : ""
+                      }`}
+                    >
+                      <span className="w-4 text-center text-xs font-semibold text-neutral-400">
+                        {i + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onOpenProfile?.(f.otherId)}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      >
+                        <span
+                          className={`rounded-full ${
+                            i === 0 ? "ring-2 ring-[#f4a820] ring-offset-2" : ""
+                          }`}
+                        >
+                          <FriendAvatar profile={f.profile} small />
+                        </span>
+                        <span className="truncate text-sm font-medium">
+                          {f.profile?.display_name || "Unknown"}
+                        </span>
+                      </button>
+                      {i > 0 && (
+                        <button
+                          type="button"
+                          aria-label="Move up"
+                          disabled={topBusy}
+                          onClick={() => saveTop(moveTopUp(topIds, f.otherId))}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 active:scale-95 transition disabled:opacity-50"
+                        >
+                          <ChevronUp size={14} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        aria-label="Remove from top friends"
+                        disabled={topBusy}
+                        onClick={() => saveTop(topIds.filter((x) => x !== f.otherId))}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 active:scale-95 transition disabled:opacity-50"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+                  All friends
+                </p>
+              </>
+            )}
             {friends !== null && filteredFriends.length > 0 && (
               <div className="rounded-3xl bg-white shadow-sm border border-neutral-100 overflow-hidden">
-                {filteredFriends.map((f, idx) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => onOpenProfile?.(f.otherId)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-neutral-50 active:scale-[0.99] transition ${
-                      idx > 0 ? "border-t border-neutral-100" : ""
-                    }`}
-                  >
-                    <FriendAvatar profile={f.profile} />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">
-                        {f.profile?.display_name || "Unknown"}
-                      </p>
-                      {f.profile?.username && (
-                        <p className="text-xs text-neutral-500 truncate">
-                          @{f.profile.username}
-                        </p>
+                {filteredFriends.map((f, idx) => {
+                  const isTop = topIds.includes(f.otherId);
+                  return (
+                    <div
+                      key={f.id}
+                      className={`flex items-center gap-1 pr-2 ${
+                        idx > 0 ? "border-t border-neutral-100" : ""
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenProfile?.(f.otherId)}
+                        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left hover:bg-neutral-50 active:scale-[0.99] transition"
+                      >
+                        <FriendAvatar profile={f.profile} />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm truncate">
+                            {f.profile?.display_name || "Unknown"}
+                          </p>
+                          {f.profile?.username && (
+                            <p className="text-xs text-neutral-500 truncate">
+                              @{f.profile.username}
+                            </p>
+                          )}
+                        </div>
+                      </button>
+                      {onSaveTop && (
+                        <button
+                          type="button"
+                          aria-label={isTop ? "Remove from top friends" : "Add to top friends"}
+                          aria-pressed={isTop}
+                          disabled={topBusy}
+                          onClick={() => starTap(f.otherId)}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full active:scale-90 transition disabled:opacity-50"
+                        >
+                          <Star
+                            size={18}
+                            className={isTop ? "text-[#f4a820]" : "text-neutral-300"}
+                            fill={isTop ? "#f4a820" : "none"}
+                          />
+                        </button>
                       )}
                     </div>
-                    <span className="text-neutral-400 text-lg leading-none">›</span>
-                  </button>
-                ))}
+                  );
+                })}
               </div>
             )}
           </>

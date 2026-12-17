@@ -149,6 +149,18 @@ Rules for any chat doing design:
 
 ## Log
 
+### Dec 17, 2026 · Your top friends and your friends are ONE list
+
+- Mark: "clicking on top friends opens one list and clicking on the see all
+  friends opens a second. Why are these not the same list". The Top friends
+  editor sheet (TopFriends.js, Oct 11) is gone. Every tap on the profile
+  shelf (a face, the +, See all) and the "N friends" button opens the
+  Friends screen. Its Friends tab now starts with TOP FRIENDS (in order,
+  move up, remove; "Friends can see this"), then ALL FRIENDS with a star on
+  each row to add/remove (up to 4; a 5th gets "Remove one to swap").
+  Pure maths in `lib/topFriends.js` (+2 tests). Saves to
+  profiles.top_friends as before (no SQL).
+
 ### Dec 17, 2026 · Friend profile: top friends + friends in ONE section
 
 - Mark: the two sections "should be combined". `TheirFriends` is now one
