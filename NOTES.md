@@ -8,6 +8,10 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-17_profile-lists-and-spots.sql` in Supabase (SQL
+  Editor).** Lists visible to friends by default (existing ones switched
+  on), a Saved privacy switch, safe reads of a friend's lists, and Spots as
+  a shareable map. Needed before the new profile goes live. Asked Dec 17.
 - **Try Darkroom on one of your own nights** (cog → Look → Darkroom) and
   say if anything looks off.
 - **Decide whether to make this repo private.** It is public today, so anyone
@@ -144,6 +148,25 @@ Rules for any chat doing design:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 17, 2026 · Profile redesign: the database change (SQL only)
+
+- Mark's profile decisions (Dec 17, design canvas, "Profile" row): one
+  scrolling page, no Now/Next/Been tabs. Coming up on top; then everything
+  they've done, newest first, endless scroll, month labels, no "Been"
+  label; a night that's on right now is simply first in that list. Own
+  profile: Lists + friends as small buttons up top, Top friends kept. A
+  friend's profile: their Top friends ("you're #2") and their lists.
+  Lists are visible to friends BY DEFAULT (Mark: "we don't have any users,
+  so we just switch them"), incl. Saved; Spots too; Spots become a
+  shareable map. A friend's Coming up shows only nights you're invited to
+  or that are on the public map.
+- `sql/2026-12-17_profile-lists-and-spots.sql`: `venue_lists.is_public`
+  default true + all switched on; `profiles.saved_public` (default true);
+  `flanit_is_my_friend()` (only ever about the caller); 
+  `get_profile_lists(user)` and `get_profile_list_venues(user, kind,
+  list_id)` (friend-checked, privacy-checked); `shared_maps` kind 'spots'
+  and `get_shared_map` returning `spots`.
 
 ### Dec 17, 2026 · Darkroom: envelope retired
 
