@@ -388,17 +388,17 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-[#1a3025]/45"
       />
       <div
-        className="absolute left-0 right-0 top-12 mx-auto max-w-sm bg-white rounded-3xl shadow-2xl overflow-y-auto p-5"
+        className="absolute left-0 right-0 top-12 mx-auto max-w-sm fl-body bg-[#fdfbf9] text-[#1a3025] rounded-[18px] shadow-[0_18px_50px_rgba(26,48,37,0.35)] overflow-y-auto p-5"
         style={{ width: "calc(100% - 1.5rem)", maxHeight: "calc(100% - 130px)" }}
       >
-        <div className="flex items-start justify-between mb-1">
+        <div className="flex items-start justify-between mb-3">
           {/* TITLES ARE THE QUESTION IN TENSE (Mark, Oct 10) — "check in"
               retired from user-facing copy; the title morphs with the
               when-pill like everything else. */}
-          <p className="text-sm font-semibold">
+          <p className="fl-display pt-[5px] text-[26px] font-black leading-none tracking-[-0.02em]">
             {isEvent
               ? "Create an event"
               : addMode === "now"
@@ -411,7 +411,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="-mt-1 -mr-1 w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-neutral-500 hover:bg-neutral-100"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition text-sm"
           >
             ✕
           </button>
@@ -419,14 +419,14 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
         {/* Intro blurb: events only (Oct 10 — the casual form's two-line
             explainer was costing the Done button its place on screen). */}
         {isEvent && (
-          <p className="text-[11px] text-neutral-500 mb-3">
+          <p className="text-[13px] leading-snug text-[#1a3025]/75 mb-3">
             The album's ready before the night. Anyone can add photos with
             your link, even without Flanit.
           </p>
         )}
         {/* What / Where / When (Mark, Aug 20) — three questions, no more
             words. Also settles audit #4: flat labels beat mode-aware ones. */}
-        <label className="block text-[11px] font-medium text-neutral-500 mb-1 px-1">
+        <label className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
           What?
         </label>
         <input
@@ -434,23 +434,23 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           onChange={(e) => setAddLabel(e.target.value)}
           placeholder="Renasha's birthday (optional)"
           maxLength={80}
-          className="w-full rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b] mb-3"
+          className="w-full h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025] mb-3"
         />
 
-        <label className="block text-[11px] font-medium text-neutral-500 mb-1 px-1">
+        <label className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
           Where?
         </label>
         {addVenues.map((v, i) => (
           <div
             key={v.id}
-            className="flex items-center gap-2.5 rounded-xl bg-neutral-50 px-3 py-2.5 mb-1.5"
+            className="flex h-12 items-center gap-2.5 rounded-[13px] bg-white px-3.5 mb-1.5 shadow-[inset_0_0_0_1.5px_#1a3025]"
           >
-            <MapPin size={15} className="shrink-0 text-[#455d3b]" />
-            <span className="flex-1 min-w-0 truncate text-sm font-medium text-neutral-900">
+            <MapPin size={15} className="shrink-0 text-[#1a3025]" />
+            <span className="fl-display flex-1 min-w-0 truncate pt-[2px] text-base font-bold text-[#1a3025]">
               {v.name}
             </span>
             {i > 0 && (
-              <span className="text-[11px] text-neutral-400 shrink-0">then</span>
+              <span className="text-[11px] text-[#1a3025]/60 shrink-0">then</span>
             )}
             <button
               type="button"
@@ -458,7 +458,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
               onClick={() =>
                 setAddVenues((prev) => prev.filter((x) => x.id !== v.id))
               }
-              className="text-xs text-neutral-500 underline shrink-0"
+              className="text-xs text-[#1a3025]/75 underline shrink-0"
             >
               Remove
             </button>
@@ -468,7 +468,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           <button
             type="button"
             onClick={() => setAddSearching(true)}
-            className="mt-1 mb-1 text-xs text-[#455d3b] underline underline-offset-2"
+            className="mt-1 mb-1 text-xs text-[#1a3025] underline underline-offset-2"
           >
             + Add another location
           </button>
@@ -482,7 +482,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
               }}
               onBlur={() => setAddBlurred(true)}
               placeholder="Search for the place, or type your own"
-              className="w-full rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b]"
+              className="w-full h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
             />
             {addVenues.length > 0 && (
               <button
@@ -493,7 +493,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   setAddResults([]);
                   setAddGoogle([]);
                 }}
-                className="mt-1.5 text-xs text-neutral-500 underline underline-offset-2"
+                className="mt-1.5 text-xs text-[#1a3025]/75 underline underline-offset-2"
               >
                 Cancel
               </button>
@@ -504,14 +504,14 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   key={v.id}
                   type="button"
                   onClick={() => pickVenue(v)}
-                  className="w-full flex items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-neutral-50 active:scale-[0.99] transition"
+                  className="w-full flex items-center gap-2.5 rounded-xl px-2 py-2 text-left active:scale-[0.99] transition"
                 >
-                  <MapPin size={15} className="shrink-0 text-neutral-400" />
-                  <span className="flex-1 min-w-0 truncate text-sm text-neutral-800">
+                  <MapPin size={15} className="shrink-0 text-[#1a3025]/60" />
+                  <span className="flex-1 min-w-0 truncate text-[15px] text-[#1a3025]">
                     {v.name}
                   </span>
                   {v.suburb && (
-                    <span className="text-[11px] text-neutral-400 shrink-0">
+                    <span className="text-[11px] text-[#1a3025]/60 shrink-0">
                       {v.suburb}
                     </span>
                   )}
@@ -519,7 +519,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
               ))}
               {addGoogle.length > 0 && (
                 <>
-                  <p className="px-2 pt-2 text-[10px] font-medium uppercase tracking-wide text-neutral-400">
+                  <p className="px-2 pt-2 text-[10px] font-medium uppercase tracking-wide text-[#1a3025]/60">
                     More places
                   </p>
                   {addGoogle.map((r) => (
@@ -528,13 +528,13 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                       type="button"
                       disabled={!!addingPlaceId}
                       onClick={() => pickGooglePlace(r)}
-                      className="w-full flex items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-neutral-50 active:scale-[0.99] transition disabled:opacity-50"
+                      className="w-full flex items-center gap-2.5 rounded-xl px-2 py-2 text-left active:scale-[0.99] transition disabled:opacity-50"
                     >
-                      <MapPin size={15} className="shrink-0 text-neutral-300" />
-                      <span className="flex-1 min-w-0 truncate text-sm text-neutral-800">
+                      <MapPin size={15} className="shrink-0 text-[#1a3025]/40" />
+                      <span className="flex-1 min-w-0 truncate text-[15px] text-[#1a3025]">
                         {r.name}
                       </span>
-                      <span className="text-[11px] text-neutral-400 shrink-0 truncate max-w-[110px]">
+                      <span className="text-[11px] text-[#1a3025]/60 shrink-0 truncate max-w-[110px]">
                         {addingPlaceId === r.place_id ? "Adding…" : r.address || ""}
                       </span>
                     </button>
@@ -545,8 +545,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                 <div
                   className={`mt-2 rounded-xl border p-2.5 transition ${
                     addBlurred && addResults.length === 0
-                      ? "border-[#455d3b] bg-[#edf2eb]"
-                      : "border-neutral-200 bg-white"
+                      ? "border-[#1a3025] bg-[#90f972]"
+                      : "border-[#1a3025]/20 bg-white"
                   }`}
                 >
                   <button
@@ -561,12 +561,12 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                     }}
                     className="w-full flex items-center gap-2.5 text-left active:scale-[0.99] transition disabled:opacity-50"
                   >
-                    <Home size={15} className="shrink-0 text-[#455d3b]" />
+                    <Home size={15} className="shrink-0 text-[#1a3025]" />
                     <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-medium text-neutral-900 truncate">
+                      <span className="block text-sm font-medium text-[#1a3025] truncate">
                         Use "{addQ.trim()}"
                       </span>
-                      <span className="block text-[11px] text-neutral-500">
+                      <span className="block text-[13px] leading-snug text-[#1a3025]/75">
                         A place of your own — just a name. No address, and it
                         won't appear on the map.
                       </span>
@@ -599,9 +599,9 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   }}
                   placeholder="Street address (optional)"
                   maxLength={200}
-                  className="w-full rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b] mb-1"
+                  className="w-full h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025] mb-1"
                 />
-                <p className="mb-2 px-1 text-[10px] text-neutral-400">
+                <p className="mb-2 px-1 text-xs text-[#1a3025]/60">
                   Only your guest list ever sees the address.
                 </p>
               </>
@@ -614,9 +614,9 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
               }}
               placeholder="Suburb (optional)"
               maxLength={40}
-              className="w-full rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b] mb-1"
+              className="w-full h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025] mb-1"
             />
-            <p className="mb-1 px-1 text-[10px] text-neutral-400">
+            <p className="mb-1 px-1 text-xs text-[#1a3025]/60">
               Friends only ever see the suburb.
             </p>
           </div>
@@ -631,8 +631,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             once accepting can mean attending. */}
         {!isEvent && friends && friends.length > 0 && (
           <>
-            <label className="mt-3 block text-[11px] font-medium text-neutral-500 mb-1 px-1">
-              Who? <span className="text-neutral-400">(optional)</span>
+            <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
+              Who? <span className="font-normal text-[#1a3025]/60">(optional)</span>
             </label>
             {whoIds.size > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-1.5">
@@ -643,7 +643,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                       key={f.id}
                       type="button"
                       onClick={() => toggleWho(f.id)}
-                      className="rounded-full bg-[#455d3b] px-3 py-1.5 text-xs font-medium text-white transition active:scale-95"
+                      className="fl-display h-9 rounded-full bg-[#1a3025] px-3.5 pt-[3px] text-sm font-bold leading-none text-[#fdfbf9] transition active:scale-95"
                     >
                       {(f.display_name || "Friend").split(" ")[0]} ✕
                     </button>
@@ -655,7 +655,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                 value={whoQ}
                 onChange={(e) => setWhoQ(e.target.value)}
                 placeholder="Search friends"
-                className="mb-1.5 w-full rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b]"
+                className="mb-1.5 w-full h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
               />
             )}
             {(friends.length <= 8 || whoQ.trim().length > 0) && (
@@ -678,7 +678,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                         toggleWho(f.id);
                         setWhoQ("");
                       }}
-                      className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition active:scale-95"
+                      className="fl-display h-9 rounded-full bg-white px-3.5 pt-[3px] text-sm font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] transition active:scale-95"
                     >
                       {(f.display_name || "Friend").split(" ")[0]}
                     </button>
@@ -686,14 +686,14 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
               </div>
             )}
             {whoIds.size > 0 && (
-              <p className="mb-2 px-1 text-[10px] text-neutral-400">
+              <p className="mb-2 px-1 text-xs text-[#1a3025]/60">
                 They'll be asked before their friends see anything.
               </p>
             )}
           </>
         )}
 
-        <label className="mt-3 block text-[11px] font-medium text-neutral-500 mb-1 px-1">
+        <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
           When?
         </label>
         {/* THE WHEN-PILL (Oct 10): one row showing the door's answer;
@@ -702,27 +702,27 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             form. The "upcoming night" hint line retired with it. */}
         {!isEvent && !whenEdit && (
           <div className="mb-2 flex gap-2">
-            <span className="flex-1 flex items-center justify-center rounded-full border border-[#455d3b] bg-[#edf2eb] px-4 py-2.5 text-sm font-medium text-[#455d3b]">
+            <span className="fl-display flex-1 flex h-12 items-center justify-center rounded-[13px] bg-white px-4 pt-[3px] text-base font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025]">
               {whenPillLabel()}
             </span>
             <button
               type="button"
               onClick={() => setWhenEdit(true)}
-              className="shrink-0 rounded-full border border-neutral-200 px-4 py-2.5 text-sm text-neutral-500 active:scale-95 transition"
+              className="fl-display shrink-0 h-12 rounded-[13px] bg-white px-4 pt-[3px] text-sm font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
             >
               change
             </button>
           </div>
         )}
         {!isEvent && whenEdit && (
-          <div className="mb-2 flex bg-neutral-100 rounded-full p-0.5 text-sm font-medium">
+          <div className="fl-display mb-2 flex bg-white rounded-full p-1 text-[15px] font-bold leading-none shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             <button
               type="button"
               onClick={() => setAddMode("now")}
-              className={`flex-1 rounded-full py-2.5 transition ${
+              className={`flex-1 h-9 rounded-full pt-[3px] transition ${
                 addMode === "now"
-                  ? "bg-white text-[#455d3b] shadow-sm"
-                  : "text-neutral-500"
+                  ? "bg-[#1a3025] text-[#fdfbf9]"
+                  : "text-[#1a3025]"
               }`}
             >
               Right now
@@ -730,10 +730,10 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             <button
               type="button"
               onClick={() => setAddMode("date")}
-              className={`flex-1 rounded-full py-2.5 transition ${
+              className={`flex-1 h-9 rounded-full pt-[3px] transition ${
                 addMode === "date"
-                  ? "bg-white text-[#455d3b] shadow-sm"
-                  : "text-neutral-500"
+                  ? "bg-[#1a3025] text-[#fdfbf9]"
+                  : "text-[#1a3025]"
               }`}
             >
               Choose date
@@ -747,14 +747,14 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
               min={isEvent ? todayStr : undefined}
               value={addDate}
               onChange={(e) => setAddDate(e.target.value)}
-              className="flex-1 min-w-0 appearance-none bg-white text-left rounded-full border border-neutral-200 px-4 py-2.5 text-base focus:outline-none focus:border-[#455d3b]"
+              className="flex-1 min-w-0 appearance-none text-left h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
             />
             {addDate >= todayStr && (
               <input
                 type="time"
                 value={addTime || "19:00"}
                 onChange={(e) => setAddTime(e.target.value)}
-                className="w-28 shrink-0 appearance-none bg-white text-left rounded-full border border-neutral-200 px-3 py-2.5 text-base focus:outline-none focus:border-[#455d3b]"
+                className="w-28 shrink-0 appearance-none text-left h-12 px-3 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
               />
             )}
           </div>
@@ -764,13 +764,13 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             {/* Collect photos (default ON). No live-map toggle (events are
                 never live at creation) and no guest-list toggle (removed
                 Aug 30 — returns with the guest package). */}
-            <div className="mb-3 rounded-2xl border border-[#c5d4c2] bg-[#edf2eb]/40 px-3.5 py-2.5">
+            <div className="mb-3 rounded-[13px] bg-white px-3.5 py-3 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
               <div className="flex items-center gap-3">
                 <span className="flex-1">
-                  <span className="block text-sm font-medium text-neutral-800">
+                  <span className="block fl-display text-base font-bold leading-tight text-[#1a3025]">
                     Collect photos
                   </span>
-                  <span className="block text-[11px] text-neutral-500">
+                  <span className="block text-[13px] leading-snug text-[#1a3025]/75">
                     One album for the night, link and QR included
                   </span>
                 </span>
@@ -780,12 +780,12 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   aria-checked={collectPhotos}
                   onClick={() => setCollectPhotos((v) => !v)}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                    collectPhotos ? "bg-[#455d3b]" : "bg-neutral-300"
+                    collectPhotos ? "bg-[#1a3025]" : "bg-[#1a3025]/20"
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-                      collectPhotos ? "left-[22px]" : "left-0.5"
+                    className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${
+                      collectPhotos ? "left-[22px] bg-[#90f972]" : "left-0.5 bg-white"
                     }`}
                   />
                 </button>
@@ -796,12 +796,12 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           /* ONE TOGGLE BOX (Oct 10, Mark — the form was scrolling): live
              row only on live tenses, collect row on all three, sublabels
              render ONLY when a toggle is on. */
-          <div className="mb-3 rounded-2xl border border-neutral-200 overflow-hidden">
+          <div className="mb-3 rounded-[13px] bg-white overflow-hidden shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             {(addMode === "now" ||
               (addMode === "date" && addDate >= todayStr)) && (
-              <div className="px-3.5 py-2.5">
+              <div className="px-3.5 py-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex-1 text-sm font-medium text-neutral-800">
+                  <span className="flex-1 fl-display text-base font-bold leading-tight text-[#1a3025]">
                     {addMode === "now"
                       ? "Show on live map"
                       : "Show on live map when it starts"}
@@ -812,18 +812,18 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                     aria-checked={addShowLive}
                     onClick={() => setAddShowLive((v) => !v)}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                      addShowLive ? "bg-[#455d3b]" : "bg-neutral-300"
+                      addShowLive ? "bg-[#1a3025]" : "bg-[#1a3025]/20"
                     }`}
                   >
                     <span
-                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-                        addShowLive ? "left-[22px]" : "left-0.5"
+                      className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${
+                        addShowLive ? "left-[22px] bg-[#90f972]" : "left-0.5 bg-white"
                       }`}
                     />
                   </button>
                 </div>
                 {addShowLive && (
-                  <p className="mt-1 text-[11px] text-neutral-500">
+                  <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
                     {addMode === "now"
                       ? `Friends see you're at ${
                           addVenues[0]?.name || "the spot"
@@ -835,9 +835,9 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                 )}
               </div>
             )}
-            <div className="border-t border-neutral-100 px-3.5 py-2.5 first:border-t-0">
+            <div className="border-t-[1.5px] border-[#1a3025]/[0.12] px-3.5 py-3 first:border-t-0">
               <div className="flex items-center gap-3">
-                <span className="flex-1 text-sm font-medium text-neutral-800">
+                <span className="flex-1 fl-display text-base font-bold leading-tight text-[#1a3025]">
                   Collect photos
                 </span>
                 <button
@@ -846,19 +846,19 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   aria-checked={collectPhotos}
                   onClick={() => setCollectPhotos((v) => !v)}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                    collectPhotos ? "bg-[#455d3b]" : "bg-neutral-300"
+                    collectPhotos ? "bg-[#1a3025]" : "bg-[#1a3025]/20"
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-                      collectPhotos ? "left-[22px]" : "left-0.5"
+                    className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${
+                      collectPhotos ? "left-[22px] bg-[#90f972]" : "left-0.5 bg-white"
                     }`}
                   />
                 </button>
               </div>
               {/* The "not on Flanit" line stays in BOTH states (Oct 10,
                   Mark — it vanished when sublabels went on-only). */}
-              <p className="mt-1 text-[11px] text-neutral-500">
+              <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
                 {collectPhotos
                   ? "A link and QR for people not on Flanit. You'll find them in the card's settings"
                   : "For people who aren't on Flanit"}
@@ -874,7 +874,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             (addMode === "date" && !addDate)
           }
           onClick={confirmAddNight}
-          className="w-full rounded-full bg-[#455d3b] py-3 text-sm font-medium text-white active:scale-[0.99] transition disabled:opacity-60"
+          className="fl-gothic lowercase w-full h-[52px] rounded-[13px] bg-[#90f972] text-2xl leading-none text-[#1a3025] active:scale-[0.99] transition disabled:bg-[#1a3025]/[0.12] disabled:text-[#1a3025]/60"
         >
           {/* DATE decides the CTA, never the clock (Mark, Aug 21: a right-
               now plan carries the decide moment, which is already seconds

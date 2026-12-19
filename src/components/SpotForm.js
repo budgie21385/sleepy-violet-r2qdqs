@@ -165,29 +165,29 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 bg-black/30"
+        className="absolute inset-0 bg-[#1a3025]/45"
       />
-      <div className="absolute left-0 right-0 bottom-0 max-h-[90%] flex flex-col rounded-t-3xl bg-white shadow-2xl">
+      <div className="absolute left-0 right-0 bottom-0 max-h-[90%] flex flex-col fl-body rounded-t-[18px] bg-[#fdfbf9] text-[#1a3025] shadow-[0_-10px_40px_rgba(26,48,37,0.25)]">
         <div className="px-5 pt-3 pb-2">
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-200" />
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1a3025]/20" />
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Add a spot</h2>
+            <h2 className="fl-display text-[26px] font-black leading-none tracking-[-0.02em]">Add a spot</h2>
             <button
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 active:bg-neutral-200"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition"
             >
               <X size={13} strokeWidth={2} />
             </button>
           </div>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <p className="mt-1.5 text-[13px] leading-snug text-[#1a3025]/75">
             Visible to your friends. If they save it, their friends too.
           </p>
         </div>
         <div className="flex-1 overflow-y-auto px-5 pb-6">
-          <p className="mt-2 text-xs font-medium text-neutral-500">What is it?</p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
+          <p className="mt-4 fl-display block text-sm font-bold leading-none text-[#1a3025]">What is it?</p>
+          <div className="mt-2 flex flex-wrap gap-2">
             {Object.entries(SPOT_CATEGORIES)
               .filter(([k]) => k !== "other")
               .concat([["other", SPOT_CATEGORIES.other]])
@@ -196,10 +196,10 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
                   key={key}
                   type="button"
                   onClick={() => setCategory(key)}
-                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
+                  className={`fl-display flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold leading-none transition ${
                     category === key
-                      ? "border-[#455d3b] bg-[#edf2eb] text-[#455d3b]"
-                      : "border-neutral-200 bg-white text-neutral-500"
+                      ? "bg-[#1a3025] text-[#fdfbf9]"
+                      : "bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025]"
                   }`}
                 >
                   {c.emoji} {c.label}
@@ -207,13 +207,13 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
               ))}
           </div>
 
-          <p className="mt-4 text-xs font-medium text-neutral-500">
+          <p className="mt-5 fl-display block text-sm font-bold leading-none text-[#1a3025]">
             Where is it?
           </p>
           {picked ? (
-            <div className="mt-1.5 flex items-center gap-2.5 rounded-2xl bg-[#edf2eb] px-4 py-2.5">
-              <MapPin size={15} className="shrink-0 text-[#455d3b]" />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#455d3b]">
+            <div className="mt-2 flex h-12 items-center gap-2.5 rounded-[13px] bg-white px-3.5 shadow-[inset_0_0_0_1.5px_#1a3025]">
+              <MapPin size={15} className="shrink-0 text-[#1a3025]" />
+              <span className="fl-display min-w-0 flex-1 truncate pt-[2px] text-base font-bold text-[#1a3025]">
                 {picked.name}
               </span>
               <button
@@ -223,58 +223,58 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
                   setPicked(null);
                   setPlaceQuery("");
                 }}
-                className="shrink-0 text-[#455d3b]"
+                className="shrink-0 text-[#1a3025]"
               >
                 <X size={13} />
               </button>
             </div>
           ) : (
             <>
-              <div className="mt-1.5 flex h-11 items-center gap-2 rounded-2xl border border-neutral-200 px-3.5">
-                <Search size={14} className="shrink-0 text-neutral-400" />
+              <div className="mt-2 flex h-12 items-center gap-2.5 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white px-3.5 focus-within:border-[#1a3025]">
+                <Search size={18} className="shrink-0 text-[#1a3025]/60" />
                 {/* text-base: sub-16px inputs make iOS Safari auto-zoom. */}
                 <input
                   value={placeQuery}
                   onChange={(e) => setPlaceQuery(e.target.value)}
                   placeholder="Sofitel Hotel, a car park, anywhere"
-                  className="h-full min-w-0 flex-1 bg-transparent text-base focus:outline-none placeholder:text-neutral-400"
+                  className="h-full min-w-0 flex-1 bg-transparent text-base focus:outline-none placeholder:text-[#1a3025]/60"
                 />
                 {resolving && (
-                  <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-neutral-200 border-t-[#455d3b]" />
+                  <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-[#1a3025]/20 border-t-[#1a3025]" />
                 )}
               </div>
               {placeResults.length > 0 && (
-                <div className="mt-1 overflow-hidden rounded-2xl border border-neutral-100">
+                <div className="mt-1.5 overflow-hidden rounded-[13px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
                   {placeResults.map((r) => (
                     <button
                       key={r.key}
                       type="button"
                       disabled={resolving}
                       onClick={() => pickResult(r)}
-                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left active:bg-neutral-50 disabled:opacity-60"
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left active:bg-[#1a3025]/[0.06] disabled:opacity-60"
                     >
                       {r.kind === "google" ? (
-                        <Search size={13} className="shrink-0 text-neutral-400" />
+                        <Search size={13} className="shrink-0 text-[#1a3025]/60" />
                       ) : (
-                        <MapPin size={13} className="shrink-0 text-neutral-400" />
+                        <MapPin size={13} className="shrink-0 text-[#1a3025]/60" />
                       )}
-                      <span className="min-w-0 flex-1 truncate text-sm text-neutral-800">
+                      <span className="min-w-0 flex-1 truncate text-sm text-[#1a3025]">
                         {r.name}
                       </span>
-                      <span className="max-w-[40%] shrink-0 truncate text-xs text-neutral-400">
+                      <span className="max-w-[40%] shrink-0 truncate text-xs text-[#1a3025]/60">
                         {r.sub}
                       </span>
                     </button>
                   ))}
                 </div>
               )}
-              <p className="mt-1 text-[11px] text-neutral-400">
+              <p className="mt-1 text-xs text-[#1a3025]/60">
                 Search finds anywhere, so the spot pins to the map.
               </p>
             </>
           )}
 
-          <p className="mt-4 text-xs font-medium text-neutral-500">
+          <p className="mt-5 fl-display block text-sm font-bold leading-none text-[#1a3025]">
             How to get there
           </p>
           <textarea
@@ -283,16 +283,16 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
             placeholder="Go into the building and up to level 1"
             rows={2}
             maxLength={300}
-            className="mt-1.5 w-full resize-none rounded-2xl border border-neutral-200 px-3.5 py-2.5 text-base focus:outline-none focus:border-[#455d3b] placeholder:text-neutral-400"
+            className="mt-2 w-full resize-none px-3.5 py-2.5 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
           />
 
-          <p className="mt-3 text-xs font-medium text-neutral-500">Details</p>
+          <p className="mt-4 fl-display block text-sm font-bold leading-none text-[#1a3025]">Details</p>
           <input
             value={details}
             onChange={(e) => setDetails(e.target.value)}
             placeholder={DETAIL_HINTS[category] || DETAIL_HINTS.other}
             maxLength={200}
-            className="mt-1.5 h-11 w-full rounded-2xl border border-neutral-200 px-3.5 text-base focus:outline-none focus:border-[#455d3b] placeholder:text-neutral-400"
+            className="mt-2 h-12 w-full px-3.5 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
           />
 
           <div className="mt-4 flex items-center gap-2">
@@ -301,7 +301,7 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
                 <img
                   src={src}
                   alt=""
-                  className="h-16 w-16 rounded-xl object-cover bg-neutral-100"
+                  className="h-16 w-16 object-cover bg-[#1a3025]/[0.06]"
                 />
                 <button
                   type="button"
@@ -310,7 +310,7 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
                     setFiles((prev) => prev.filter((_, j) => j !== i));
                     setPreviews((prev) => prev.filter((_, j) => j !== i));
                   }}
-                  className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-800 text-white"
+                  className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1a3025] text-white"
                 >
                   <X size={10} />
                 </button>
@@ -320,7 +320,7 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-neutral-300 text-neutral-400"
+                className="flex h-16 w-16 items-center justify-center rounded-[13px] border-[1.5px] border-dashed border-[#1a3025]/40 bg-white text-[#1a3025]"
               >
                 <Camera size={18} strokeWidth={1.6} />
               </button>
@@ -339,14 +339,14 @@ export function SpotForm({ userId, mapCenter, onClose, onCreated, showToast }) {
           </div>
         </div>
         <div
-          className="shrink-0 border-t border-neutral-100 px-5 pt-3"
+          className="shrink-0 border-t-[1.5px] border-[#1a3025]/[0.12] px-5 pt-3"
           style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
         >
           <button
             type="button"
             disabled={!canSave || saving}
             onClick={save}
-            className="w-full rounded-full bg-[#455d3b] py-3.5 text-sm font-medium text-white active:scale-[0.99] transition disabled:opacity-40"
+            className="fl-gothic lowercase w-full h-[52px] rounded-[13px] bg-[#90f972] text-2xl leading-none text-[#1a3025] active:scale-[0.99] transition disabled:bg-[#1a3025]/[0.12] disabled:text-[#1a3025]/60"
           >
             {saving ? "Saving…" : "Add spot"}
           </button>

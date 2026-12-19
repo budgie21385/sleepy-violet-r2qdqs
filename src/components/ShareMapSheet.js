@@ -182,25 +182,25 @@ export function ShareMapSheet({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[3300] flex items-end justify-center bg-black/40"
+      className="fixed inset-0 z-[3300] flex items-end justify-center bg-[#1a3025]/45"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-label="Share map"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-3xl bg-white px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-h-[85vh] overflow-y-auto overscroll-contain"
+        className="fl-body w-full max-w-md rounded-t-[18px] bg-[#fdfbf9] text-[#1a3025] px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-h-[85vh] overflow-y-auto overscroll-contain"
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-200" />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1a3025]/20" />
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold tracking-tight">
+          <h2 className="fl-display text-[26px] font-black leading-none tracking-[-0.02em]">
             {needsPick ? "Which list?" : "Share map"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 active:scale-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition"
           >
             <X size={18} />
           </button>
@@ -208,7 +208,7 @@ export function ShareMapSheet({
 
         {needsPick ? (
           pickLists === null ? (
-            <p className="text-sm text-neutral-500">Loading your lists…</p>
+            <p className="text-sm text-[#1a3025]/75">Loading your lists…</p>
           ) : (
             <div className="space-y-2">
               {pickLists.map((l) => {
@@ -219,13 +219,13 @@ export function ShareMapSheet({
                     type="button"
                     disabled={n === 0}
                     onClick={() => setChosenList(l)}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-neutral-100 bg-white px-4 py-3 text-left active:scale-[0.99] transition disabled:opacity-40"
+                    className="flex w-full items-center gap-3 rounded-[13px] bg-white px-4 py-3 text-left shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-[0.99] transition disabled:opacity-40"
                   >
                     <span className="text-lg">{l.emoji || "📍"}</span>
-                    <span className="flex-1 min-w-0 truncate text-sm font-medium text-neutral-800">
+                    <span className="fl-display flex-1 min-w-0 truncate pt-[2px] text-base font-bold text-[#1a3025]">
                       {l.name}
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-[#1a3025]/75">
                       {n === 0
                         ? "Empty"
                         : `${n} ${
@@ -244,7 +244,7 @@ export function ShareMapSheet({
             </div>
           )
         ) : !selected ? (
-          <p className="text-sm text-neutral-500">Nothing to share yet.</p>
+          <p className="text-sm text-[#1a3025]/75">Nothing to share yet.</p>
         ) : !token ? (
           <>
             {options.length > 1 && (
@@ -256,28 +256,28 @@ export function ShareMapSheet({
                       key={o.id}
                       type="button"
                       onClick={() => setSelectedId(o.id)}
-                      className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left transition ${
+                      className={`flex w-full items-start gap-3 rounded-[13px] border-[1.5px] px-4 py-3 text-left transition ${
                         on
-                          ? "border-[#455d3b] bg-[#edf2eb]"
-                          : "border-neutral-200 bg-white"
+                          ? "border-[#1a3025] bg-white"
+                          : "border-[#1a3025]/20 bg-white"
                       }`}
                     >
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                           on
-                            ? "border-[#455d3b] bg-[#455d3b] text-white"
-                            : "border-neutral-300"
+                            ? "border-[#1a3025] bg-[#1a3025] text-[#90f972]"
+                            : "border-[#1a3025]/20"
                         }`}
                       >
                         {on && <Check size={12} />}
                       </span>
                       <span>
-                        <span className="block text-sm font-medium text-neutral-800">
+                        <span className="fl-display block text-base font-bold leading-tight text-[#1a3025]">
                           {o.live
                             ? `The whole list (${o.count})`
                             : `Just these ${o.count}`}
                         </span>
-                        <span className="block text-xs text-neutral-500">
+                        <span className="block text-xs text-[#1a3025]/75">
                           {o.live
                             ? "Stays up to date as you add places"
                             : "As they are now"}
@@ -290,23 +290,23 @@ export function ShareMapSheet({
             )}
 
             {selected.live ? (
-              <p className="mb-3 text-sm text-neutral-800">
+              <p className="mb-3 text-sm text-[#1a3025]">
                 <span className="mr-1">{selected.emoji}</span>
-                <span className="font-medium">{selected.title}</span>
-                <span className="block text-xs text-neutral-500">
+                <span className="fl-display text-base font-bold">{selected.title}</span>
+                <span className="block text-xs text-[#1a3025]/75">
                   {selected.count} {unit(selected.count)} ·
                   stays up to date as you add {isSpots ? "spots" : "places"}
                 </span>
               </p>
             ) : (
               <label className="mb-3 block">
-                <span className="mb-1 block text-xs text-neutral-500">Name</span>
+                <span className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">Name</span>
                 <input
                   type="text"
                   value={title}
                   maxLength={80}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm text-neutral-800 outline-none focus:border-[#455d3b]"
+                  className="h-12 w-full px-3.5 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
                 />
               </label>
             )}
@@ -319,19 +319,19 @@ export function ShareMapSheet({
                       key={v.id}
                       src={thumbSrc(v)}
                       alt={v.name}
-                      className="h-12 w-12 rounded-xl object-cover bg-neutral-100"
+                      className="h-12 w-12 object-cover bg-[#1a3025]/[0.06]"
                     />
                   ) : (
                     <span
                       key={v.id}
-                      className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf2eb] text-[10px] text-[#455d3b] text-center leading-tight px-1"
+                      className="flex h-12 w-12 items-center justify-center bg-[#1a3025]/[0.06] text-[10px] text-[#1a3025] text-center leading-tight px-1"
                     >
                       {v.name.slice(0, 14)}
                     </span>
                   )
                 )}
                 {selected.count > thumbs.length && (
-                  <span className="text-xs text-neutral-500">
+                  <span className="text-xs text-[#1a3025]/75">
                     +{selected.count - thumbs.length} more
                   </span>
                 )}
@@ -339,11 +339,11 @@ export function ShareMapSheet({
             )}
 
             {selected.empty ? (
-              <p className="mb-3 text-sm text-neutral-600">
+              <p className="mb-3 text-sm text-[#1a3025]/75">
                 Nothing on screen to share. Move the map or change the filters.
               </p>
             ) : selected.tooMany ? (
-              <p className="mb-3 text-sm text-neutral-600">
+              <p className="mb-3 text-sm text-[#1a3025]/75">
                 That's {selected.count} places. Zoom in or filter to{" "}
                 {SHARE_MAP_MAX} or fewer to share them.
               </p>
@@ -353,17 +353,17 @@ export function ShareMapSheet({
               type="button"
               onClick={createLink}
               disabled={creating || selected.empty || selected.tooMany}
-              className="w-full rounded-2xl bg-[#455d3b] py-3.5 font-medium text-white active:scale-[0.98] transition disabled:bg-neutral-300"
+              className="fl-gothic lowercase w-full h-[52px] rounded-[13px] bg-[#90f972] text-2xl leading-none text-[#1a3025] active:scale-[0.99] transition disabled:bg-[#1a3025]/[0.12] disabled:text-[#1a3025]/60"
             >
               {creating ? "Creating…" : "Create link"}
             </button>
           </>
         ) : (
           <>
-            <p className="mb-4 text-sm text-neutral-800">
+            <p className="mb-4 text-sm text-[#1a3025]">
               <span className="mr-1">{selected.emoji}</span>
-              <span className="font-medium">{finalTitle}</span>
-              <span className="block text-xs text-neutral-500">
+              <span className="fl-display text-base font-bold">{finalTitle}</span>
+              <span className="block text-xs text-[#1a3025]/75">
                 Link ready · {selected.count} {unit(selected.count)}
                 {selected.live ? " · stays up to date" : ""}
               </span>
@@ -371,7 +371,7 @@ export function ShareMapSheet({
 
             {friends.length > 0 && (
               <>
-                <p className="mb-2 text-sm font-semibold text-neutral-800">
+                <p className="mb-2 fl-display text-base font-bold text-[#1a3025]">
                   Send to Flanit friends
                 </p>
                 <div className="mb-5 space-y-2">
@@ -389,21 +389,21 @@ export function ShareMapSheet({
                             className="h-9 w-9 shrink-0 rounded-full object-cover"
                           />
                         ) : (
-                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#455d3b]/10 text-[#455d3b] text-sm font-medium">
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1a3025]/10 text-[#1a3025] text-sm font-medium">
                             {name.charAt(0).toUpperCase()}
                           </span>
                         )}
-                        <span className="flex-1 min-w-0 truncate text-sm text-neutral-800">
+                        <span className="flex-1 min-w-0 truncate text-sm text-[#1a3025]">
                           {name}
                         </span>
                         <button
                           type="button"
                           disabled={sent || sendingId === f.id}
                           onClick={() => sendToFriend(f.id)}
-                          className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium disabled:opacity-70 ${
+                          className={`fl-gothic lowercase shrink-0 h-9 rounded-[13px] px-4 text-xl leading-none disabled:opacity-70 ${
                             sent
-                              ? "bg-neutral-100 text-neutral-400"
-                              : "bg-[#455d3b] text-white active:scale-95"
+                              ? "bg-[#1a3025]/[0.06] text-[#1a3025]/60"
+                              : "bg-[#90f972] text-[#1a3025] active:scale-95"
                           }`}
                         >
                           {sent ? "Sent ✓" : "Send"}
@@ -415,21 +415,21 @@ export function ShareMapSheet({
               </>
             )}
 
-            <p className="mb-2 text-sm font-semibold text-neutral-800">
+            <p className="mb-2 fl-display text-base font-bold text-[#1a3025]">
               Anyone else
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={copyLink}
-                className="rounded-2xl bg-white border border-neutral-200 py-3 text-sm font-medium text-neutral-700 active:scale-[0.98] transition"
+                className="fl-gothic lowercase h-11 rounded-[13px] text-[22px] leading-none text-[#1a3025] active:scale-[0.98] transition bg-white shadow-[inset_0_0_0_1.5px_#1a3025]"
               >
                 {copied ? "Copied!" : "Copy link"}
               </button>
               <button
                 type="button"
                 onClick={shareLink}
-                className="rounded-2xl bg-[#455d3b] py-3 text-sm font-medium text-white active:scale-[0.98] transition"
+                className="fl-gothic lowercase h-11 rounded-[13px] text-[22px] leading-none text-[#1a3025] active:scale-[0.98] transition bg-[#90f972]"
               >
                 Share
               </button>
@@ -438,12 +438,12 @@ export function ShareMapSheet({
               <button
                 type="button"
                 onClick={() => setShowQr((v) => !v)}
-                className="text-xs font-medium text-[#455d3b] underline underline-offset-2"
+                className="text-xs font-medium text-[#1a3025] underline underline-offset-2"
               >
                 {showQr ? "Hide QR code" : "Show QR code"}
               </button>
               {showQr && (
-                <div className="mt-3 rounded-2xl bg-white p-3 border border-neutral-100">
+                <div className="mt-3 rounded-[13px] bg-white p-3 shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
                   <QRCodeSVG value={shareUrl} size={170} />
                 </div>
               )}

@@ -151,9 +151,10 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
 - The night card's reactions, comments and bottom bar are dressed per
   look (`components/CardSocial.js`, one entry per look; a new look adds
   an entry there). Plain wears the app look.
-- Still in the old look (next in line): check-in card, My Lists, the
-  desktop side rail. The map's Mine / Friends
-  views, search screen and lower filters have the new colours only.
+- Still in the old look (next in line): Send a shortlist / swipe setup,
+  the pick-a-time sheet, add-people sheet, list picker, My Lists, the
+  desktop side rail. The map's Mine / Friends views, search screen and
+  lower filters have the new colours only.
 
 ## Adding a new look (the standard, Dec 17)
 
@@ -229,6 +230,31 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 19, 2026 · App restyle, step 6: the forms behind the +
+
+Design chat (canvas page "Forms"; Mark: "Yes" to build). Look only: fields,
+order, wording and what each button does are unchanged.
+
+- `CheckinForm.js` (Coming up / Now / Been, and the same form when it opens
+  for editing or "Make it an event"): paper card, big title, ringed close
+  circle, sign-in shaped fields with bold labels, friends as outlined pills
+  (picked = deep green), Right now / Choose date as the map-style switch,
+  toggles deep green with a lime knob when on, lime main button that stays
+  grey until a place is chosen.
+- `ShareMapSheet.js`: same title, close circle and field; square photo
+  tiles; lime "create link"; lime "send" per friend; outlined / lime pair
+  for the share buttons.
+- `SpotForm.js`: same treatment; "What is it?" choices are outlined pills
+  (chosen = deep green); lime "add spot".
+- Checked with the build, unit tests and pretend-data screenshots: the form
+  in all three tenses, searching for a place, a filled-in plan, Share map's
+  first step, Add a spot empty. Not checked: editing an existing visit,
+  "Make it an event", Share map after the link is made, Add a spot with a
+  place and photo chosen, desktop, a real phone.
+- Still to do in this family: Send a shortlist / swipe setup screen (shares
+  code with the main swipe setup, so its own round), the pick-a-time sheet,
+  add-people sheet, list picker.
 
 ### Dec 17, 2026 · App restyle, step 5: Settings, Find friends, a friend's friends list
 
