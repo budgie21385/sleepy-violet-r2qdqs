@@ -13,7 +13,8 @@
 // initializers read the prefill directly (fresh mount per open).
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { MapPin, Home } from "lucide-react";
+import { MapPin, Home, Plus, ChevronRight, Check } from "lucide-react";
+import { FriendAvatar } from "./FriendAvatar";
 import { supabase } from "../supabaseClient";
 import { sendPush } from "../lib/push";
 import {
@@ -86,7 +87,9 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
   // Session-door invitees arrive pre-filled and merge in.
   const [friends, setFriends] = useState(null); // null = loading
   const [whoIds, setWhoIds] = useState(() => new Set(prefill?.invitees || []));
-  const [whoQ, setWhoQ] = useState(""); // adaptive search (>8 friends)
+  const [whoQ, setWhoQ] = useState(""); // search inside the friends list
+  const [whoOpen, setWhoOpen] = useState(false);
+  const [topIds, setTopIds] = useState([]); // my top friends, listed first
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
@@ -109,10 +112,17 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
       }
       const { data: profs } = await supabase
         .from("profiles")
-        .select("id, display_name, avatar_url")
+        .select("id, display_name, username, avatar_url")
         .in("id", ids)
         .order("display_name", { ascending: true });
       if (!cancelled) setFriends(profs || []);
+      // Top friends lead the list. A miss just means one flat list.
+      const { data: me } = await supabase
+        .from("profiles")
+        .select("top_friends")
+        .eq("id", userId)
+        .maybeSingle();
+      if (!cancelled) setTopIds(me?.top_friends || []);
     })();
     return () => {
       cancelled = true;
@@ -382,48 +392,46 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
     });
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[4000]">
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="absolute inset-0 bg-[#1a3025]/45"
-      />
-      <div
-        className="absolute left-0 right-0 top-12 mx-auto max-w-sm fl-body bg-[#fdfbf9] text-[#1a3025] rounded-[18px] shadow-[0_18px_50px_rgba(26,48,37,0.35)] overflow-y-auto p-5"
-        style={{ width: "calc(100% - 1.5rem)", maxHeight: "calc(100% - 130px)" }}
-      >
-        <div className="flex items-start justify-between mb-3">
-          {/* TITLES ARE THE QUESTION IN TENSE (Mark, Oct 10) — "check in"
-              retired from user-facing copy; the title morphs with the
-              when-pill like everything else. */}
-          <p className="fl-display pt-[5px] text-[26px] font-black leading-none tracking-[-0.02em]">
-            {isEvent
-              ? "Create an event"
-              : addMode === "now"
-              ? "What's happening"
-              : addDate >= todayStr
-              ? "What's the plan"
-              : "What happened"}
-          </p>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition text-sm"
-          >
-            ✕
-          </button>
-        </div>
-        {/* Intro blurb: events only (Oct 10 — the casual form's two-line
-            explainer was costing the Done button its place on screen). */}
-        {isEvent && (
-          <p className="text-[13px] leading-snug text-[#1a3025]/75 mb-3">
-            The album's ready before the night. Anyone can add photos with
-            your link, even without Flanit.
-          </p>
-        )}
+  // RIGHT NOW, SIMPLER (Dec 21, Mark): the "I'm here" form is four things
+  // and a button — Where, When, Who, one live-map switch. No name field
+  // (the card can name it afterwards) and no photo-link switch (photos
+  // still go on from the card). Tapping "change" to a date brings the
+  // fuller form back, because that is the other tenses' form.
+  const simpleNow = !isEvent && addMode === "now";
+  const whoPicked = (friends || []).filter((p) => whoIds.has(p.id));
+  const whoFirst = (p) => (p.display_name || "Friend").split(" ")[0];
+  const whoSummary =
+    whoPicked.length <= 2
+      ? whoPicked.map(whoFirst).join(" and ")
+      : `${whoFirst(whoPicked[0])}, ${whoFirst(whoPicked[1])} + ${whoPicked.length - 2} more`;
+  const whoMatch = (friends || []).filter((p) => {
+    const q = whoQ.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (p.display_name || "").toLowerCase().includes(q) ||
+      (p.username || "").toLowerCase().includes(q)
+    );
+  });
+  const whoTop = whoMatch
+    .filter((p) => topIds.includes(p.id))
+    .sort((a, b) => topIds.indexOf(a.id) - topIds.indexOf(b.id));
+  const whoRest = whoMatch.filter((p) => !topIds.includes(p.id));
+  const whoGroups =
+    whoTop.length > 0 && whoRest.length > 0
+      ? [
+          { title: "Top friends", rows: whoTop },
+          { title: "Everyone", rows: whoRest },
+        ]
+      : whoMatch.length > 0
+      ? [{ title: null, rows: whoMatch }]
+      : [];
+  function closeWho() {
+    setWhoOpen(false);
+    setWhoQ("");
+  }
+
+  const whatBlock = (
+    <>
         {/* What / Where / When (Mark, Aug 20) — three questions, no more
             words. Also settles audit #4: flat labels beat mode-aware ones. */}
         <label className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
@@ -436,7 +444,10 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           maxLength={80}
           className="w-full h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025] mb-3"
         />
-
+    </>
+  );
+  const whereBlock = (
+    <>
         <label className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
           Where?
         </label>
@@ -621,69 +632,54 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             </p>
           </div>
         )}
-
+    </>
+  );
+  const whoBlock = (
+    <>
         {/* WHO? — optional; selected friends get the consent tag + push on
-            save. ADAPTIVE (the July CheckinSheet rule, Mark's Aug 21 note:
-            a chip wall "isn't great for users with a lot of friends"):
-            ≤8 friends = all chips; more = a search box that filters as you
-            type. Selected always render as solid chips up top. EVENTS skip
-            Who entirely (Aug 30 ruling) — invites come later, from the card,
-            once accepting can mean attending. */}
+            save. ONE ROW THAT OPENS A LIST (Dec 21, Mark: "I don't like the
+            who being pills. Once you get a few friends it's not great").
+            The row stays one line tall at 5 friends or 150; the list puts
+            top friends first and has its own search. EVENTS skip Who
+            entirely (Aug 30 ruling). */}
         {!isEvent && friends && friends.length > 0 && (
           <>
             <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
               Who? <span className="font-normal text-[#1a3025]/60">(optional)</span>
             </label>
-            {whoIds.size > 0 && (
-              <div className="flex flex-wrap gap-1.5 mb-1.5">
-                {friends
-                  .filter((f) => whoIds.has(f.id))
-                  .map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => toggleWho(f.id)}
-                      className="fl-display h-9 rounded-full bg-[#1a3025] px-3.5 pt-[3px] text-sm font-bold leading-none text-[#fdfbf9] transition active:scale-95"
+            {whoIds.size === 0 ? (
+              <button
+                type="button"
+                onClick={() => setWhoOpen(true)}
+                className="mb-1 flex h-12 w-full items-center gap-2.5 rounded-[13px] bg-white px-3.5 text-left shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-[0.99] transition"
+              >
+                <Plus size={17} className="shrink-0 text-[#1a3025]/60" />
+                <span className="flex-1 text-base text-[#1a3025]/60">Add friends</span>
+                <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setWhoOpen(true)}
+                className="mb-1 flex h-14 w-full items-center gap-2.5 rounded-[13px] bg-white px-3.5 text-left shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-[0.99] transition"
+              >
+                <span className="flex shrink-0">
+                  {whoPicked.slice(0, 3).map((p, i) => (
+                    <span
+                      key={p.id}
+                      className={`rounded-full ring-2 ring-white ${i > 0 ? "-ml-2.5" : ""}`}
                     >
-                      {(f.display_name || "Friend").split(" ")[0]} ✕
-                    </button>
+                      <FriendAvatar profile={p} small />
+                    </span>
                   ))}
-              </div>
-            )}
-            {friends.length > 8 && (
-              <input
-                value={whoQ}
-                onChange={(e) => setWhoQ(e.target.value)}
-                placeholder="Search friends"
-                className="mb-1.5 w-full h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
-              />
-            )}
-            {(friends.length <= 8 || whoQ.trim().length > 0) && (
-              <div className="flex flex-wrap gap-1.5 mb-1">
-                {friends
-                  .filter(
-                    (f) =>
-                      !whoIds.has(f.id) &&
-                      (friends.length <= 8 ||
-                        (f.display_name || "")
-                          .toLowerCase()
-                          .includes(whoQ.trim().toLowerCase()))
-                  )
-                  .slice(0, 12)
-                  .map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => {
-                        toggleWho(f.id);
-                        setWhoQ("");
-                      }}
-                      className="fl-display h-9 rounded-full bg-white px-3.5 pt-[3px] text-sm font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] transition active:scale-95"
-                    >
-                      {(f.display_name || "Friend").split(" ")[0]}
-                    </button>
-                  ))}
-              </div>
+                </span>
+                <span className="fl-display min-w-0 flex-1 truncate pt-[2px] text-base font-bold text-[#1a3025]">
+                  {whoSummary}
+                </span>
+                <span className="shrink-0 text-[13px] text-[#1a3025]/75 underline">
+                  Change
+                </span>
+              </button>
             )}
             {whoIds.size > 0 && (
               <p className="mb-2 px-1 text-xs text-[#1a3025]/60">
@@ -692,7 +688,10 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             )}
           </>
         )}
-
+    </>
+  );
+  const whenBlock = (
+    <>
         <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
           When?
         </label>
@@ -759,6 +758,10 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             )}
           </div>
         )}
+    </>
+  );
+  const togglesBlock = (
+    <>
         {isEvent ? (
           <>
             {/* Collect photos (default ON). No live-map toggle (events are
@@ -803,7 +806,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                 <div className="flex items-center gap-3">
                   <span className="flex-1 fl-display text-base font-bold leading-tight text-[#1a3025]">
                     {addMode === "now"
-                      ? "Show on live map"
+                      ? "Add to live map"
                       : "Show on live map when it starts"}
                   </span>
                   <button
@@ -822,12 +825,10 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                     />
                   </button>
                 </div>
-                {addShowLive && (
+                {(addShowLive || addMode === "now") && (
                   <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
                     {addMode === "now"
-                      ? `Friends see you're at ${
-                          addVenues[0]?.name || "the spot"
-                        } now`
+                      ? "Friends will be able to see that you are there right now."
                       : `Friends see you at ${
                           addVenues[0]?.name || "the spot"
                         } from ${addTime || "19:00"} on the day`}
@@ -835,6 +836,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                 )}
               </div>
             )}
+            {!simpleNow && (
             <div className="border-t-[1.5px] border-[#1a3025]/[0.12] px-3.5 py-3 first:border-t-0">
               <div className="flex items-center gap-3">
                 <span className="flex-1 fl-display text-base font-bold leading-tight text-[#1a3025]">
@@ -864,7 +866,69 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   : "For people who aren't on Flanit"}
               </p>
             </div>
+            )}
           </div>
+        )}
+    </>
+  );
+
+  return createPortal(
+    <div className="fixed inset-0 z-[4000]">
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute inset-0 bg-[#1a3025]/45"
+      />
+      <div
+        className="absolute left-0 right-0 top-12 mx-auto max-w-sm fl-body bg-[#fdfbf9] text-[#1a3025] rounded-[18px] shadow-[0_18px_50px_rgba(26,48,37,0.35)] overflow-y-auto p-5"
+        style={{ width: "calc(100% - 1.5rem)", maxHeight: "calc(100% - 130px)" }}
+      >
+        <div className="flex items-start justify-between mb-3">
+          {/* TITLES ARE THE QUESTION IN TENSE (Mark, Oct 10) — "check in"
+              retired from user-facing copy; the title morphs with the
+              when-pill like everything else. */}
+          <p className="fl-display pt-[5px] text-[26px] font-black leading-none tracking-[-0.02em]">
+            {isEvent
+              ? "Create an event"
+              : addMode === "now"
+              ? "What's happening"
+              : addDate >= todayStr
+              ? "What's the plan"
+              : "What happened"}
+          </p>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition text-sm"
+          >
+            ✕
+          </button>
+        </div>
+        {/* Intro blurb: events only (Oct 10 — the casual form's two-line
+            explainer was costing the Done button its place on screen). */}
+        {isEvent && (
+          <p className="text-[13px] leading-snug text-[#1a3025]/75 mb-3">
+            The album's ready before the night. Anyone can add photos with
+            your link, even without Flanit.
+          </p>
+        )}
+        {simpleNow ? (
+          <>
+            {whereBlock}
+            {whenBlock}
+            {whoBlock}
+            {togglesBlock}
+          </>
+        ) : (
+          <>
+            {whatBlock}
+            {whereBlock}
+            {whoBlock}
+            {whenBlock}
+            {togglesBlock}
+          </>
         )}
         <button
           type="button"
@@ -888,12 +952,125 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             : isEvent
             ? "Create event"
             : addMode === "now"
-            ? "I'm here"
+            ? addVenues.length === 0
+              ? "Pick a place first"
+              : "I'm here"
             : addDate >= todayStr
             ? "Make the plan"
             : "Add it"}
         </button>
       </div>
+      {/* THE FRIENDS LIST (Dec 21) — sits inside the form's own fixed
+          layer (already portalled to body), so no new z-index rung. Ticks
+          apply straight away; the button and the X both just close. */}
+      {whoOpen && (
+        <div className="absolute inset-0 z-10">
+          <button
+            type="button"
+            aria-label="Close friends list"
+            onClick={closeWho}
+            className="absolute inset-0 bg-[#1a3025]/45"
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 mx-auto flex max-w-sm flex-col fl-body rounded-t-[18px] bg-[#fdfbf9] text-[#1a3025] shadow-[0_-10px_40px_rgba(26,48,37,0.25)]"
+            style={{ maxHeight: "calc(100% - 70px)" }}
+          >
+            <div className="shrink-0 px-5 pt-[18px]">
+              <div className="mb-3.5 flex items-center justify-between">
+                <p className="fl-display pt-[5px] text-[26px] font-black leading-none tracking-[-0.02em]">
+                  {addMode === "now"
+                    ? "Who's with you"
+                    : addDate >= todayStr
+                    ? "Who's coming"
+                    : "Who was there"}
+                </p>
+                <button
+                  type="button"
+                  aria-label="Close friends list"
+                  onClick={closeWho}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition"
+                >
+                  ✕
+                </button>
+              </div>
+              <input
+                value={whoQ}
+                onChange={(e) => setWhoQ(e.target.value)}
+                placeholder="Search your friends"
+                className="mb-3.5 h-12 w-full rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white px-4 text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
+              />
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+              {whoGroups.length === 0 && (
+                <p className="py-6 text-center text-sm text-[#1a3025]/75">
+                  No friends match that.
+                </p>
+              )}
+              {whoGroups.map((g) => (
+                <div key={g.title || "all"} className="mb-4 last:mb-0">
+                  {g.title && (
+                    <p className="fl-display mb-2 text-base font-bold uppercase leading-none tracking-[0.1em] text-[#d64fd1]">
+                      {g.title}
+                    </p>
+                  )}
+                  <div className="overflow-hidden rounded-[18px] bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+                    {g.rows.map((p, i) => {
+                      const on = whoIds.has(p.id);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={on}
+                          onClick={() => toggleWho(p.id)}
+                          className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left ${
+                            i > 0 ? "border-t-[1.5px] border-[#1a3025]/[0.12]" : ""
+                          }`}
+                        >
+                          <FriendAvatar profile={p} />
+                          <span className="min-w-0 flex-1">
+                            <span className="fl-display block truncate text-base font-bold leading-tight text-[#1a3025]">
+                              {p.display_name || "Friend"}
+                            </span>
+                            {p.username && (
+                              <span className="block truncate text-[13px] leading-snug text-[#1a3025]/75">
+                                @{p.username}
+                              </span>
+                            )}
+                          </span>
+                          <span
+                            className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full ${
+                              on
+                                ? "bg-[#90f972] text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025]"
+                                : "bg-white shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.35)]"
+                            }`}
+                          >
+                            {on && <Check size={15} strokeWidth={3} />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div
+              className="shrink-0 border-t-[1.5px] border-[#1a3025]/[0.12] px-5 pt-3"
+              style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}
+            >
+              <button
+                type="button"
+                onClick={closeWho}
+                className="fl-gothic lowercase h-[52px] w-full rounded-[13px] bg-[#90f972] text-2xl leading-none text-[#1a3025] active:scale-[0.99] transition"
+              >
+                {whoIds.size === 0
+                  ? "done"
+                  : `add ${whoIds.size} friend${whoIds.size === 1 ? "" : "s"}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>,
     document.body
   );

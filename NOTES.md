@@ -236,6 +236,43 @@ The steps, in order:
 
 ## Log
 
+### Dec 21, 2026 · "Right now" form made simpler; Who? is a row that opens a list
+
+Design chat (canvas pages "Right now · simpler" and "Who? · three other
+ways"; Mark: "yep build it"). This one changes how the form works, not
+just how it looks. All in `CheckinForm.js`, no SQL.
+
+- RIGHT NOW (the + menu's Now, and a place card's check-in): four things
+  and a button, in this order: Where, When ("Right now" + change), Who,
+  one switch. The switch reads "Add to live map" with Mark's line under it
+  always showing: "Friends will be able to see that you are there right
+  now." It still starts OFF.
+- Gone from Right now only: the optional name ("What?") and the Collect
+  photos switch. A name can still be added on the card afterwards, photos
+  still go on from the card, and the photo link is still in the card's
+  settings. Tapping "change" to a date brings the fuller form back.
+  A photo switch left on before flipping back to Right now is ignored
+  (`photosOn`), so nothing rides along unseen.
+- The grey button on Right now says "pick a place first" until there is a
+  place.
+- WHO? on every tense (not events, which still have no Who): the pills
+  are replaced by one row, "Add friends ›". It opens a list inside the
+  form's own layer (no new z-index): search, Top friends first, then
+  Everyone, a tick each, lime "add N friends". Chosen people show on the
+  row as faces + "Resha, Tori + 1 more" + Change. Ticks apply straight
+  away; the button and the X both just close. Same tags and pushes on
+  save as before. One extra read: my `top_friends`, for the ordering.
+- NOT changed: Coming up and Been keep their fields, order, pre-filled
+  date and wording. The other ideas on canvas page "Making a plan · rough
+  spots" (blank day, plain-word switches, already-have-a-plan note, new
+  push wording, event steps) are designs only, waiting on Mark.
+- Checked with the build, unit tests and pretend data at phone size: Now
+  empty, place picked, list opened, three friends ticked, switch on, saved
+  (the visit and the friend tags were sent, the card opened); Coming up
+  with the new Who row. Not checked: more than a handful of friends, the
+  list's search, nobody set as a top friend, the place-card check-in door,
+  desktop, a real phone.
+
 ### Dec 21, 2026 · Contact sheet look v1 (the third look)
 
 - **Contact sheet** (Mark's inspo, his yes on the canvas). Cog → Look now
