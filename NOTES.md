@@ -8,6 +8,13 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Plan set-up, invites and RSVPs: six decisions** before the desktop
+  chat builds past the form. They are listed at the end of
+  `docs/briefs/2026-12-22_plan-setup-invites-rsvps.md` ("Decisions still
+  open"): one link or two, the invite shape, whether "maybe" lands in
+  Coming up, what happens to the stored "event" switch, who can see
+  replies, and whether a clashing invite and album template is fine.
+  Asked Dec 22.
 - **Try Contact sheet on one of your own nights** (cog → Look → Contact
   sheet), one with photos and one without, and say if anything looks off.
   Things to eyeball: the red line around the card, the handwriting for
@@ -235,6 +242,22 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · Brief for the desktop chat: plan set-up, invites and RSVPs
+
+Design chat. No app code changed in this push. Two days of mock-ups with
+Mark on how a plan is set up, and on making a future plan work like an
+event (an invite as the card's cover, RSVPs for people with and without
+the app, the photo link handed over after saving). The whole thing is
+written up for the desktop chat in
+`docs/briefs/2026-12-22_plan-setup-invites-rsvps.md`: Mark's rulings, each
+screen, what doesn't exist yet, a suggested order of work, and the
+decisions that are still his. Pictures are on the design canvas, page
+"THE PLAN · every state".
+Stage 1 of that brief (the form: When first, fixed order, the reveal) is
+small enough for the design chat and touches only `CheckinForm.js`; it is
+NOT built yet. Everything from the uploaded invite onward needs SQL and
+belongs to the desktop chat.
 
 ### Dec 21, 2026 · "What?" back on the Right now form
 
