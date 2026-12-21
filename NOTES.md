@@ -8,13 +8,12 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Plan set-up, invites and RSVPs: six decisions** before the desktop
-  chat builds past the form. They are listed at the end of
-  `docs/briefs/2026-12-22_plan-setup-invites-rsvps.md` ("Decisions still
-  open"): one link or two, the invite shape, whether "maybe" lands in
-  Coming up, what happens to the stored "event" switch, who can see
-  replies, and whether a clashing invite and album template is fine.
-  Asked Dec 22.
+- **Plan set-up, invites and RSVPs: four decisions left** before stage 3
+  (`docs/briefs/2026-12-22_plan-setup-invites-rsvps.md`, "Decisions still
+  open"). Answered Dec 22: ONE link for invite + photos; invite shape is
+  one tall 4:5. Still open: what happens to the stored "event" switch,
+  whether "maybe" lands in Coming up, who can see replies, and whether a
+  clashing invite and album template is fine.
 - **Try Contact sheet on one of your own nights** (cog → Look → Contact
   sheet), one with photos and one without, and say if anything looks off.
   Things to eyeball: the red line around the card, the handwriting for
@@ -242,6 +241,28 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · Set-up form, stage 1 of the plan brief
+
+- Stage 1 of `docs/briefs/2026-12-22_plan-setup-invites-rsvps.md`, all in
+  `CheckinForm.js`. ONE fixed order on every tense: When, What, Where,
+  Who. When is a row ("Pick a day and time ›", or the answer + "Change")
+  that opens a small picker inside the form's own layer (Right now / Pick
+  a day, date, time, "set"); the old pill + "change" is gone.
+- The day starts BLANK from the + menu's Coming up and Been tiles (and
+  Been's + Add); the door only sets the words (`prefill.tense`). Doors
+  that know the day (venue card, scheduler, board) still arrive with it.
+- Rows under the four follow the day (`dayKind`, derived, never stored):
+  none = nothing, now = live map, past = Collect photos, future = live
+  map + Collect photos. Button is grey "pick a day and a place" / "pick a
+  day first" / "pick a place first" until both exist.
+- NOT done on purpose: the Collect photos line still says "You'll find
+  them in the card's settings". "You get them as soon as you save" only
+  becomes true with stage 2 (the link banner on the card).
+- Mark's answers (Dec 22): ONE link for invite + photos; invite shape is
+  one tall 4:5. Still open: the stored "event" switch (he asked where it
+  happens and whether it can change later), maybe → Coming up, who sees
+  replies, cover/template clash.
 
 ### Dec 22, 2026 · Brief for the desktop chat: plan set-up, invites and RSVPs
 

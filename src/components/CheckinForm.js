@@ -49,22 +49,31 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
   const [addMode, setAddMode] = useState(() =>
     prefill?.mode === "now" && prefill?.event !== true ? "now" : "date"
   );
+  // THE DAY STARTS BLANK on the Coming up and Been doors (Dec 22 brief,
+  // Mark: "the date is the most important part. So it should maybe be the
+  // first thing we get"). Doors that already know the day (a venue card,
+  // the scheduler, a board) still arrive with it; Right now stays now.
   const [addDate, setAddDate] = useState(() =>
     prefill?.date
       ? prefill.date
       : prefill?.mode === "now" || prefill?.event === true
       ? localDateStr()
-      : localDateStr(new Date(Date.now() - 24 * 60 * 60 * 1000))
+      : ""
   );
+  // Which door opened a blank form: only words (title, the picker's first
+  // suggestion) lean on it until a day is picked. Never stored.
+  const doorTense = prefill?.tense === "past" ? "past" : "future";
   const [addTime, setAddTime] = useState(() => prefill?.time || "");
-  // THE WHEN-PILL (Oct 10, Mark — the form was scrolling): the door
-  // pre-answered "when?", so the form shows ONE pill with the answer and
-  // a "change" affordance that opens the old controls. Events keep their
-  // date inputs always visible (date is the event's whole point).
-  const [whenEdit, setWhenEdit] = useState(false);
-  function whenPillLabel() {
+  // WHEN IS A ROW (Dec 22 brief, Mark: "No pills for When or Who"). Empty
+  // it reads "Pick a day and time"; filled it reads the answer with
+  // "Change". It opens a small picker inside the form's own layer, the
+  // same pattern as the friends list. The picker works on a draft and
+  // only "set" applies it.
+  const [whenOpen, setWhenOpen] = useState(false);
+  const [whenDraft, setWhenDraft] = useState({ mode: "date", date: "", time: "" });
+  function whenLabel() {
     if (addMode === "now") return "Right now";
-    if (!addDate) return "Pick a date";
+    if (!addDate) return "";
     const d = new Date(`${addDate}T${addTime || "19:00"}`);
     const day = d.toLocaleDateString("en-AU", {
       weekday: "short",
@@ -78,6 +87,41 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
     });
     return `${day} · ${t}`;
   }
+  function openWhen() {
+    const DAY = 24 * 60 * 60 * 1000;
+    setWhenDraft({
+      mode: addMode,
+      date:
+        addDate ||
+        localDateStr(
+          new Date(Date.now() + (doorTense === "past" ? -DAY : DAY))
+        ),
+      time: addTime || "19:00",
+    });
+    setWhenOpen(true);
+  }
+  function applyWhen() {
+    if (whenDraft.mode === "now") {
+      setAddMode("now");
+      if (!addDate) setAddDate(localDateStr());
+    } else {
+      if (!whenDraft.date) return;
+      setAddMode("date");
+      setAddDate(whenDraft.date);
+      setAddTime(whenDraft.time || "");
+    }
+    setWhenOpen(false);
+  }
+  // THE DAY DECIDES THE ROWS under the fixed four (When, What, Where, Who).
+  // Derived from the chosen day, never stored (tense comes from the clock).
+  const dayKind =
+    addMode === "now"
+      ? "now"
+      : !addDate
+      ? "none"
+      : addDate >= todayStr
+      ? "future"
+      : "past";
   const [addShowLive, setAddShowLive] = useState(false);
   const [addSaving, setAddSaving] = useState(false);
   // WHO? (Aug 21, Mark: "should we ask users to add their friends at this
@@ -398,6 +442,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
   // (photos still go on from the card). Tapping "change" to a date brings the
   // fuller form back, because that is the other tenses' form.
   const simpleNow = !isEvent && addMode === "now";
+  // Words for a form with no day yet follow the door that opened it.
+  const wordTense = dayKind === "none" ? doorTense : dayKind;
   const whoPicked = (friends || []).filter((p) => whoIds.has(p.id));
   const whoFirst = (p) => (p.display_name || "Friend").split(" ")[0];
   const whoSummary =
@@ -434,7 +480,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
     <>
         {/* What / Where / When (Mark, Aug 20) — three questions, no more
             words. Also settles audit #4: flat labels beat mode-aware ones. */}
-        <label className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
+        <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
           What?
         </label>
         <input
@@ -692,71 +738,33 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
   );
   const whenBlock = (
     <>
-        <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
+        <label className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
           When?
         </label>
-        {/* THE WHEN-PILL (Oct 10): one row showing the door's answer;
-            "change" opens the full controls. Doctrine's tense-morph —
-            picking a different date quietly becomes the other tense's
-            form. The "upcoming night" hint line retired with it. */}
-        {!isEvent && !whenEdit && (
-          <div className="mb-2 flex gap-2">
-            <span className="fl-display flex-1 flex h-12 items-center justify-center rounded-[13px] bg-white px-4 pt-[3px] text-base font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025]">
-              {whenPillLabel()}
+        {dayKind === "none" ? (
+          <button
+            type="button"
+            onClick={openWhen}
+            className="flex h-12 w-full items-center gap-2.5 rounded-[13px] bg-white px-3.5 text-left shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-[0.99] transition"
+          >
+            <span className="flex-1 text-base text-[#1a3025]/60">
+              Pick a day and time
             </span>
-            <button
-              type="button"
-              onClick={() => setWhenEdit(true)}
-              className="fl-display shrink-0 h-12 rounded-[13px] bg-white px-4 pt-[3px] text-sm font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-95 transition"
-            >
-              change
-            </button>
-          </div>
-        )}
-        {!isEvent && whenEdit && (
-          <div className="fl-display mb-2 flex bg-white rounded-full p-1 text-[15px] font-bold leading-none shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
-            <button
-              type="button"
-              onClick={() => setAddMode("now")}
-              className={`flex-1 h-9 rounded-full pt-[3px] transition ${
-                addMode === "now"
-                  ? "bg-[#1a3025] text-[#fdfbf9]"
-                  : "text-[#1a3025]"
-              }`}
-            >
-              Right now
-            </button>
-            <button
-              type="button"
-              onClick={() => setAddMode("date")}
-              className={`flex-1 h-9 rounded-full pt-[3px] transition ${
-                addMode === "date"
-                  ? "bg-[#1a3025] text-[#fdfbf9]"
-                  : "text-[#1a3025]"
-              }`}
-            >
-              Choose date
-            </button>
-          </div>
-        )}
-        {(isEvent || whenEdit) && addMode === "date" && (
-          <div className="mb-2 flex gap-2">
-            <input
-              type="date"
-              min={isEvent ? todayStr : undefined}
-              value={addDate}
-              onChange={(e) => setAddDate(e.target.value)}
-              className="flex-1 min-w-0 appearance-none text-left h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
-            />
-            {addDate >= todayStr && (
-              <input
-                type="time"
-                value={addTime || "19:00"}
-                onChange={(e) => setAddTime(e.target.value)}
-                className="w-28 shrink-0 appearance-none text-left h-12 px-3 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] placeholder:text-[#1a3025]/60 focus:outline-none focus:border-[#1a3025]"
-              />
-            )}
-          </div>
+            <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={openWhen}
+            className="flex h-12 w-full items-center gap-2.5 rounded-[13px] bg-white px-3.5 text-left shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-[0.99] transition"
+          >
+            <span className="fl-display min-w-0 flex-1 truncate pt-[2px] text-base font-bold text-[#1a3025]">
+              {whenLabel()}
+            </span>
+            <span className="shrink-0 text-[13px] text-[#1a3025]/75 underline">
+              Change
+            </span>
+          </button>
         )}
     </>
   );
@@ -799,9 +807,10 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           /* ONE TOGGLE BOX (Oct 10, Mark — the form was scrolling): live
              row only on live tenses, collect row on all three, sublabels
              render ONLY when a toggle is on. */
+          dayKind !== "none" && (
           <div className="mb-3 rounded-[13px] bg-white overflow-hidden shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             {(addMode === "now" ||
-              (addMode === "date" && addDate >= todayStr)) && (
+              dayKind === "future") && (
               <div className="px-3.5 py-3">
                 <div className="flex items-center gap-3">
                   <span className="flex-1 fl-display text-base font-bold leading-tight text-[#1a3025]">
@@ -868,6 +877,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             </div>
             )}
           </div>
+          )
         )}
     </>
   );
@@ -891,9 +901,9 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           <p className="fl-display pt-[5px] text-[26px] font-black leading-none tracking-[-0.02em]">
             {isEvent
               ? "Create an event"
-              : addMode === "now"
+              : wordTense === "now"
               ? "What's happening"
-              : addDate >= todayStr
+              : wordTense === "future"
               ? "What's the plan"
               : "What happened"}
           </p>
@@ -914,23 +924,15 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             your link, even without Flanit.
           </p>
         )}
-        {simpleNow ? (
-          <>
-            {whatBlock}
-            {whereBlock}
-            {whenBlock}
-            {whoBlock}
-            {togglesBlock}
-          </>
-        ) : (
-          <>
-            {whatBlock}
-            {whereBlock}
-            {whoBlock}
-            {whenBlock}
-            {togglesBlock}
-          </>
-        )}
+        {/* ONE FIXED ORDER on every tense (Dec 22 brief): When, What, Where,
+            Who. Changing the day only adds or removes rows underneath; the
+            top four never move. */}
+        {whenBlock}
+        {whatBlock}
+        {whereBlock}
+        {whoBlock}
+        <div className="h-3" />
+        {togglesBlock}
         <button
           type="button"
           disabled={
@@ -952,15 +954,103 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             ? "Adding…"
             : isEvent
             ? "Create event"
-            : addMode === "now"
+            : dayKind === "none"
             ? addVenues.length === 0
-              ? "Pick a place first"
-              : "I'm here"
-            : addDate >= todayStr
+              ? "Pick a day and a place"
+              : "Pick a day first"
+            : addVenues.length === 0
+            ? "Pick a place first"
+            : dayKind === "now"
+            ? "I'm here"
+            : dayKind === "future"
             ? "Make the plan"
             : "Add it"}
         </button>
       </div>
+      {/* THE WHEN PICKER (Dec 22). Same layer and pattern as the friends
+          list below: no new z-index rung. Works on a draft; "set" applies. */}
+      {whenOpen && (
+        <div className="absolute inset-0 z-10">
+          <button
+            type="button"
+            aria-label="Close day and time"
+            onClick={() => setWhenOpen(false)}
+            className="absolute inset-0 bg-[#1a3025]/45"
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 mx-auto max-w-sm overflow-y-auto overscroll-contain fl-body rounded-t-[18px] bg-[#fdfbf9] px-5 pb-5 pt-[18px] text-[#1a3025] shadow-[0_-10px_40px_rgba(26,48,37,0.25)]"
+            style={{ maxHeight: "calc(100% - 70px)" }}
+          >
+            <div className="mb-3.5 flex items-center justify-between">
+              <p className="fl-display pt-[5px] text-[26px] font-black leading-none tracking-[-0.02em]">
+                When
+              </p>
+              <button
+                type="button"
+                aria-label="Close day and time"
+                onClick={() => setWhenOpen(false)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-90 transition"
+              >
+                ✕
+              </button>
+            </div>
+            {!isEvent && (
+              <div className="fl-display mb-3 flex bg-white rounded-full p-1 text-[15px] font-bold leading-none shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+                {[
+                  ["now", "Right now"],
+                  ["date", "Pick a day"],
+                ].map(([m, txt]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setWhenDraft((d) => ({ ...d, mode: m }))}
+                    className={`flex-1 h-9 rounded-full pt-[3px] transition ${
+                      whenDraft.mode === m
+                        ? "bg-[#1a3025] text-[#fdfbf9]"
+                        : "text-[#1a3025]"
+                    }`}
+                  >
+                    {txt}
+                  </button>
+                ))}
+              </div>
+            )}
+            {whenDraft.mode === "date" && (
+              <div className="mb-3 flex gap-2">
+                <input
+                  type="date"
+                  aria-label="Day"
+                  min={isEvent ? todayStr : undefined}
+                  value={whenDraft.date}
+                  onChange={(e) =>
+                    setWhenDraft((d) => ({ ...d, date: e.target.value }))
+                  }
+                  className="flex-1 min-w-0 appearance-none text-left h-12 px-4 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] focus:outline-none focus:border-[#1a3025]"
+                />
+                {whenDraft.date >= todayStr && (
+                  <input
+                    type="time"
+                    aria-label="Time"
+                    value={whenDraft.time || "19:00"}
+                    onChange={(e) =>
+                      setWhenDraft((d) => ({ ...d, time: e.target.value }))
+                    }
+                    className="w-[136px] shrink-0 appearance-none text-left h-12 px-3 rounded-[13px] border-[1.5px] border-[#1a3025]/20 bg-white text-base text-[#1a3025] focus:outline-none focus:border-[#1a3025]"
+                  />
+                )}
+              </div>
+            )}
+            <button
+              type="button"
+              disabled={whenDraft.mode === "date" && !whenDraft.date}
+              onClick={applyWhen}
+              className="fl-gothic lowercase w-full h-[52px] rounded-[13px] bg-[#90f972] text-2xl leading-none text-[#1a3025] active:scale-[0.99] transition disabled:bg-[#1a3025]/[0.12] disabled:text-[#1a3025]/60"
+            >
+              Set
+            </button>
+          </div>
+        </div>
+      )}
       {/* THE FRIENDS LIST (Dec 21) — sits inside the form's own fixed
           layer (already portalled to body), so no new z-index rung. Ticks
           apply straight away; the button and the X both just close. */}
@@ -979,9 +1069,9 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             <div className="shrink-0 px-5 pt-[18px]">
               <div className="mb-3.5 flex items-center justify-between">
                 <p className="fl-display pt-[5px] text-[26px] font-black leading-none tracking-[-0.02em]">
-                  {addMode === "now"
+                  {wordTense === "now"
                     ? "Who's with you"
-                    : addDate >= todayStr
+                    : wordTense === "future"
                     ? "Who's coming"
                     : "Who was there"}
                 </p>

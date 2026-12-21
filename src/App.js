@@ -5550,7 +5550,7 @@ if (authLoading || guestLoading) {
           showToast={showToast}
           onOpenProfile={openProfile}
           onFindFriends={() => setShowFindFriends(true)}
-          onAddNight={() => setCheckinForm({ mode: "date" })}
+          onAddNight={() => setCheckinForm({ mode: "date", tense: "past" })}
           beenRefresh={beenRefresh}
           onNightBorn={(t) => setThreadCheckin(t)}
           onCheckIn={handleCheckIn}
@@ -5749,16 +5749,11 @@ if (authLoading || guestLoading) {
         // past-dated form): tomorrow for the plan, yesterday for the memory.
         onNow={() => setCheckinForm({ mode: "now" })}
         onComingUp={() =>
-          setCheckinForm({
-            mode: "date",
-            date: localDateStrApp(new Date(Date.now() + 24 * 60 * 60 * 1000)),
-          })
+          // Dec 22: the day starts BLANK; the door only sets the words.
+          setCheckinForm({ mode: "date", tense: "future" })
         }
         onPast={() =>
-          setCheckinForm({
-            mode: "date",
-            date: localDateStrApp(new Date(Date.now() - 24 * 60 * 60 * 1000)),
-          })
+          setCheckinForm({ mode: "date", tense: "past" })
         }
         listContext={listContext}
         onRightNow={() => {
