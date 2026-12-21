@@ -392,10 +392,10 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
     });
   }
 
-  // RIGHT NOW, SIMPLER (Dec 21, Mark): the "I'm here" form is four things
-  // and a button — Where, When, Who, one live-map switch. No name field
-  // (the card can name it afterwards) and no photo-link switch (photos
-  // still go on from the card). Tapping "change" to a date brings the
+  // RIGHT NOW, SIMPLER (Dec 21, Mark): What, Where, When, Who, one
+  // live-map switch. The name came back the same day (Mark: "All cards
+  // whether future or past or now, have a what"). No photo-link switch
+  // (photos still go on from the card). Tapping "change" to a date brings the
   // fuller form back, because that is the other tenses' form.
   const simpleNow = !isEvent && addMode === "now";
   const whoPicked = (friends || []).filter((p) => whoIds.has(p.id));
@@ -916,6 +916,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
         )}
         {simpleNow ? (
           <>
+            {whatBlock}
             {whereBlock}
             {whenBlock}
             {whoBlock}

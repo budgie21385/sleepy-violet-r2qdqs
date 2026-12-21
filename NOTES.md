@@ -236,6 +236,20 @@ The steps, in order:
 
 ## Log
 
+### Dec 21, 2026 · "What?" back on the Right now form
+
+Design chat (Mark: "All cards whether future or past or now, have a what
+... Change that on prod"). The optional name field is back at the top of
+the Right now form, as on Coming up and Been. I had removed it earlier
+today on a misreading. Right now is: What, Where, When, Who, "Add to live
+map". The Collect photos switch stays off this form.
+Known and NOT fixed: tapping "change" to a date still swaps Who and When
+(Right now is Where, When, Who; the other two are Where, Who, When). A
+fix is mocked on the canvas page "Changing the date to the past", waiting
+on Mark.
+Checked with the build, unit tests and a pretend-data run (name typed,
+place picked, saved; the name was sent with the visit).
+
 ### Dec 21, 2026 · "Right now" form made simpler; Who? is a row that opens a list
 
 Design chat (canvas pages "Right now · simpler" and "Who? · three other
