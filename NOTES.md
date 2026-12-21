@@ -8,6 +8,10 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-21_look-sheet.sql` in Supabase (SQL Editor), then
+  tell the chat it's done.** It lets a night's look be "sheet" (Contact
+  sheet). One small change, safe to run twice. The Contact sheet code is
+  built and waiting; it gets pushed once this has run. Asked Dec 21.
 - **Try Magazine on one of your own nights** (cog → Look → Magazine), one
   with photos and one without, and say if anything looks off. Things to
   eyeball: white words on the cover photo, the pull quote, a caption under
@@ -230,6 +234,15 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 21, 2026 · Contact sheet look: the database change (SQL only)
+
+- Mark sent an inspo image Dec 17 (a contact sheet gone over with red
+  marker), liked the mock, and said good to go Dec 21. Every state is on
+  the design canvas, row "Contact sheet · every state"
+  (https://claude.ai/artifact/Y64X35S3YKuRSYUVsmq3ei).
+- `sql/2026-12-21_look-sheet.sql`: `activities_look_check` now allows
+  'darkroom', 'magazine' and 'sheet'. No app change in this push.
 
 ### Dec 19, 2026 · App restyle, step 6: the forms behind the +
 
