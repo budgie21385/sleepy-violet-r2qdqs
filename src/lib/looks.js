@@ -6,12 +6,13 @@
 // Stored on the night's ROOT check-in (activities.look / .tagline, see
 // sql/2026-12-16_night-looks.sql). NULL = Plain, today's card.
 
-export const LOOKS = ["darkroom", "magazine"];
+export const LOOKS = ["darkroom", "magazine", "sheet"];
 // What the picker and the toast call each look. A new look adds a line here,
 // a parts file, and an entry in components/nightLooks.js.
 export const LOOK_INFO = {
   darkroom: { name: "Darkroom", sub: "prints, marker, tape" },
   magazine: { name: "Magazine", sub: "serif, spread, pull quote" },
+  sheet: { name: "Contact sheet", sub: "black and white, red marker" },
 };
 export const QUOTE_MAX = 90;
 export const TAGLINE_MAX = 120;
@@ -336,4 +337,60 @@ export function magazineRows(n) {
     step++;
   }
   return rows;
+}
+
+// ── CONTACT SHEET (Dec 21, Mark's inspo). A printed contact sheet someone
+// went over with a red marker: photos three across in black and white
+// (display only), red marks drawn on top by rule.
+
+// Which photo gets the scribbled red box ("the pick"). The photo friends
+// reacted to most; a tie goes to the earlier one. Nobody reacted: the
+// first photo with a caption, else the fifth frame (the middle of the
+// first block), else the last one there is. -1 = no photos.
+// photos: [{ id, caption }] in sheet order. reactions: raw rows.
+export function sheetPick(photos, reactions) {
+  const list = photos || [];
+  if (list.length === 0) return -1;
+  const counts = {};
+  (reactions || []).forEach((r) => {
+    if (r && r.photo_id != null) counts[r.photo_id] = (counts[r.photo_id] || 0) + 1;
+  });
+  let best = -1;
+  list.forEach((p, i) => {
+    const n = counts[p.id] || 0;
+    if (n > 0 && (best < 0 || n > (counts[list[best].id] || 0))) best = i;
+  });
+  if (best >= 0) return best;
+  const cap = list.findIndex((p) => p && p.caption);
+  if (cap >= 0) return cap;
+  return Math.min(4, list.length - 1);
+}
+
+// The marker marks, by rule. Frames run in blocks of nine (three rows of
+// three); each spot in a block has its mark, and the night's seed shifts
+// where the block starts so two sheets don't match. Returns the marks for
+// frame i: "on" is drawn over the photo, "gap" in the gutter to its right
+// (never on the right-hand column, which has no gutter).
+const SHEET_ON = ["", "", "circle", "hatch", "", "", "under", "arrow", "rays"];
+const SHEET_GAP = ["dash", "slash", "", "", "", "", "", "zig", ""];
+export function sheetMarks(i, seed) {
+  const shift = Math.floor(seededRandom(`${seed}:sheet`)() * 3) * 3; // 0, 3 or 6: whole rows
+  const k = (((i + shift) % 9) + 9) % 9;
+  const col = ((i % 3) + 3) % 3;
+  return { on: SHEET_ON[k], gap: col === 2 ? "" : SHEET_GAP[k] };
+}
+
+// "01", "02" ... the frame number printed on each photo.
+export function frameNo(i) {
+  return String(i + 1).padStart(2, "0");
+}
+
+// The small typewriter line above the headline (a live night shows who's
+// there instead; the card passes that in):
+//   coming_up → "SHEET · NOT SHOT YET"    past → "SHEET · 20.12.26"
+export function sheetEdge(tense, ts) {
+  if (tense === "now") return "";
+  if (tense === "coming_up") return "SHEET · NOT SHOT YET";
+  const t = darkroomStamp("past", ts).text;
+  return t ? `SHEET · ${t}` : "SHEET";
 }

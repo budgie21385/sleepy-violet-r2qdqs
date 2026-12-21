@@ -122,6 +122,18 @@ body {
 .dr-tape { background: #ff6f91; color: #2b0a12; }
 .dr-stamp { border: 2px solid #d4462c; color: #d4462c; }
 
+/* CONTACT SHEET LOOK (Dec 21, Mark) — components/ContactSheetLook.js. Only
+   used when a host picks Contact sheet behind the cog; every class is
+   cs-prefixed. The handwriting font is declared in public/index.html
+   (self-hosted); the typewriter one is Darkroom's Space Mono. Photos are
+   shown in black and white with a CSS filter: the files are never touched. */
+.cs-scr { font-family: 'Covered By Your Grace', 'Bradley Hand', 'Segoe Print', cursive; font-weight: 400; }
+.cs-mono { font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cs-paper { background-color: #eeeeeb; }
+.cs-bw { filter: grayscale(1) contrast(1.18) brightness(1.06); }
+.cs-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.cs-ink { fill: none; stroke: #c2183f; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
 /* MAGAZINE LOOK (Dec 17, Mark) — components/MagazineLook.js. Only used when
    a host picks Magazine behind the cog; every class is mg-prefixed. The
    font is declared in public/index.html (self-hosted). */

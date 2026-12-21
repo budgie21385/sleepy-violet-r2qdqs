@@ -3,7 +3,7 @@
 // from here: the check-in card (CheckinThreadSheet.js) and the profile
 // list (ProfileNights.js). Plain is NOT a look: no entry, today's card.
 //
-// To add look #3: write its parts file, add one entry below, add its name
+// To add another look: write its parts file, add one entry below, add its name
 // to LOOKS + LOOK_INFO in lib/looks.js, and its SQL (the look check).
 //
 // Parts (all optional except Masthead, Gallery, Preview, Tile):
@@ -22,6 +22,8 @@
 //                pending, showAdd, addLabel, seed, quote, onOpen, onMore,
 //                onAdd })
 //   wantsQuote   true = the card works out a pull quote for the gallery
+//   wantsPick    true = the card tells the gallery which photo friends
+//                reacted to most (prop `pick`, an index; Contact sheet)
 //   Preview      the picture on the picker tile ({ title })
 //   Tile / ComingTile      the profile list ({ n, onOpen })
 import { DarkroomCollage } from "./DarkroomCollage";
@@ -43,6 +45,16 @@ import {
   MagazineTile,
   MagazineComingTile,
 } from "./MagazineLook";
+
+import {
+  SheetShell,
+  SheetMasthead,
+  SheetAddRow,
+  ContactSheet,
+  SheetPreview,
+  SheetTile,
+  SheetComingTile,
+} from "./ContactSheetLook";
 
 export const LOOK_PARTS = {
   darkroom: {
@@ -75,6 +87,22 @@ export const LOOK_PARTS = {
     Preview: MagazinePreview,
     Tile: MagazineTile,
     ComingTile: MagazineComingTile,
+  },
+  sheet: {
+    shell: "cs-paper border-[#dcdcd6]",
+    header: "relative px-[22px] pt-4 pb-2.5",
+    Shell: SheetShell,
+    Masthead: SheetMasthead,
+    Cover: null,
+    addWrap: "px-[22px] pt-3.5",
+    AddRow: SheetAddRow,
+    galleryWrap: "px-3.5",
+    Gallery: ContactSheet,
+    wantsQuote: false,
+    wantsPick: true,
+    Preview: SheetPreview,
+    Tile: SheetTile,
+    ComingTile: SheetComingTile,
   },
 };
 

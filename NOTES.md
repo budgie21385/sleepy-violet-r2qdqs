@@ -8,10 +8,11 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Run `sql/2026-12-21_look-sheet.sql` in Supabase (SQL Editor), then
-  tell the chat it's done.** It lets a night's look be "sheet" (Contact
-  sheet). One small change, safe to run twice. The Contact sheet code is
-  built and waiting; it gets pushed once this has run. Asked Dec 21.
+- **Try Contact sheet on one of your own nights** (cog → Look → Contact
+  sheet), one with photos and one without, and say if anything looks off.
+  Things to eyeball: the red line around the card, the handwriting for
+  long titles, the red box on the right photo, a caption tag, the tile on
+  your profile.
 - **Try Magazine on one of your own nights** (cog → Look → Magazine), one
   with photos and one without, and say if anything looks off. Things to
   eyeball: white words on the cover photo, the pull quote, a caption under
@@ -163,7 +164,7 @@ today next to new: https://claude.ai/artifact/K8xxaRyYgF7yQxoDni8W9J
 ## Adding a new look (the standard, Dec 17)
 
 Darkroom is the first look and the template for every later one (Magazine
-is the second, built Dec 17). One look per chat, in a fresh chat, canvas first.
+is the second, built Dec 17; Contact sheet the third, Dec 21). One look per chat, in a fresh chat, canvas first.
 The steps, in order:
 
 1. **Canvas first.** Mock the look on the design canvas
@@ -179,7 +180,7 @@ The steps, in order:
    The card (`CheckinThreadSheet.js`) and the profile list
    (`ProfileNights.js`) never name a look. Plain is not a look: it stays
    byte-for-byte the old card.
-3. **SQL.** `activities_look_check` allows 'darkroom' and 'magazine'. Each new look
+3. **SQL.** `activities_look_check` allows 'darkroom', 'magazine' and 'sheet'. Each new look
    needs a new `sql/YYYY-MM-DD_look-<name>.sql` (drop constraint if
    exists, re-add with the full list). Mark runs it BEFORE the push; the
    app shows "Looks need the database update first" until then.
@@ -234,6 +235,49 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 21, 2026 · Contact sheet look v1 (the third look)
+
+- **Contact sheet** (Mark's inspo, his yes on the canvas). Cog → Look now
+  has four tiles, two by two: Plain, Darkroom, Magazine, Contact sheet.
+  The look's key in the database and code is `sheet`.
+- **The card:** pale grey paper with a loose red marker line drawn around
+  the whole card. A small typewriter line on top ("SHEET · 20.12.26",
+  "SHEET · NOT SHOT YET", or who's there + a boxed ON NOW when live), the
+  headline in red marker handwriting with a scribbled underline, the place
+  in typewriter, the line under it in black handwriting (yours, else the
+  first comment). Coming up, the date is circled in red.
+- **Photos:** every photo, three across, tight, shown in black and white
+  (a display filter, the files are never touched), each with its frame
+  number. Red marks are drawn on top by rule and repeat every nine
+  frames, shifted per night: a circle, hatching, an underline, a dashed
+  arrow, rays, and dashes / slashes / a zigzag in the gaps. One photo gets
+  **the red box**: the one friends reacted to most; nobody reacted = the
+  first captioned photo; else frame 5. A caption shows as a red scrawl on
+  a paper tag on its photo. Uploads show as a dashed frame "40%
+  DEVELOPING". The sheet ends "END OF SHEET · N FRAMES".
+- **No photos:** three empty dashed frames (one crossed out), the big
+  "+ ADD PHOTOS", and "roll's empty" (or "nobody shot a thing" afterwards).
+- **Strip, comments, bar** (`CardSocial.js`, skin `sheet`): reactions are
+  small square frames with the count scrawled in red, yours circled;
+  comments in black handwriting under typewriter names; square camera and
+  input, red send.
+- **Profile:** its own tiles (coming up, on now, been with up to three
+  photos, been with none).
+- One file for the look, `src/components/ContactSheetLook.js`, one entry in
+  `nightLooks.js`, cs- classes in `styles.css`, font (Covered By Your
+  Grace, free licence) self-hosted in `public/fonts/sheet/`. The card now
+  passes a look's gallery `pick` when the look asks for it (`wantsPick`).
+  `lib/looks.js`: `sheetPick`, `sheetMarks`, `frameNo`, `sheetEdge`
+  (+3 tests). The picker went from three across to two across so four
+  looks fit; nothing else changed for Plain, Darkroom or Magazine.
+- Left out on purpose: outlines traced around people (the app would have
+  to cut people out of photos).
+- Mark ran `sql/2026-12-21_look-sheet.sql` before this push.
+- Checked by rendering the real card against a pretend database with the
+  built styles and real fonts: coming up, on now with and without photos,
+  been with 0 / 4 / 22 photos scrolled to the end, host settings, and the
+  profile tiles. Not seen on a real phone yet.
 
 ### Dec 21, 2026 · Contact sheet look: the database change (SQL only)
 

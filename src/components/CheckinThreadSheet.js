@@ -27,6 +27,7 @@ import {
   darkroomStamp,
   darkroomPlaceLine,
   pickPullQuote,
+  sheetPick,
   needsLooksSql,
   TAGLINE_MAX,
   CAPTION_MAX,
@@ -2286,7 +2287,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 <p className="mb-2.5 text-xs text-neutral-500">
                   How it shows on the card, for everyone who opens it.
                 </p>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
                   {[
                     { key: null, name: "Plain", sub: "the usual" },
                     ...LOOKS.map((k) => ({ key: k, ...LOOK_INFO[k] })),
@@ -2852,6 +2853,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             <lookSkin.Gallery
               photos={photos.slice(lookCover ? 1 : 0)}
               quote={lookQuote}
+              pick={lookSkin.wantsPick ? sheetPick(photos, reactions) : -1}
               moreCount={0}
               morePhoto={null}
               pending={pending}

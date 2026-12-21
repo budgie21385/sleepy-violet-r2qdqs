@@ -101,6 +101,40 @@ function MagazineChip({ e, n, mine, ...rest }) {
   );
 }
 
+// Contact sheet: a small square frame, the count scrawled in red; yours
+// gets circled in marker.
+function SheetChip({ e, n, mine, i = 0, ...rest }) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={`relative flex h-[34px] w-[34px] shrink-0 items-center justify-center border-[1.5px] border-[#111] bg-[#f7f7f4] text-[17px] leading-none active:scale-90 transition disabled:opacity-50 ${
+        i % 2 ? "rotate-2" : "-rotate-[3deg]"
+      }`}
+    >
+      {e}
+      {n > 0 && (
+        <span className="cs-scr absolute -right-[9px] -top-[12px] text-[19px] leading-none text-[#c2183f]">
+          {n}
+        </span>
+      )}
+      {mine && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 44 44"
+          className="pointer-events-none absolute -left-[6px] -top-[6px] h-[44px] w-[44px]"
+        >
+          <path
+            className="cs-ink"
+            style={{ strokeWidth: 1.8 }}
+            d="M6 22 C4 6 38 2 40 20 C42 38 10 42 6 26 C4 12 34 6 38 22"
+          />
+        </svg>
+      )}
+    </button>
+  );
+}
+
 // ── the classes, per look ──────────────────────────────────────────────
 
 export const SOCIAL = {
@@ -204,6 +238,39 @@ export const SOCIAL = {
     send: "w-11 h-11 shrink-0 bg-[#141414] text-[#fbf9f4] flex items-center justify-center disabled:opacity-40 active:scale-95 transition",
     camera:
       "w-11 h-11 shrink-0 border border-[#141414] text-[#141414] flex items-center justify-center active:scale-95 transition",
+  },
+  sheet: {
+    Chip: SheetChip,
+    strip:
+      "flex items-center gap-3.5 border-b border-dashed border-[#9a9a94] px-[22px] pb-3 pt-2",
+    chips: "flex min-w-0 flex-1 items-center gap-3.5",
+    add: "flex h-[34px] w-[34px] shrink-0 items-center justify-center border-[1.5px] border-dashed border-[#5c5c58] text-[#111] active:scale-90 transition",
+    hint: "cs-scr text-[21px] leading-none text-[#111]",
+    jump: "cs-scr shrink-0 border-b-2 border-[#c2183f] pb-px text-[21px] leading-none text-[#111]",
+    jumpIcon: false,
+    list: "",
+    row: "flex items-start gap-2.5",
+    meta: "cs-mono text-[9.5px] uppercase tracking-[0.08em] text-[#5c5c58]",
+    name: "font-bold text-[#111]",
+    body: "cs-scr text-[23px] leading-[1.08] text-[#111] break-words",
+    rChip:
+      "cs-mono -rotate-2 border-[1.5px] border-[#c2183f] px-1.5 py-px text-[10px] font-bold leading-snug active:scale-90 transition disabled:opacity-50",
+    rChipMine: "bg-[#c2183f] text-white",
+    rChipOther: "text-[#c2183f]",
+    rCount: "",
+    rAdd: "flex h-[22px] w-[22px] items-center justify-center border-[1.5px] border-dashed border-[#5c5c58] text-[#111] active:scale-90 transition",
+    rWho: "cs-scr border-b-2 border-[#c2183f] text-base leading-none text-[#111]",
+    more: "cs-scr mt-3 w-full py-1 text-center text-[22px] leading-none text-[#111]",
+    empty: "cs-scr text-[21px] text-[#5c5c58]",
+    loading: "cs-mono text-[10px] uppercase tracking-[0.08em] text-[#5c5c58] text-center py-4",
+    back: "cs-mono mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[#111]",
+    thumb: "cs-bw h-[52px] w-[52px] object-cover",
+    bar: "px-4 pt-3 pb-3.5 border-t border-dashed border-[#9a9a94] flex items-center gap-2",
+    input:
+      "cs-scr flex-1 min-w-0 h-11 rounded-none border-[1.5px] border-[#111] bg-[#f7f7f4] px-3 text-[21px] leading-none text-[#111] placeholder:text-[#5c5c58] focus:outline-none",
+    send: "w-11 h-11 shrink-0 rounded-full bg-[#c2183f] text-white flex items-center justify-center disabled:opacity-40 active:scale-95 transition",
+    camera:
+      "w-11 h-11 shrink-0 -rotate-2 border-[1.5px] border-[#111] text-[#111] flex items-center justify-center active:scale-95 transition",
   },
 };
 

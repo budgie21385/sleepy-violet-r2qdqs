@@ -19,6 +19,10 @@ import {
   magazineDateline,
   pickPullQuote,
   magazineRows,
+  sheetPick,
+  sheetMarks,
+  frameNo,
+  sheetEdge,
 } from "./looks";
 
 // Dates are built from LOCAL parts so the tests hold in any timezone.
@@ -240,4 +244,54 @@ test("a crayon hatch never sits below the collage", () => {
       });
     }
   }
+});
+
+// ── Contact sheet (Dec 21)
+
+test("the pick: most reactions, ties to the earlier, then a caption, then frame 5", () => {
+  const ps = [{ id: "a" }, { id: "b" }, { id: "c", caption: "two martinis in" }, { id: "d" }, { id: "e" }, { id: "f" }];
+  const rx = [
+    { photo_id: "d" },
+    { photo_id: "d" },
+    { photo_id: "b" },
+    { photo_id: "b" },
+    { comment_id: "x", photo_id: null }, // a comment reaction: ignored
+  ];
+  expect(sheetPick(ps, rx)).toBe(1); // b and d tie on 2: the earlier
+  expect(sheetPick(ps, [{ photo_id: "f" }])).toBe(5);
+  expect(sheetPick(ps, [])).toBe(2); // nobody reacted: the captioned one
+  const plain = ps.map((p) => ({ id: p.id }));
+  expect(sheetPick(plain, [])).toBe(4); // frame 5
+  expect(sheetPick(plain.slice(0, 2), null)).toBe(1); // fewer than five: the last
+  expect(sheetPick([], rx)).toBe(-1);
+  expect(sheetPick(null, null)).toBe(-1);
+  // a reaction on a photo that isn't on the sheet changes nothing
+  expect(sheetPick(plain, [{ photo_id: "gone" }])).toBe(4);
+});
+
+test("marker marks: steady for a night, known names, no gutter mark on the right column", () => {
+  const ON = ["", "circle", "hatch", "under", "arrow", "rays"];
+  const GAP = ["", "dash", "slash", "zig"];
+  for (let i = 0; i < 60; i++) {
+    const m = sheetMarks(i, "night-1");
+    expect(ON).toContain(m.on);
+    expect(GAP).toContain(m.gap);
+    if (i % 3 === 2) expect(m.gap).toBe("");
+    expect(sheetMarks(i, "night-1")).toEqual(m); // same night, same sheet
+    expect(sheetMarks(i + 9, "night-1").on).toBe(m.on); // repeats every nine
+  }
+  // every block of nine carries the full set of marks
+  const nine = Array.from({ length: 9 }, (_, i) => sheetMarks(i, "night-1").on).filter(Boolean).sort();
+  expect(nine).toEqual(["arrow", "circle", "hatch", "rays", "under"]);
+});
+
+test("frame numbers and the sheet's edge line", () => {
+  expect(frameNo(0)).toBe("01");
+  expect(frameNo(85)).toBe("86");
+  expect(frameNo(120)).toBe("121");
+  expect(sheetEdge("coming_up", sun20Dec7pm)).toBe("SHEET · NOT SHOT YET");
+  expect(sheetEdge("now", tonight840)).toBe("");
+  expect(sheetEdge("past", fri11Dec)).toBe("SHEET · 11.12.26");
+  expect(sheetEdge("past", "nonsense")).toBe("SHEET");
+  expect(LOOKS).toContain("sheet");
 });
