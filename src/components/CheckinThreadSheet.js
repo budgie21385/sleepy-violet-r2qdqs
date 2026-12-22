@@ -632,7 +632,9 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       cancelled = true;
     };
     // clusterKey stands in for clusterIds (same ids, stable string).
-  }, [planComing, clusterKey, replyTick, nightPerms?.ownerId]);
+    // `view` is here so the count catches up after inviting from the
+    // people screen.
+  }, [planComing, clusterKey, replyTick, nightPerms?.ownerId, view]);
   // My invite: a tag someone else put on me (never my own join request,
   // never the mirror row). The host's own tag on the root wins.
   const myInviteTag =
@@ -653,6 +655,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       replyTally.cant.length +
       replyTally.waiting.length >
     1;
+  // Same gate as the people screen's Add friends section.
+  const canInviteMore = (isOwner || !!uploadTargetId) && mayInvite;
   async function sendReply(value) {
     if (replyBusy || !myInviteTag) return;
     if (value === myReply) {
@@ -2920,7 +2924,9 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
         {view === "card" && renderHeader(true)}
-        {view === "card" && planComing && (myInviteTag || anyInvited) && (
+        {view === "card" &&
+          planComing &&
+          (myInviteTag || anyInvited || canInviteMore) && (
           <div className="mx-3 mt-3 rounded-[16px] bg-white p-3 text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
             {myInviteTag &&
               (myReply && !replyEdit ? (
@@ -2969,15 +2975,35 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 </div>
               ))}
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[13px] font-medium">{tallyLine(replyTally)}</p>
+              <p className="text-[13px] font-medium">
+                {anyInvited ? tallyLine(replyTally) : "Nobody invited yet"}
+              </p>
+              {anyInvited && (
+                <button
+                  type="button"
+                  onClick={() => setRepliesOpen((v) => !v)}
+                  className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+                >
+                  {repliesOpen ? "Hide replies" : "See replies"}
+                </button>
+              )}
+            </div>
+            {/* INVITE MORE (Dec 22, Mark: "as the host, I need the ability
+                to invite more people"). Opens the card's existing people
+                screen, where Add friends already lives. Shown to the host,
+                and to guests only when the host lets guests invite. */}
+            {canInviteMore && (
               <button
                 type="button"
-                onClick={() => setRepliesOpen((v) => !v)}
-                className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+                onClick={() => {
+                  loadTagFriends();
+                  setView("people");
+                }}
+                className="fl-display mt-2.5 h-10 w-full rounded-full pt-[2px] text-[14px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-[0.99] transition"
               >
-                {repliesOpen ? "Hide replies" : "See replies"}
+                {anyInvited ? "Invite more people" : "Invite people"}
               </button>
-            </div>
+            )}
             {repliesOpen && (
               <div className="mt-2 space-y-1.5 border-t border-[#1a3025]/10 pt-2">
                 {[

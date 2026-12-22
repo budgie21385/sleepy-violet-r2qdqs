@@ -251,6 +251,16 @@ The steps, in order:
 
 ## Log
 
+### Dec 22, 2026 · Plan card: "Invite more people"
+
+- Mark: "as the host, I need the ability to invite more people". The
+  ability existed (View / add → Add friends) but nothing on a plan pointed
+  at it. The card's reply block now has "Invite more people" ("Invite
+  people" when nobody is invited yet, with "Nobody invited yet"), shown to
+  the host and to guests when the host lets guests invite. It opens the
+  existing people screen; the count refreshes on the way back. The block
+  now also shows for a host with nobody invited.
+
 ### Dec 22, 2026 · Activity: a plan's invite row opens the plan's card
 
 - Mark: "I can't click on the notification and look at the details".
