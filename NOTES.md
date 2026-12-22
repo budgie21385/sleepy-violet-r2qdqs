@@ -8,8 +8,6 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Run `sql/2026-12-22_ask-rsvps.sql` in Supabase (SQL Editor).** Lets a
-  host turn RSVPs off for a plan. Asked Dec 22.
 - **Try RSVPs with two accounts:** invite Resha or SayIdo to a future
   plan, reply from their phone (i'm in, then Change to maybe, then
   can't), and check the count on your card, their Activity row and their
@@ -248,6 +246,11 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 23, 2026 · Mark ran the "Ask for RSVPs" SQL
+
+- `sql/2026-12-22_ask-rsvps.sql` is run (Mark, Dec 23). RSVPs can be
+  turned off per plan. No SQL is waiting.
 
 ### Dec 22, 2026 · Mark ran the Dec 17 profile lists SQL
 
