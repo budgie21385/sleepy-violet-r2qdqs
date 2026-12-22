@@ -8,9 +8,10 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Run `sql/2026-12-22_plan-invites.sql` in Supabase (SQL Editor).**
-  Gives plans a place to keep an invite. Needed before "Add your own
-  invite" works. Asked Dec 22.
+- **Try an invite on your phone:** make a plan for a future day, tap
+  "Add your own invite", and check the pinch-to-zoom on "Fit it" (only
+  drag and the slider could be tested off a phone). Then say whether the
+  invite should stay on the card after the day has passed.
 - **Plan set-up, invites and RSVPs: four decisions left** before stage 3
   (`docs/briefs/2026-12-22_plan-setup-invites-rsvps.md`, "Decisions still
   open"). Answered Dec 22: ONE link for invite + photos; invite shape is
@@ -244,6 +245,10 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · Mark ran the plan-invites SQL
+
+- `sql/2026-12-22_plan-invites.sql` is run (Mark, Dec 22). Invites work.
 
 ### Dec 22, 2026 · Your own invite as the card's cover (brief stage 3)
 
