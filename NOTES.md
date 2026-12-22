@@ -242,6 +242,17 @@ The steps, in order:
 
 ## Log
 
+### Dec 22, 2026 · Brief for the album looks chat: every look gets an invite
+
+Design chat. Docs only, no app code. Mark: "each album design gets an
+invite". Written up for the album looks chat in
+`docs/briefs/2026-12-22_every-look-gets-an-invite.md`: one new `Invite`
+part per look (and one for Plain), what it is given, the four sizes it is
+drawn at, the states to mock first, who owns which files across the three
+chats, and four questions for Mark. The plan brief's templates section
+now points to it. The invite and the album look remain two separate
+choices.
+
 ### Dec 22, 2026 · Photo link banner on the card (brief stage 2)
 
 - Mark: "when you add an event in the past and add QR code. I need the

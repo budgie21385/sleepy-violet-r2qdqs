@@ -111,11 +111,23 @@ layout. Mock-ups used three placeholders (Poster, Midnight, Editorial).
 They need their own names, never "Darkroom" or "Magazine", so nobody
 thinks choosing an invite sets the album template.
 
+**Update, later on Dec 22: templates are one per album look.** Mark:
+"each album design gets an invite". The app-drawn invites are now the
+album looks' own invites (plus one for Plain), built by the album looks
+chat as an `Invite` part per look. See
+`docs/briefs/2026-12-22_every-look-gets-an-invite.md`. The invite and
+the album look are still two separate choices (ruling 6). Until those
+parts exist, the picker can ship with "Your own" only.
+
 **Template with your own background (ruling 13)**: a template's
 background can be a colour or an uploaded picture, with the template's
 lettering on top. Suggested shape: each template tile has an "add a
-photo" control; the same "fit it" screen is reused. Not mocked yet; the
-design chat can mock it before this stage is built.
+photo" control; the same "fit it" screen is reused. Mocked Dec 22 (canvas page
+"THE PLAN · every state", row 7), not yet approved by Mark: one
+"Background" row under the template grid, the photo belongs to the invite
+and carries across when the host switches template, and the "Your own"
+tile is relabelled "Upload a finished invite". The "Add the details on
+top" switch from the earlier upload mock is dropped.
 
 ### 4.3 The card
 
