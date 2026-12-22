@@ -8,8 +8,11 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Run `sql/2026-12-22_rsvps.sql` in Supabase (SQL Editor).** Lets
-  invited friends answer "maybe". Asked Dec 22.
+- **Try RSVPs with two accounts:** invite Resha or SayIdo to a future
+  plan, reply from their phone (i'm in, then Change to maybe, then
+  can't), and check the count on your card, their Activity row and their
+  Coming up. Replies between two real accounts couldn't be tested off a
+  phone.
 - **Try an invite on your phone:** make a plan for a future day, tap
   "Add your own invite", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
@@ -247,6 +250,10 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · Mark ran the RSVPs SQL
+
+- `sql/2026-12-22_rsvps.sql` is run (Mark, Dec 22). "Maybe" works.
 
 ### Dec 22, 2026 · RSVPs for people with the app (brief stage 4)
 
