@@ -247,6 +247,11 @@ The steps, in order:
 
 ## Log
 
+### Dec 23, 2026 · Collect photos description (Mark's wording)
+
+- Set-up form, switch on or off, plans and events alike: "A link or QR
+  for people not on Flanit. Guests upload images and video to your album."
+
 ### Dec 23, 2026 · The invite picture is called "Invite design"
 
 - Mark's wording: "Invite design (optional)" in the set-up form, and the

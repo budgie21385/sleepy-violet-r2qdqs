@@ -892,7 +892,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                     Collect photos
                   </span>
                   <span className="block text-[13px] leading-snug text-[#1a3025]/75">
-                    One album for the night, link and QR included
+                    A link or QR for people not on Flanit. Guests upload images
+                    and video to your album.
                   </span>
                 </span>
                 <button
@@ -1010,9 +1011,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
               {/* The "not on Flanit" line stays in BOTH states (Oct 10,
                   Mark — it vanished when sublabels went on-only). */}
               <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
-                {collectPhotos
-                  ? "A link and QR for people not on Flanit. You get them as soon as you save."
-                  : "For people who aren't on Flanit"}
+                A link or QR for people not on Flanit. Guests
+                upload images and video to your album.
               </p>
             </div>
             )}
