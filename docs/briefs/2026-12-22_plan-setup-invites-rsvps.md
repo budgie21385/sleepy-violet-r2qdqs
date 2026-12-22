@@ -122,12 +122,22 @@ parts exist, the picker can ship with "Your own" only.
 **Template with your own background (ruling 13)**: a template's
 background can be a colour or an uploaded picture, with the template's
 lettering on top. Suggested shape: each template tile has an "add a
-photo" control; the same "fit it" screen is reused. Mocked Dec 22 (canvas page
-"THE PLAN · every state", row 7), not yet approved by Mark: one
-"Background" row under the template grid, the photo belongs to the invite
-and carries across when the host switches template, and the "Your own"
-tile is relabelled "Upload a finished invite". The "Add the details on
-top" switch from the earlier upload mock is dropped.
+photo" control; the same "fit it" screen is reused. Mocked and agreed with Mark, Dec 22 ("I feel that this is good", with
+the order below as his correction). The flow:
+
+1. Under the template grid is one "Background" row: "Put your own photo
+   behind it ›". Tapping it opens the photo library. No fitting yet.
+2. Every template in the grid redraws with that photo, so they can be
+   compared. Changing the photo updates them all.
+3. Tapping the template they like opens it large: drag to move the
+   photo, pinch to zoom, the words stay where the design puts them. Then
+   "use this".
+4. Back in the grid that template is ticked.
+
+So the photo belongs to the invite, not to one template, and the
+placement belongs to the chosen template. The "Your own" tile reads
+"Upload a finished invite". The "Add the details on top" switch from the
+earlier upload mock is dropped.
 
 ### 4.3 The card
 

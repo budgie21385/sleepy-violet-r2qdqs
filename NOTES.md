@@ -252,6 +252,9 @@ drawn at, the states to mock first, who owns which files across the three
 chats, and four questions for Mark. The plan brief's templates section
 now points to it. The invite and the album look remain two separate
 choices.
+Later the same day Mark agreed the photo-behind-a-template flow (add one
+photo, every template redraws, tap one to place the photo, "use this");
+both briefs carry it.
 
 ### Dec 22, 2026 · Photo link banner on the card (brief stage 2)
 

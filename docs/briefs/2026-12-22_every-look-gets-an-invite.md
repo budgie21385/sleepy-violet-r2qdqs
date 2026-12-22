@@ -44,6 +44,12 @@ album, all of a piece.
 5. **A look's invite can take the host's own photo as its background**
    (Mark's idea, Dec 22). The look decides where the words go and keeps
    them readable over any picture.
+6. **How the host uses it** (agreed with Mark on a mock-up, Dec 22): the
+   host adds one photo and every look's invite in the picker redraws with
+   it. They tap the one they like, which opens it large; there they drag
+   and pinch to place the photo, then "use this". So each look's invite
+   must draw well with the photo unplaced (centred, filling) in the grid,
+   and accept a placement once the host has set one.
 
 ## 3. What to build for each look
 
