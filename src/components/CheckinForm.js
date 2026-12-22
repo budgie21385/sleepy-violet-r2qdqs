@@ -19,6 +19,7 @@ import { supabase } from "../supabaseClient";
 import { sendPush } from "../lib/push";
 import { InviteFit } from "./InviteFit";
 import { saveInvite, needsInviteSql } from "../lib/invites";
+import { saveAskRsvps, needsRsvpSql } from "../lib/rsvp";
 import {
   searchPlaces,
   addGooglePlace,
@@ -137,6 +138,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
     },
     [invite]
   );
+  // ASK FOR RSVPS (Dec 22): future plans, starts on (the column's default).
+  const [askRsvps, setAskRsvps] = useState(true);
   const [addShowLive, setAddShowLive] = useState(false);
   const [addSaving, setAddSaving] = useState(false);
   // WHO? (Aug 21, Mark: "should we ask users to add their friends at this
@@ -380,6 +383,20 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           .from("checkin_collect_links")
           .insert({ activity_id: act.id, token });
         if (linkErr) console.error("Event link auto-mint failed:", linkErr);
+      }
+    }
+
+    // RSVPs are on by default, so only "off" is written. After the insert,
+    // so a missing column can never lose the plan.
+    if (!askRsvps && !isEvent && dayKind === "future" && act?.id) {
+      const { error: askErr } = await saveAskRsvps(act.id, false);
+      if (askErr) {
+        console.error("RSVP switch save failed:", askErr);
+        showToast?.(
+          needsRsvpSql(askErr)
+            ? "Plan saved. Turning RSVPs off needs the database update first."
+            : "Plan saved, but RSVPs are still on. Turn them off in the card's settings."
+        );
       }
     }
 
@@ -934,6 +951,36 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                       : `Friends see you at ${
                           addVenues[0]?.name || "the spot"
                         } from ${addTime || "19:00"} on the day`}
+                  </p>
+                )}
+              </div>
+            )}
+            {dayKind === "future" && (
+              <div className="border-t-[1.5px] border-[#1a3025]/[0.12] px-3.5 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex-1 fl-display text-base font-bold leading-tight text-[#1a3025]">
+                    Ask for RSVPs
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Ask for RSVPs"
+                    aria-checked={askRsvps}
+                    onClick={() => setAskRsvps((v) => !v)}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${
+                      askRsvps ? "bg-[#1a3025]" : "bg-[#1a3025]/20"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${
+                        askRsvps ? "left-[22px] bg-[#90f972]" : "left-0.5 bg-white"
+                      }`}
+                    />
+                  </button>
+                </div>
+                {askRsvps && (
+                  <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
+                    Friends you invite can say they're in, maybe or can't
                   </p>
                 )}
               </div>

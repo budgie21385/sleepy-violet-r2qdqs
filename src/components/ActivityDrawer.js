@@ -9,7 +9,7 @@
 import { useState, useEffect, useRef } from "react";
 import { X, UserPlus, Check, MapPin, MessageCircle, Camera, Clock, CalendarDays, Bell } from "lucide-react";
 import { pushState, enablePush, sendPush } from "../lib/push";
-import { fetchRsvpByTag, replyNotGoing, needsRsvpSql } from "../lib/rsvp";
+import { fetchRsvpByTag, fetchRsvpsOff, replyNotGoing, needsRsvpSql } from "../lib/rsvp";
 import { spotCategory } from "./SpotSheet";
 import {
   sendFriendRequest,
@@ -672,13 +672,18 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
           (venuesRes.data || []).map((v) => [v.id, v])
         );
         // RSVPs (Dec 22): a "maybe" keeps its row here as a reminder.
-        const rsvpByTag = await fetchRsvpByTag(tagRows.map((t) => t.id));
+        // A plan with "Ask for RSVPs" off keeps I'm in / Can't, no Maybe.
+        const [rsvpByTag, rsvpsOff] = await Promise.all([
+          fetchRsvpByTag(tagRows.map((t) => t.id)),
+          fetchRsvpsOff(tagRows.map((t) => t.activity_id)),
+        ]);
         tagNudgeItems = tagRows
           .filter((t) => actById[t.activity_id])
           .map((t) => {
             const act = actById[t.activity_id];
             return {
               rsvp: rsvpByTag[t.id] || null,
+              askRsvps: !rsvpsOff.has(t.activity_id),
               kind: "tag_nudge",
               id: `tag_${t.id}`,
               tagId: t.id,
@@ -2893,7 +2898,7 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
           >
             {isPlan ? "I'm in" : fresh ? "I'm here" : "Accept"}
           </button>
-          {isPlan && item.rsvp !== "maybe" && onMaybeTag && (
+          {isPlan && item.askRsvps && item.rsvp !== "maybe" && onMaybeTag && (
             <button
               type="button"
               disabled={acting}

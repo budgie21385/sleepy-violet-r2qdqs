@@ -1,4 +1,4 @@
-import { replyOf, tallyReplies, tallyLine } from "./rsvp";
+import { replyOf, tallyReplies, tallyLine, rootAsksRsvps } from "./rsvp";
 
 jest.mock("../supabaseClient", () => ({ supabase: {} }));
 jest.mock("./photos", () => ({}));
@@ -30,6 +30,20 @@ test("tally: host first, one answer each, mirrors and unanswered join requests l
   expect(t.cant).toEqual(["c"]);
   expect(t.waiting).toEqual(["d"]);
   expect(tallyLine(t)).toBe("3 going · 1 can't");
+});
+
+test("Ask for RSVPs is read off the plan's root, and unknown means on", () => {
+  const rows = {
+    1: { id: 1, joined_from: null, ask_rsvps: false },
+    2: { id: 2, joined_from: 1, ask_rsvps: true },
+    3: { id: 3, joined_from: null, ask_rsvps: true },
+    4: { id: 4, joined_from: 99, ask_rsvps: true },
+  };
+  expect(rootAsksRsvps(rows, 1)).toBe(false);
+  expect(rootAsksRsvps(rows, 2)).toBe(false);
+  expect(rootAsksRsvps(rows, 3)).toBe(true);
+  expect(rootAsksRsvps(rows, 4)).toBe(true);
+  expect(rootAsksRsvps(rows, 5)).toBe(true);
 });
 
 test("tally line drops empty parts but always says who's going", () => {

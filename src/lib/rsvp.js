@@ -86,6 +86,54 @@ export async function fetchRsvpByTag(tagIds) {
   return Object.fromEntries((data || []).map((r) => [r.id, r.rsvp || null]));
 }
 
+// ---- the "Ask for RSVPs" switch ----------------------------------------------
+// activities.ask_rsvps on the plan's ROOT (sql/2026-12-22_ask-rsvps.sql).
+// Default ON; any read failure (no SQL yet) also means on.
+export async function saveAskRsvps(rootId, on) {
+  const { data, error } = await supabase
+    .from("activities")
+    .update({ ask_rsvps: on })
+    .eq("id", rootId)
+    .select("id");
+  if (error) return { error };
+  // RLS-filtered updates succeed with ZERO rows.
+  if (!data || data.length === 0) return { error: new Error("not_allowed") };
+  return {};
+}
+
+// Of these activities, the ones whose plan has RSVPs switched off (a Set).
+// A tag can sit on a guest's shard, so follow joined_from up to the root.
+export async function fetchRsvpsOff(activityIds) {
+  const start = Array.from(new Set((activityIds || []).filter(Boolean)));
+  const off = new Set();
+  const rows = {};
+  let want = start;
+  for (let hop = 0; hop < 4 && want.length; hop++) {
+    const { data, error } = await supabase
+      .from("activities")
+      .select("id, joined_from, ask_rsvps")
+      .in("id", want);
+    if (error) return off;
+    for (const r of data || []) rows[r.id] = r;
+    want = (data || [])
+      .map((r) => r.joined_from)
+      .filter((id) => id && !rows[id]);
+  }
+  for (const id of start) {
+    if (rootAsksRsvps(rows, id) === false) off.add(id);
+  }
+  return off;
+}
+
+// Pure: walk up to the root and read its switch. Unknown = on.
+export function rootAsksRsvps(rows, id) {
+  let r = rows[id];
+  for (let hop = 0; r?.joined_from && rows[r.joined_from] && hop < 4; hop++) {
+    r = rows[r.joined_from];
+  }
+  return r?.ask_rsvps !== false;
+}
+
 // ---- replying -----------------------------------------------------------------
 async function stampRsvp(tagId, value) {
   // Best effort: going and can't are already carried by the tag's status.

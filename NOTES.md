@@ -8,6 +8,8 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-22_ask-rsvps.sql` in Supabase (SQL Editor).** Lets a
+  host turn RSVPs off for a plan. Asked Dec 22.
 - **Try RSVPs with two accounts:** invite Resha or SayIdo to a future
   plan, reply from their phone (i'm in, then Change to maybe, then
   can't), and check the count on your card, their Activity row and their
@@ -250,6 +252,19 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · "Ask for RSVPs" switch
+
+- **SQL: `sql/2026-12-22_ask-rsvps.sql`** (`activities.ask_rsvps`, on the
+  plan's ROOT, default true). NOT run yet; until then RSVPs stay on and
+  turning them off says it needs the database update.
+- Mark: "so RSVP is set to on and no way to turn it off?", then "go for
+  the switch" (starting ON). In the set-up form for future plans, and in
+  the card's settings (host, while coming up).
+- Off = no reply buttons, count or replies on the card, and no "Maybe" in
+  Activity. "I'm in" / "Can't" stay in Activity (that's how a friend gets
+  the plan into Coming up) and the host keeps "Invite more people".
+  Replies already given are kept and return if it's switched back on.
 
 ### Dec 22, 2026 · Plan card: "Invite more people"
 

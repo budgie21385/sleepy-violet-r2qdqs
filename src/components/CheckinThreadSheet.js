@@ -14,6 +14,7 @@ import {
   replyGoing,
   replyNotGoing,
   needsRsvpSql,
+  saveAskRsvps,
 } from "../lib/rsvp";
 import {
   fetchInvite,
@@ -596,6 +597,27 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // everyone who can see the plan sees the count and first names (the
   // mock-ups' version; tags were already visible to them). Members only:
   // people without the app are stage 5.
+  // The host's "Ask for RSVPs" switch (on the root, default on). Off = no
+  // reply buttons, count or replies here; inviting still works.
+  const [askRsvps, setAskRsvps] = useState(true);
+  const [askBusy, setAskBusy] = useState(false);
+  async function toggleAskRsvps() {
+    if (askBusy || !iAmRootOwner || !inviteRootId) return;
+    const next = !askRsvps;
+    setAskBusy(true);
+    const { error } = await saveAskRsvps(inviteRootId, next);
+    setAskBusy(false);
+    if (error) {
+      console.error("RSVP switch failed:", error);
+      showToast?.(
+        needsRsvpSql(error)
+          ? "This switch needs the database update first"
+          : "Couldn't change that"
+      );
+      return;
+    }
+    setAskRsvps(next);
+  }
   const [replyTags, setReplyTags] = useState([]);
   const [replyNames, setReplyNames] = useState({});
   const [replyTick, setReplyTick] = useState(0);
@@ -835,6 +857,13 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
               }
         );
       }
+      // Same tolerance: no column yet (sql/2026-12-22_ask-rsvps.sql) = on.
+      const { data: askRow } = await supabase
+        .from("activities")
+        .select("ask_rsvps")
+        .eq("id", rootId)
+        .maybeSingle();
+      if (!cancelled) setAskRsvps(askRow?.ask_rsvps !== false);
       if (!cancelled && root) {
         setNightPerms({
           rootId: root.id,
@@ -2543,6 +2572,37 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 </div>
               </div>
             )}
+            {/* ASK FOR RSVPS (Dec 22): only while the plan is coming up. */}
+            {iAmRootOwner && nightPerms && tense === "coming_up" && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={askRsvps}
+                disabled={askBusy}
+                onClick={toggleAskRsvps}
+                className="mb-5 flex w-full items-start gap-3 rounded-2xl border border-neutral-100 bg-white px-3 py-2.5 text-left active:scale-[0.99] transition disabled:opacity-50"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm text-neutral-900">
+                    Ask for RSVPs
+                  </span>
+                  <span className="block text-[11px] text-neutral-500">
+                    Friends reply on the card and everyone sees who's going.
+                  </span>
+                </span>
+                <span
+                  className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full px-0.5 transition ${
+                    askRsvps ? "bg-[#455d3b]" : "bg-neutral-200"
+                  }`}
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full bg-white transition ${
+                      askRsvps ? "translate-x-4" : ""
+                    }`}
+                  />
+                </span>
+              </button>
+            )}
             {iAmRootOwner && nightPerms && (
               <div className="mb-5">
                 <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
@@ -2926,9 +2986,9 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {view === "card" && renderHeader(true)}
         {view === "card" &&
           planComing &&
-          (myInviteTag || anyInvited || canInviteMore) && (
+          (askRsvps ? myInviteTag || anyInvited || canInviteMore : canInviteMore) && (
           <div className="mx-3 mt-3 rounded-[16px] bg-white p-3 text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
-            {myInviteTag &&
+            {askRsvps && myInviteTag &&
               (myReply && !replyEdit ? (
                 <div className="mb-2.5 flex items-center justify-between gap-3">
                   <p className="fl-display text-[17px] font-bold leading-tight">
@@ -2974,6 +3034,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   </div>
                 </div>
               ))}
+            {askRsvps && (
             <div className="flex items-center justify-between gap-3">
               <p className="text-[13px] font-medium">
                 {anyInvited ? tallyLine(replyTally) : "Nobody invited yet"}
@@ -2988,6 +3049,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 </button>
               )}
             </div>
+            )}
             {/* INVITE MORE (Dec 22, Mark: "as the host, I need the ability
                 to invite more people"). Opens the card's existing people
                 screen, where Add friends already lives. Shown to the host,
@@ -2999,12 +3061,12 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   loadTagFriends();
                   setView("people");
                 }}
-                className="fl-display mt-2.5 h-10 w-full rounded-full pt-[2px] text-[14px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-[0.99] transition"
+                className="fl-display mt-2.5 first:mt-0 h-10 w-full rounded-full pt-[2px] text-[14px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-[0.99] transition"
               >
                 {anyInvited ? "Invite more people" : "Invite people"}
               </button>
             )}
-            {repliesOpen && (
+            {askRsvps && repliesOpen && (
               <div className="mt-2 space-y-1.5 border-t border-[#1a3025]/10 pt-2">
                 {[
                   ["Going", replyTally.going],
