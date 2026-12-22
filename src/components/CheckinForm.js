@@ -432,7 +432,9 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
       // Oct 10 (Mark): the Collect photos toggle is the intent signal —
       // ON means they came for the link, so the card opens straight onto
       // settings where the auto-minted link + QR are waiting.
-      openSettings: isEvent && collectPhotos,
+      // Dec 22 (brief ruling 11): never settings. The card now shows the
+      // link in a banner the moment it opens.
+      openSettings: false,
     });
   }
 
@@ -871,7 +873,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   Mark — it vanished when sublabels went on-only). */}
               <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
                 {collectPhotos
-                  ? "A link and QR for people not on Flanit. You'll find them in the card's settings"
+                  ? "A link and QR for people not on Flanit. You get them as soon as you save."
                   : "For people who aren't on Flanit"}
               </p>
             </div>

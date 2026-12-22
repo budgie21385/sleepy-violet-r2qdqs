@@ -396,8 +396,29 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   const mayInvite = !nightPerms || iAmRootOwner || nightPerms.canInvite;
   const mayShareLink = mayInvite;
 
+  // THE LINK BANNER (Dec 22, brief stage 2; Mark: "I need the share link to
+  // be there as well on the card, which they can then dismiss"). The card
+  // loads the link too, so a night saved with Collect photos on hands the
+  // link over straight away, in any tense. Closed is remembered per card on
+  // this device (enough for a first version; the link stays in settings).
+  const bannerKey = `flanit_linkbanner_closed_${uploadTargetId || ""}`;
+  const [bannerClosed, setBannerClosed] = useState(false);
   useEffect(() => {
-    if (view !== "settings" || !uploadTargetId) return;
+    let closed = false;
+    try {
+      closed = !!uploadTargetId && localStorage.getItem(bannerKey) === "1";
+    } catch {}
+    setBannerClosed(closed);
+  }, [bannerKey, uploadTargetId]);
+  function closeBanner() {
+    setBannerClosed(true);
+    try {
+      localStorage.setItem(bannerKey, "1");
+    } catch {}
+  }
+
+  useEffect(() => {
+    if ((view !== "settings" && view !== "card") || !uploadTargetId) return;
     let cancelled = false;
     (async () => {
       const { data } = await supabase
@@ -490,7 +511,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       navigator
         .share({
           title: "Add your photos",
-          text: `Add your photos from ${thread.venueName} 📸`,
+          text: `Add your photos from ${thread.venueName}`,
           url: collectUrl(),
         })
         .catch(() => {});
@@ -2660,6 +2681,54 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
         {view === "card" && renderHeader(true)}
+        {view === "card" && collectLink && !bannerClosed && mayShareLink && (
+          <div className="relative mx-3 mt-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]">
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={closeBanner}
+              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/70 text-[#1a3025] active:scale-90 transition"
+            >
+              <X size={14} />
+            </button>
+            <div className="flex items-center gap-3">
+              {collectQr && (
+                <img
+                  src={collectQr}
+                  alt="QR code for the photo link"
+                  className="h-[76px] w-[76px] shrink-0 rounded-[10px] bg-white p-1"
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="fl-display text-[17px] font-bold leading-tight">
+                  Your photo link is ready
+                </p>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-[#1a3025]/80">
+                  Anyone can add photos with it. No app needed.
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(collectUrl());
+                      showToast?.("Link copied");
+                    }}
+                    className="fl-display rounded-full bg-[#1a3025] px-3.5 pb-[7px] pt-[9px] text-[13px] font-bold leading-none text-white active:scale-95 transition"
+                  >
+                    Copy link
+                  </button>
+                  <button
+                    type="button"
+                    onClick={shareCollectLink}
+                    className="fl-display rounded-full px-3.5 pb-[7px] pt-[9px] text-[13px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-95 transition"
+                  >
+                    Share
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         {/* THE STRIP (Dec 17, Mark's "option 1"): reactions + the comments
             jump sit right under the title, so a long album can't bury
             them. Counts open the who-list; + opens the six emojis in

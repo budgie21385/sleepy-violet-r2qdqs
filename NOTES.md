@@ -242,6 +242,19 @@ The steps, in order:
 
 ## Log
 
+### Dec 22, 2026 · Photo link banner on the card (brief stage 2)
+
+- Mark: "when you add an event in the past and add QR code. I need the
+  share link to be there as well on the card, which they can then
+  dismiss". Any night with a live Collect photos link (past, now or
+  future) shows a lime banner under the card's header: QR, "Copy link",
+  "Share", and an X. Closed is remembered per card on this device
+  (localStorage `flanit_linkbanner_closed_<activityId>`); the link stays
+  in settings. Shown to whoever owns that link and may share it.
+- After saving you always land on the CARD now (events used to open
+  settings to find the link). The form's Collect photos line now reads
+  "You get them as soon as you save." Share text lost its emoji. No SQL.
+
 ### Dec 22, 2026 · Set-up form, stage 1 of the plan brief
 
 - Stage 1 of `docs/briefs/2026-12-22_plan-setup-invites-rsvps.md`, all in
