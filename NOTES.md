@@ -251,6 +251,14 @@ The steps, in order:
 
 ## Log
 
+### Dec 22, 2026 · Activity: a plan's invite row opens the plan's card
+
+- Mark: "I can't click on the notification and look at the details".
+  Tapping the top of an invite row for a FUTURE plan now opens the host's
+  card (invite cover, who's going, reply buttons) instead of the host's
+  profile; a small › shows it's tappable. Past/now tags still open the
+  tagger's profile. `ActivityDrawer.js` only.
+
 ### Dec 22, 2026 · Mark ran the RSVPs SQL
 
 - `sql/2026-12-22_rsvps.sql` is run (Mark, Dec 22). "Maybe" works.

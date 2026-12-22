@@ -2827,9 +2827,26 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
     const fresh = Date.now() - tagWhen.getTime() < 3 * 60 * 60 * 1000;
     return (
       <div className={`rounded-[18px] ${bg} border-[1.5px] border-[#1a3025]/20 p-3`}>
+        {/* A PLAN's invite opens the plan's card (Dec 22, Mark: "I can't
+            click on the notification and look at the details"): the
+            invite cover, who's going, and the same reply buttons. A
+            past/now tag still opens the tagger's profile, as before. */}
         <button
           type="button"
-          onClick={() => onOpenProfile?.(item.otherId)}
+          onClick={() =>
+            isPlan
+              ? onOpenThread?.({
+                  activityId: item.activityId,
+                  ownerId: item.otherId,
+                  ownerName: name,
+                  ownerProfile: item.profile || null,
+                  venueName: item.venueName,
+                  label: item.label || null,
+                  venueObj: item.venueObj || null,
+                  timestamp: item.checkinTimestamp,
+                })
+              : onOpenProfile?.(item.otherId)
+          }
           className="w-full flex items-center gap-3 text-left mb-1.5"
         >
           <FriendAvatar profile={item.profile} small />
@@ -2856,6 +2873,9 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
               </p>
             )}
           </div>
+          {isPlan && (
+            <span className="shrink-0 text-lg leading-none text-[#1a3025]/60">›</span>
+          )}
         </button>
         <p className="mb-2.5 px-0.5 text-[11px] text-[#1a3025]/75">
           {isPlan
