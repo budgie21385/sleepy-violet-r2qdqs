@@ -440,8 +440,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       console.error("Invite save failed:", e);
       showToast?.(
         needsInviteSql(e)
-          ? "Invites need the database update first"
-          : "Couldn't save the invite. Try again."
+          ? "Invite designs need the database update first"
+          : "Couldn't save the invite design. Try again."
       );
     }
     setInviteBusy(false);
@@ -2030,7 +2030,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             {withCover && invite?.url && (
               <img
                 src={invite.url}
-                alt="The invite"
+                alt="The invite design"
                 className="block w-full bg-[#1a3025]/5"
                 style={{ aspectRatio: "4 / 5" }}
               />
@@ -2527,7 +2527,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             {iAmRootOwner && nightPerms && (tense === "coming_up" || invite) && (
               <div className="mb-5">
                 <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
-                  Invite
+                  Invite design
                 </p>
                 <p className="mb-2.5 text-xs text-neutral-500">
                   Your own picture at the top of the card, shown as it is.
@@ -2547,7 +2547,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   {invite?.url && (
                     <img
                       src={invite.url}
-                      alt="The invite"
+                      alt="The invite design"
                       className="h-[70px] w-14 shrink-0 rounded-lg border border-neutral-200 object-cover"
                     />
                   )}
@@ -2557,7 +2557,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                     onClick={() => inviteInput.current?.click()}
                     className="rounded-full bg-[#455d3b] px-4 py-2 text-xs font-medium text-white active:scale-95 transition disabled:opacity-50"
                   >
-                    {invite ? "Change" : "Add an invite"}
+                    {invite ? "Change" : "Add a design"}
                   </button>
                   {invite && (
                     <button

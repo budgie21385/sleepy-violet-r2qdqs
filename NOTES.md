@@ -14,7 +14,7 @@ history, product rulings and specs live in Mark's desktop notes folder
   Coming up. Replies between two real accounts couldn't be tested off a
   phone.
 - **Try an invite on your phone:** make a plan for a future day, tap
-  "Add your own invite", and check the pinch-to-zoom on "Fit it" (only
+  "Add your own design", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
   invite should stay on the card after the day has passed.
 - **Plan set-up, invites and RSVPs: four decisions left** before stage 3
@@ -246,6 +246,13 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 23, 2026 · The invite picture is called "Invite design"
+
+- Mark's wording: "Invite design (optional)" in the set-up form, and the
+  same name everywhere the PICTURE is meant (card settings, toasts, image
+  labels). Inviting PEOPLE keeps "invite". Use "Invite design" for the
+  picture in stages 5 and 6 too.
 
 ### Dec 23, 2026 · Mark ran the "Ask for RSVPs" SQL
 

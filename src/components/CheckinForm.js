@@ -409,8 +409,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
         console.error("Invite save failed:", e);
         showToast?.(
           needsInviteSql(e)
-            ? "Plan saved. Invites need the database update first."
-            : "Plan saved, but the invite didn't. Add it from the card's settings."
+            ? "Plan saved. Invite designs need the database update first."
+            : "Plan saved, but the invite design didn't. Add it from the card's settings."
         );
       }
     }
@@ -788,7 +788,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
   const inviteBlock = (dayKind === "future" || isEvent) && (
     <>
         <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
-          Invite <span className="font-normal text-[#1a3025]/60">(optional)</span>
+          Invite design <span className="font-normal text-[#1a3025]/60">(optional)</span>
         </label>
         <input
           ref={inviteInput}
@@ -809,7 +809,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           >
             <Plus size={17} className="shrink-0 text-[#1a3025]/60" />
             <span className="flex-1 text-base text-[#1a3025]/60">
-              Add your own invite
+              Add your own design
             </span>
             <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
           </button>
@@ -817,11 +817,11 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           <div className="mb-1 flex h-16 w-full items-center gap-3 rounded-[13px] bg-white px-3 shadow-[inset_0_0_0_1.5px_#1a3025]">
             <img
               src={invite.url}
-              alt="Your invite"
+              alt="Your invite design"
               className="h-[50px] w-10 shrink-0 rounded-[6px] object-cover"
             />
             <span className="fl-display min-w-0 flex-1 truncate pt-[2px] text-base font-bold text-[#1a3025]">
-              Your invite
+              Your invite design
             </span>
             <button
               type="button"
