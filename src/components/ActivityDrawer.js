@@ -9,6 +9,7 @@
 import { useState, useEffect, useRef } from "react";
 import { X, UserPlus, Check, MapPin, MessageCircle, Camera, Clock, CalendarDays, Bell } from "lucide-react";
 import { pushState, enablePush, sendPush } from "../lib/push";
+import { fetchRsvpByTag, replyNotGoing, needsRsvpSql } from "../lib/rsvp";
 import { spotCategory } from "./SpotSheet";
 import {
   sendFriendRequest,
@@ -670,11 +671,14 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
         const vById2 = Object.fromEntries(
           (venuesRes.data || []).map((v) => [v.id, v])
         );
+        // RSVPs (Dec 22): a "maybe" keeps its row here as a reminder.
+        const rsvpByTag = await fetchRsvpByTag(tagRows.map((t) => t.id));
         tagNudgeItems = tagRows
           .filter((t) => actById[t.activity_id])
           .map((t) => {
             const act = actById[t.activity_id];
             return {
+              rsvp: rsvpByTag[t.id] || null,
               kind: "tag_nudge",
               id: `tag_${t.id}`,
               tagId: t.id,
@@ -2226,6 +2230,25 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
     await load();
   }
 
+  // "Maybe" on a future plan (Dec 22, RSVPs): the invite stays open and the
+  // plan shows in Coming up marked as a maybe.
+  async function maybeTag(item) {
+    setActing(item.tagId);
+    const { error } = await replyNotGoing(userId, item.tagId, item.activityId, "maybe");
+    setActing(null);
+    if (error) {
+      console.error("Maybe failed:", error);
+      showToast?.(
+        needsRsvpSql(error)
+          ? "Maybe needs the database update first"
+          : "Couldn't update"
+      );
+      return;
+    }
+    showToast?.("Marked as maybe");
+    await load();
+  }
+
   // Remove: strips your name off the tagger's check-in too.
   async function removeTag(item) {
     setActing(item.tagId);
@@ -2431,6 +2454,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
                 onAcceptAnyFriend={(uid) => acceptRequestFrom(uid)}
                 onAcceptTag={() => acceptTag(item)}
                 onRemoveTag={() => removeTag(item)}
+                onMaybeTag={() => maybeTag(item)}
                 onSessionNudgeYes={() => sessionNudgeYes(item)}
                 onSessionNudgeNo={() => sessionNudgeNo(item)}
                 onAcceptJoinReq={() => acceptJoinReq(item)}
@@ -2474,6 +2498,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
                 onAcceptAnyFriend={(uid) => acceptRequestFrom(uid)}
                 onAcceptTag={() => acceptTag(item)}
                 onRemoveTag={() => removeTag(item)}
+                onMaybeTag={() => maybeTag(item)}
                 onSessionNudgeYes={() => sessionNudgeYes(item)}
                 onSessionNudgeNo={() => sessionNudgeNo(item)}
                 onAcceptJoinReq={() => acceptJoinReq(item)}
@@ -2553,7 +2578,7 @@ export function ActivityDrawer({ userId, onClose, onOpenProfile, onOpenSession, 
 // Single drawer item row. Visually distinguishes NEW with a soft green tinted
 // background. Friend-request items get inline Accept/Decline; accepted-back
 // items are informational.
-function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, onAddAnyFriend, onAcceptAnyFriend, onAcceptTag, onRemoveTag, onSessionNudgeYes, onSessionNudgeNo, onAcceptJoinReq, onDeclineJoinReq, onOpenProfile, onOpenSession, onOpenVenue, onOpenThread, onOpenSpot }) {
+function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, onAddAnyFriend, onAcceptAnyFriend, onAcceptTag, onRemoveTag, onMaybeTag, onSessionNudgeYes, onSessionNudgeNo, onAcceptJoinReq, onDeclineJoinReq, onOpenProfile, onOpenSession, onOpenVenue, onOpenThread, onOpenSpot }) {
   // In-card timestamp (July 25, Mark: 'it should go here') — appended to
   // each card's own meta line instead of floating in a corner.
   const when = whenLabel(item.timestamp);
@@ -2834,7 +2859,9 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
         </button>
         <p className="mb-2.5 px-0.5 text-[11px] text-[#1a3025]/75">
           {isPlan
-            ? "Say you're in and the plan lands in your Next list."
+            ? item.rsvp === "maybe"
+              ? "You said maybe. It's in your Coming up as a maybe."
+              : "Say you're in and the plan lands in your Coming up."
             : `Accept and it's on your Been list too. Add your photos and videos. Decline takes your name off ${name}'s check-in.`}
         </p>
         <div className="flex gap-2">
@@ -2846,13 +2873,23 @@ function ActivityItem({ item, isNew, acting, onAccept, onDecline, onAddFriend, o
           >
             {isPlan ? "I'm in" : fresh ? "I'm here" : "Accept"}
           </button>
+          {isPlan && item.rsvp !== "maybe" && onMaybeTag && (
+            <button
+              type="button"
+              disabled={acting}
+              onClick={onMaybeTag}
+              className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-white text-xl leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
+            >
+              Maybe
+            </button>
+          )}
           <button
             type="button"
             disabled={acting}
             onClick={onRemoveTag}
             className="fl-gothic lowercase flex-1 h-11 rounded-[13px] bg-white text-xl leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] disabled:opacity-50"
           >
-            {isPlan ? "Can't make it" : "Decline"}
+            {isPlan ? "Can't" : "Decline"}
           </button>
         </div>
       </div>

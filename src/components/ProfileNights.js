@@ -277,6 +277,11 @@ function ComingCard({ n, onOpen }) {
             You're invited
           </span>
         )}
+        {n.maybe && (
+          <span className="fl-display mt-1.5 inline-flex h-6 items-center rounded-full px-2.5 pt-[2px] text-xs font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025]">
+            Maybe
+          </span>
+        )}
       </span>
       <Chevron />
     </button>
@@ -342,6 +347,7 @@ export function ProfileNights({
         .limit(30);
       let rows = (mine || []).filter((a) => !a.joined_from);
       let invitedIds = [];
+      let maybeIds = [];
       if (isMe) {
         // Nights I've accepted a tag onto that haven't happened yet.
         const { data: tags } = await supabase
@@ -359,6 +365,28 @@ export function ProfileNights({
             .gt("created_at", nowIso);
           const have = new Set(rows.map((r) => r.id));
           rows = [...rows, ...(acts || []).filter((a) => !have.has(a.id))];
+        }
+        // MAYBES (Dec 22, RSVPs): a plan I answered "maybe" to sits in my
+        // Coming up too, marked as a maybe. Forgiving: before
+        // sql/2026-12-22_rsvps.sql runs this read errors and adds nothing.
+        const { data: maybes, error: maybeErr } = await supabase
+          .from("activity_tags")
+          .select("activity_id")
+          .eq("tagged_user_id", subjectId)
+          .eq("status", "pending")
+          .eq("rsvp", "maybe")
+          .limit(100);
+        const maybeActIds = maybeErr ? [] : (maybes || []).map((t) => t.activity_id);
+        if (maybeActIds.length) {
+          const { data: acts } = await supabase
+            .from("activities")
+            .select("id, user_id, venue_id, label, created_at, joined_from, show_map")
+            .in("id", maybeActIds)
+            .gt("created_at", nowIso);
+          const have = new Set(rows.map((r) => r.id));
+          const add = (acts || []).filter((a) => !have.has(a.id));
+          maybeIds = add.map((a) => a.id);
+          rows = [...rows, ...add];
         }
       } else if (rows.length) {
         // A friend's plans: only ones I'm invited to, or on the map for friends.
@@ -378,6 +406,7 @@ export function ProfileNights({
       const withFlags = decorated.map((n) => ({
         ...n,
         invited: inv.has(n.id),
+        maybe: maybeIds.includes(n.id),
         isOthers: n.user_id !== subjectId,
       }));
 

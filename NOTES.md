@@ -8,6 +8,8 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-22_rsvps.sql` in Supabase (SQL Editor).** Lets
+  invited friends answer "maybe". Asked Dec 22.
 - **Try an invite on your phone:** make a plan for a future day, tap
   "Add your own invite", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
@@ -245,6 +247,30 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · RSVPs for people with the app (brief stage 4)
+
+- **SQL: `sql/2026-12-22_rsvps.sql`** (one column, `activity_tags.rsvp`:
+  going / maybe / cant). NOT run yet. Until it runs, "I'm in" and "Can't"
+  work as before and "Maybe" says "Maybe needs the database update first".
+- A reply is read off the invite's tag (`lib/rsvp.js`, tested): going =
+  tag accepted (their own shard exists, as accepting always did), can't =
+  tag removed, maybe = still pending with rsvp 'maybe'.
+- Card, while the plan is coming up: an invited friend gets "Are you in?"
+  with i'm in / maybe / can't, then "You're in" (etc) with Change.
+  Changing away from "I'm in" removes their own shard of the plan. Everyone
+  who can see the plan sees "4 going · 1 maybe · 1 can't" and "See
+  replies" (first names, inline, no new pop-up). The host counts as going.
+- Activity: the invite row gains "Maybe"; a maybe keeps its row as a
+  reminder ("You said maybe"). Wording fix: "Next list" → "Coming up".
+- Profile: a maybe sits in your Coming up with a "Maybe" chip (plain
+  card; the looks' Coming up tiles don't show the chip yet).
+- Went with the brief's suggestions where Mark hadn't ruled: maybe lands
+  in Coming up; guests see the count and first names. He can reverse
+  either. Not built: an "Ask for RSVPs" switch (replies show on any plan
+  with invited friends), the invite on Activity rows, anything for people
+  without the app (stage 5), the old "Create an event" form still has no
+  Who.
 
 ### Dec 22, 2026 · Briefs: a pencil opens the photo editor on an invite template
 

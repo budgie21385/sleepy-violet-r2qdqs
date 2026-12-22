@@ -7,6 +7,15 @@ import { createPortal } from "react-dom";
 import { X, Send, Plus, Settings, Home } from "lucide-react";
 import { InviteFit } from "./InviteFit";
 import {
+  fetchReplyTags,
+  replyOf,
+  tallyReplies,
+  tallyLine,
+  replyGoing,
+  replyNotGoing,
+  needsRsvpSql,
+} from "../lib/rsvp";
+import {
   fetchInvite,
   saveInvite,
   removeInvite,
@@ -582,6 +591,122 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // row to what the viewer may see.
   const [clusterIds, setClusterIds] = useState([thread.activityId]);
   const clusterKey = clusterIds.join(",");
+  // RSVPS (Dec 22, brief stage 4): while a plan is coming up, an invited
+  // friend replies ON THE CARD (i'm in / maybe / can't) and can change it;
+  // everyone who can see the plan sees the count and first names (the
+  // mock-ups' version; tags were already visible to them). Members only:
+  // people without the app are stage 5.
+  const [replyTags, setReplyTags] = useState([]);
+  const [replyNames, setReplyNames] = useState({});
+  const [replyTick, setReplyTick] = useState(0);
+  const [replyBusy, setReplyBusy] = useState(false);
+  const [replyEdit, setReplyEdit] = useState(false);
+  const [repliesOpen, setRepliesOpen] = useState(false);
+  const planComing = nightTense(thread.timestamp) === "coming_up";
+  useEffect(() => {
+    if (!planComing) return undefined;
+    let cancelled = false;
+    (async () => {
+      const tags = await fetchReplyTags(clusterIds);
+      if (cancelled) return;
+      setReplyTags(tags);
+      const ids = Array.from(
+        new Set([...tags.map((t) => t.tagged_user_id), nightPerms?.ownerId].filter(Boolean))
+      );
+      if (!ids.length) return;
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id, display_name, username")
+        .in("id", ids);
+      if (cancelled) return;
+      setReplyNames(
+        Object.fromEntries(
+          (profs || []).map((p) => [
+            p.id,
+            (p.display_name || p.username || "Someone").split(" ")[0],
+          ])
+        )
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // clusterKey stands in for clusterIds (same ids, stable string).
+  }, [planComing, clusterKey, replyTick, nightPerms?.ownerId]);
+  // My invite: a tag someone else put on me (never my own join request,
+  // never the mirror row). The host's own tag on the root wins.
+  const myInviteTag =
+    replyTags
+      .filter(
+        (t) =>
+          t.tagged_user_id === userId && t.requested_by !== userId && !t.reciprocal
+      )
+      .sort(
+        (a, b) =>
+          (b.activity_id === inviteRootId) - (a.activity_id === inviteRootId)
+      )[0] || null;
+  const myReply = replyOf(myInviteTag);
+  const replyTally = tallyReplies(replyTags, nightPerms?.ownerId);
+  const anyInvited =
+    replyTally.going.length +
+      replyTally.maybe.length +
+      replyTally.cant.length +
+      replyTally.waiting.length >
+    1;
+  async function sendReply(value) {
+    if (replyBusy || !myInviteTag) return;
+    if (value === myReply) {
+      setReplyEdit(false);
+      return;
+    }
+    setReplyBusy(true);
+    let res;
+    if (value === "going") {
+      const { data: plan } = await supabase
+        .from("activities")
+        .select("id, user_id, venue_id, label, created_at")
+        .eq("id", myInviteTag.activity_id)
+        .maybeSingle();
+      res = plan
+        ? await replyGoing(userId, myInviteTag.id, {
+            activityId: plan.id,
+            hostId: plan.user_id,
+            venueId: plan.venue_id,
+            label: plan.label,
+            timestamp: plan.created_at,
+          })
+        : { error: new Error("plan_missing") };
+      if (!res.error && plan) {
+        sendPush(
+          plan.user_id,
+          "Someone's in",
+          `${thread.label || thread.venueName} just got a yes`
+        );
+      }
+    } else {
+      res = await replyNotGoing(userId, myInviteTag.id, myInviteTag.activity_id, value);
+    }
+    setReplyBusy(false);
+    if (res.error) {
+      console.error("Reply failed:", res.error);
+      showToast?.(
+        needsRsvpSql(res.error)
+          ? "Maybe needs the database update first"
+          : "Couldn't save your reply. Try again."
+      );
+      return;
+    }
+    setReplyEdit(false);
+    setReplyTick((n) => n + 1);
+    showToast?.(
+      value === "going"
+        ? "You're in. It's in your Coming up."
+        : value === "maybe"
+        ? "Marked as maybe"
+        : "Marked as can't make it"
+    );
+  }
+
 
   useEffect(() => {
     let cancelled = false;
@@ -2795,6 +2920,85 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
         {view === "card" && renderHeader(true)}
+        {view === "card" && planComing && (myInviteTag || anyInvited) && (
+          <div className="mx-3 mt-3 rounded-[16px] bg-white p-3 text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+            {myInviteTag &&
+              (myReply && !replyEdit ? (
+                <div className="mb-2.5 flex items-center justify-between gap-3">
+                  <p className="fl-display text-[17px] font-bold leading-tight">
+                    {myReply === "going"
+                      ? "You're in"
+                      : myReply === "maybe"
+                      ? "You said maybe"
+                      : "You can't make it"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setReplyEdit(true)}
+                    className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+                  >
+                    Change
+                  </button>
+                </div>
+              ) : (
+                <div className="mb-2.5">
+                  <p className="fl-display mb-2 text-[17px] font-bold leading-tight">
+                    Are you in?
+                  </p>
+                  <div className="flex gap-2">
+                    {[
+                      ["going", "I'm in"],
+                      ["maybe", "Maybe"],
+                      ["cant", "Can't"],
+                    ].map(([val, txt]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        disabled={replyBusy}
+                        onClick={() => sendReply(val)}
+                        className={`fl-gothic lowercase h-11 flex-1 rounded-[13px] text-xl leading-none text-[#1a3025] active:scale-[0.98] transition disabled:opacity-50 ${
+                          val === "going" || myReply === val
+                            ? "bg-[#90f972]"
+                            : "bg-white shadow-[inset_0_0_0_1.5px_#1a3025]"
+                        }`}
+                      >
+                        {txt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[13px] font-medium">{tallyLine(replyTally)}</p>
+              <button
+                type="button"
+                onClick={() => setRepliesOpen((v) => !v)}
+                className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+              >
+                {repliesOpen ? "Hide replies" : "See replies"}
+              </button>
+            </div>
+            {repliesOpen && (
+              <div className="mt-2 space-y-1.5 border-t border-[#1a3025]/10 pt-2">
+                {[
+                  ["Going", replyTally.going],
+                  ["Maybe", replyTally.maybe],
+                  ["Can't", replyTally.cant],
+                  ["No reply yet", replyTally.waiting],
+                ]
+                  .filter(([, ids]) => ids.length > 0)
+                  .map(([title, ids]) => (
+                    <p key={title} className="text-[13px] leading-snug">
+                      <span className="font-bold">{title}:</span>{" "}
+                      {ids
+                        .map((id) => (id === userId ? "You" : replyNames[id] || "Someone"))
+                        .join(", ")}
+                    </p>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
         {view === "card" && collectLink && !bannerClosed && mayShareLink && (
           <div className="relative mx-3 mt-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]">
             <button
