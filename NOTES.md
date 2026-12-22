@@ -34,10 +34,6 @@ history, product rulings and specs live in Mark's desktop notes folder
   with photos and one without, and say if anything looks off. Things to
   eyeball: white words on the cover photo, the pull quote, a caption under
   a photo, the tile on your profile.
-- **Run `sql/2026-12-17_profile-lists-and-spots.sql` in Supabase (SQL
-  Editor).** Lists visible to friends by default (existing ones switched
-  on), a Saved privacy switch, safe reads of a friend's lists, and Spots as
-  a shareable map. Needed before the new profile goes live. Asked Dec 17.
 - **Try Darkroom on one of your own nights** (cog → Look → Darkroom) and
   say if anything looks off.
 - **Decide whether to make this repo private.** It is public today, so anyone
@@ -252,6 +248,12 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · Mark ran the Dec 17 profile lists SQL
+
+- `sql/2026-12-17_profile-lists-and-spots.sql` is run (Mark, Dec 22).
+  Don't run it again: its "switch existing lists on" line would make any
+  list since set to private visible to friends again.
 
 ### Dec 22, 2026 · "Ask for RSVPs" switch
 
