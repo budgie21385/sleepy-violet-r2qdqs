@@ -11,12 +11,14 @@
 //
 // Mounted by App when `prefill` exists; unmounts on close, so state
 // initializers read the prefill directly (fresh mount per open).
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { MapPin, Home, Plus, ChevronRight, Check } from "lucide-react";
 import { FriendAvatar } from "./FriendAvatar";
 import { supabase } from "../supabaseClient";
 import { sendPush } from "../lib/push";
+import { InviteFit } from "./InviteFit";
+import { saveInvite, needsInviteSql } from "../lib/invites";
 import {
   searchPlaces,
   addGooglePlace,
@@ -122,6 +124,19 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
       : addDate >= todayStr
       ? "future"
       : "past";
+  // THE INVITE (Dec 22, brief stage 3): future plans only, optional. "Your
+  // own" for now: pick a picture, fit it to the tall 4:5 shape, and it
+  // becomes the card's cover. Held here until save (the plan has no id
+  // yet), then stored on the plan. Separate from the album look, always.
+  const [invite, setInvite] = useState(null); // { blob, url }
+  const [inviteFile, setInviteFile] = useState(null); // picked, being fitted
+  const inviteInput = useRef(null);
+  useEffect(
+    () => () => {
+      if (invite?.url) URL.revokeObjectURL(invite.url);
+    },
+    [invite]
+  );
   const [addShowLive, setAddShowLive] = useState(false);
   const [addSaving, setAddSaving] = useState(false);
   // WHO? (Aug 21, Mark: "should we ask users to add their friends at this
@@ -365,6 +380,21 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           .from("checkin_collect_links")
           .insert({ activity_id: act.id, token });
         if (linkErr) console.error("Event link auto-mint failed:", linkErr);
+      }
+    }
+
+    // THE INVITE rides the plan's root. A failure never loses the plan: it
+    // is saved, and the invite can be added again from the card's settings.
+    if (invite?.blob && act?.id && new Date(act.created_at).getTime() > Date.now()) {
+      try {
+        await saveInvite(userId, act.id, invite.blob);
+      } catch (e) {
+        console.error("Invite save failed:", e);
+        showToast?.(
+          needsInviteSql(e)
+            ? "Plan saved. Invites need the database update first."
+            : "Plan saved, but the invite didn't. Add it from the card's settings."
+        );
       }
     }
 
@@ -738,6 +768,67 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
         )}
     </>
   );
+  const inviteBlock = (dayKind === "future" || isEvent) && (
+    <>
+        <label className="mt-3 fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
+          Invite <span className="font-normal text-[#1a3025]/60">(optional)</span>
+        </label>
+        <input
+          ref={inviteInput}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) setInviteFile(f);
+          }}
+        />
+        {!invite ? (
+          <button
+            type="button"
+            onClick={() => inviteInput.current?.click()}
+            className="mb-1 flex h-12 w-full items-center gap-2.5 rounded-[13px] bg-white px-3.5 text-left shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)] active:scale-[0.99] transition"
+          >
+            <Plus size={17} className="shrink-0 text-[#1a3025]/60" />
+            <span className="flex-1 text-base text-[#1a3025]/60">
+              Add your own invite
+            </span>
+            <ChevronRight size={18} className="shrink-0 text-[#1a3025]/60" />
+          </button>
+        ) : (
+          <div className="mb-1 flex h-16 w-full items-center gap-3 rounded-[13px] bg-white px-3 shadow-[inset_0_0_0_1.5px_#1a3025]">
+            <img
+              src={invite.url}
+              alt="Your invite"
+              className="h-[50px] w-10 shrink-0 rounded-[6px] object-cover"
+            />
+            <span className="fl-display min-w-0 flex-1 truncate pt-[2px] text-base font-bold text-[#1a3025]">
+              Your invite
+            </span>
+            <button
+              type="button"
+              onClick={() => setInvite(null)}
+              className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+            >
+              Remove
+            </button>
+            <button
+              type="button"
+              onClick={() => inviteInput.current?.click()}
+              className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+            >
+              Change
+            </button>
+          </div>
+        )}
+        <p className="mb-1 px-1 text-xs text-[#1a3025]/60">
+          {invite
+            ? "It sits at the top of the card, shown as it is."
+            : "A picture you made, like a Canva design. It becomes the top of the card."}
+        </p>
+    </>
+  );
   const whenBlock = (
     <>
         <label className="fl-display block text-sm font-bold leading-none text-[#1a3025] mb-1.5">
@@ -933,6 +1024,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
         {whatBlock}
         {whereBlock}
         {whoBlock}
+        {inviteBlock}
         <div className="h-3" />
         {togglesBlock}
         <button
@@ -969,6 +1061,17 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             : "Add it"}
         </button>
       </div>
+      {inviteFile && (
+        <InviteFit
+          file={inviteFile}
+          showToast={showToast}
+          onClose={() => setInviteFile(null)}
+          onUse={(blob) => {
+            setInvite({ blob, url: URL.createObjectURL(blob) });
+            setInviteFile(null);
+          }}
+        />
+      )}
       {/* THE WHEN PICKER (Dec 22). Same layer and pattern as the friends
           list below: no new z-index rung. Works on a draft; "set" applies. */}
       {whenOpen && (

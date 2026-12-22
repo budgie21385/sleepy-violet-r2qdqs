@@ -8,6 +8,9 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-22_plan-invites.sql` in Supabase (SQL Editor).**
+  Gives plans a place to keep an invite. Needed before "Add your own
+  invite" works. Asked Dec 22.
 - **Plan set-up, invites and RSVPs: four decisions left** before stage 3
   (`docs/briefs/2026-12-22_plan-setup-invites-rsvps.md`, "Decisions still
   open"). Answered Dec 22: ONE link for invite + photos; invite shape is
@@ -241,6 +244,30 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 22, 2026 · Your own invite as the card's cover (brief stage 3)
+
+- **SQL: `sql/2026-12-22_plan-invites.sql`** (table `activity_invites` on
+  the plan's ROOT + a storage read rule beside the photos' one). Until
+  Mark runs it, saving an invite shows "Invites need the database update
+  first" and every card opens as before.
+- Mark's calls (Dec 22): pictures live in the same private
+  `checkin-photos` storage; anyone who can see the card can see its
+  invite (`can_see_activity`); only the owner writes.
+- Set-up form: an "Invite (optional)" row under Who on future plans and
+  the event form. Pick a picture → "Fit it" (`InviteFit.js`: drag, pinch,
+  slider, mouse wheel; inside the form's own layer) → "use this". The
+  fitted 1080x1350 JPEG is held until save, then stored
+  (`lib/invites.js`, fit maths tested in `invites.test.js`). A failed
+  invite never loses the plan.
+- Card: the invite is the top of the card, whole, full width, 4:5, and
+  scrolls away with the header. Shown in every tense for now. Settings
+  (host): Invite row with Add / Change / Remove.
+- Not in this stage: RSVPs, the no-app invite page, app-drawn invites
+  per look (`kind` other than 'upload', `bg_path`, `fit` are reserved for
+  stage 6), the invite on Activity rows and profile tiles.
+- Known rough edge: on Darkroom the red binder strip sits over the
+  invite's left edge. For the looks chat or a follow-up.
 
 ### Dec 22, 2026 · Brief for the album looks chat: every look gets an invite
 

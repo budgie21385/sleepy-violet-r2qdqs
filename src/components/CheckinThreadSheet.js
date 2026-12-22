@@ -5,6 +5,13 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X, Send, Plus, Settings, Home } from "lucide-react";
+import { InviteFit } from "./InviteFit";
+import {
+  fetchInvite,
+  saveInvite,
+  removeInvite,
+  needsInviteSql,
+} from "../lib/invites";
 
 const TAG_SEARCH_THRESHOLD = 8; // chips-only below this many friends
 const AVATAR_CAP = 5; // faces shown before "+N"
@@ -393,6 +400,54 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // guest list, so non-null means this viewer is allowed to see it.
   const [privateAddress, setPrivateAddress] = useState(null);
   const iAmRootOwner = nightPerms?.ownerId === userId;
+  // THE INVITE (Dec 22, brief stage 3): the plan's own cover, on the ROOT.
+  // Whole and full width at the top of the card, never cropped into a
+  // band; it scrolls away with the header. Separate from the look. A card
+  // with no invite is exactly today's card.
+  const [invite, setInvite] = useState(null); // { url, kind, path } | null
+  const [inviteFile, setInviteFile] = useState(null); // picked, being fitted
+  const [inviteBusy, setInviteBusy] = useState(false);
+  const inviteInput = useRef(null);
+  const inviteRootId = nightPerms?.rootId || null;
+  useEffect(() => {
+    if (!inviteRootId) return undefined;
+    let cancelled = false;
+    fetchInvite(inviteRootId).then((inv) => {
+      if (!cancelled) setInvite(inv);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [inviteRootId]);
+  async function applyInvite(blob) {
+    if (inviteBusy || !inviteRootId) return;
+    setInviteBusy(true);
+    try {
+      await saveInvite(userId, inviteRootId, blob);
+      setInvite(await fetchInvite(inviteRootId));
+      setInviteFile(null);
+    } catch (e) {
+      console.error("Invite save failed:", e);
+      showToast?.(
+        needsInviteSql(e)
+          ? "Invites need the database update first"
+          : "Couldn't save the invite. Try again."
+      );
+    }
+    setInviteBusy(false);
+  }
+  async function dropInvite() {
+    if (inviteBusy || !inviteRootId) return;
+    setInviteBusy(true);
+    try {
+      await removeInvite(inviteRootId);
+      setInvite(null);
+    } catch (e) {
+      console.error("Invite remove failed:", e);
+      showToast?.("Couldn't remove it. Try again.");
+    }
+    setInviteBusy(false);
+  }
   const mayInvite = !nightPerms || iAmRootOwner || nightPerms.canInvite;
   const mayShareLink = mayInvite;
 
@@ -1814,6 +1869,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       : null;
     return (
           <>
+            {withCover && invite?.url && (
+              <img
+                src={invite.url}
+                alt="The invite"
+                className="block w-full bg-[#1a3025]/5"
+                style={{ aspectRatio: "4 / 5" }}
+              />
+            )}
             {cover && (
               <lookSkin.Cover
                 {...mastProps}
@@ -2300,6 +2363,57 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 here in every tense (coming up, now, long after). Guests'
                 cog never shows it: theirs is only what the host unlocked.
                 Switching never touches photos; words are kept. */}
+            {/* INVITE (Dec 22): the host adds, changes or removes the plan's
+                cover. Offered while the plan is still coming up; one that
+                already exists can be changed or removed in any tense. */}
+            {iAmRootOwner && nightPerms && (tense === "coming_up" || invite) && (
+              <div className="mb-5">
+                <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+                  Invite
+                </p>
+                <p className="mb-2.5 text-xs text-neutral-500">
+                  Your own picture at the top of the card, shown as it is.
+                </p>
+                <input
+                  ref={inviteInput}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) setInviteFile(f);
+                  }}
+                />
+                <div className="flex items-center gap-3">
+                  {invite?.url && (
+                    <img
+                      src={invite.url}
+                      alt="The invite"
+                      className="h-[70px] w-14 shrink-0 rounded-lg border border-neutral-200 object-cover"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    disabled={inviteBusy}
+                    onClick={() => inviteInput.current?.click()}
+                    className="rounded-full bg-[#455d3b] px-4 py-2 text-xs font-medium text-white active:scale-95 transition disabled:opacity-50"
+                  >
+                    {invite ? "Change" : "Add an invite"}
+                  </button>
+                  {invite && (
+                    <button
+                      type="button"
+                      disabled={inviteBusy}
+                      onClick={dropInvite}
+                      className="rounded-full border border-neutral-200 px-4 py-2 text-xs font-medium text-neutral-600 active:scale-95 transition disabled:opacity-50"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             {iAmRootOwner && nightPerms && (
               <div className="mb-5">
                 <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
@@ -3495,6 +3609,16 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             </div>
           </div>
         </div>
+      )}
+      {/* "Fit it" for a new or changed invite (settings). Inside this
+          card's own fixed layer: no new z-index rung. */}
+      {inviteFile && (
+        <InviteFit
+          file={inviteFile}
+          showToast={showToast}
+          onClose={() => !inviteBusy && setInviteFile(null)}
+          onUse={applyInvite}
+        />
       )}
     </div>,
     document.body
