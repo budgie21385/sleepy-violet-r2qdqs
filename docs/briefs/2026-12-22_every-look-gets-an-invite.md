@@ -46,10 +46,13 @@ album, all of a piece.
    them readable over any picture.
 6. **How the host uses it** (agreed with Mark on a mock-up, Dec 22): the
    host adds one photo and every look's invite in the picker redraws with
-   it. They tap the one they like, which opens it large; there they drag
-   and pinch to place the photo, then "use this". So each look's invite
-   must draw well with the photo unplaced (centred, filling) in the grid,
-   and accept a placement once the host has set one.
+   it. Tapping an invite chooses it. A small round pencil in the bottom
+   right corner of each one opens it large, where they drag and pinch to
+   place the photo, then "use this". So each look's invite must draw well
+   with the photo unplaced (centred, filling) in the grid, accept a
+   placement once the host has set one, and **keep its bottom right
+   corner clear** of words, because the pencil sits there on the picker
+   tile.
 
 ## 3. What to build for each look
 

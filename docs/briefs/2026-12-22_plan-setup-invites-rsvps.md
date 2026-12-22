@@ -129,10 +129,16 @@ the order below as his correction). The flow:
    behind it ›". Tapping it opens the photo library. No fitting yet.
 2. Every template in the grid redraws with that photo, so they can be
    compared. Changing the photo updates them all.
-3. Tapping the template they like opens it large: drag to move the
-   photo, pinch to zoom, the words stay where the design puts them. Then
-   "use this".
-4. Back in the grid that template is ticked.
+3. Tapping a template chooses it (it gets the tick). Nothing else
+   happens, so a host who likes how the photo sits just taps "done".
+4. Each template that has the photo shows a small round pencil in its
+   bottom right corner (Mark: "What about an edit icon?", in place of an
+   "Adjust" label). The pencil opens that template large: drag to move
+   the photo, pinch to zoom, the words stay where the design puts them.
+   Then "use this", which also chooses it.
+5. Once there is a photo, a line under the title says: "Your photo is in
+   every design. Tap the pencil to move and zoom it." With no photo there
+   is no pencil and no line.
 
 So the photo belongs to the invite, not to one template, and the
 placement belongs to the chosen template. The "Your own" tile reads

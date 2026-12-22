@@ -246,6 +246,15 @@ The steps, in order:
 
 ## Log
 
+### Dec 22, 2026 · Briefs: a pencil opens the photo editor on an invite template
+
+Design chat. Docs only. Mark, on the template mock-up: nothing showed that
+a design could be adjusted, then "What about an edit icon?". Both briefs
+now say: tapping a template chooses it; a small pencil in its bottom right
+corner opens it large to move and zoom the photo; every look's invite
+keeps that corner clear. This only matters at the templates stage
+(stage 6); stages 4 and 5 are unaffected.
+
 ### Dec 22, 2026 · Mark ran the plan-invites SQL
 
 - `sql/2026-12-22_plan-invites.sql` is run (Mark, Dec 22). Invites work.
