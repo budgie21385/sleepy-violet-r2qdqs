@@ -16,29 +16,23 @@ import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import { List, Map as MapIcon, X } from "lucide-react";
 import { supabase } from "../supabaseClient";
+import { createSpotIcon } from "../lib/spotIcon";
+import { spotCategory } from "./SpotSheet";
 import { NoLeafletPrefix } from "./MapCredit";
 import { PublicVenueCard } from "./PublicVenuePage";
 
+// The dot is small but the tap area is 44px (Dec 23, Mark on iPhone: tapping
+// a pin didn't open it).
+const HIT = 44;
 const pinIcon = (on) =>
   L.divIcon({
-    html: `<div style="width:${on ? 22 : 16}px;height:${on ? 22 : 16}px;border-radius:50%;background:#455d3b;border:${on ? 3 : 2.5}px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3)${on ? ",0 0 0 5px rgba(69,93,59,0.25)" : ""}"></div>`,
+    html: `<div style="width:${HIT}px;height:${HIT}px;display:flex;align-items:center;justify-content:center"><div style="box-sizing:border-box;width:${on ? 22 : 16}px;height:${on ? 22 : 16}px;border-radius:50%;background:#455d3b;border:${on ? 3 : 2.5}px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3)${on ? ",0 0 0 5px rgba(69,93,59,0.25)" : ""}"></div></div>`,
     className: "",
-    iconSize: on ? [22, 22] : [16, 16],
-    iconAnchor: on ? [11, 11] : [8, 8],
+    iconSize: [HIT, HIT],
+    iconAnchor: [HIT / 2, HIT / 2],
   });
 const PIN = pinIcon(false);
 const PIN_ON = pinIcon(true);
-// SPOTS (Dec 17): a shared Spots map shows each spot as a rounded-square pin.
-const spotIcon = (on) =>
-  L.divIcon({
-    html: `<div style="width:${on ? 22 : 18}px;height:${on ? 22 : 18}px;border-radius:6px;background:#d4462c;border:${on ? 3 : 2.5}px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3)${on ? ",0 0 0 5px rgba(212,70,44,0.22)" : ""}"></div>`,
-    className: "",
-    iconSize: on ? [22, 22] : [18, 18],
-    iconAnchor: on ? [11, 11] : [9, 9],
-  });
-const SPOT_PIN = spotIcon(false);
-const SPOT_PIN_ON = spotIcon(true);
-
 // A spot opened from a shared Spots map: what it is, where, how to get there.
 function GuestSpotSheet({ spot, onClose, onSave }) {
   return createPortal(
@@ -89,15 +83,43 @@ function GuestSpotSheet({ spot, onClose, onSave }) {
   );
 }
 
+// Frames the pins, and keeps the map the size of its box. Phone browsers
+// can grow the page AFTER the map has measured itself without telling it
+// (Dec 23, Mark's phone: the bottom half stayed grey), so we watch the box.
+// It re-frames on a resize only until the person has touched the map.
 function FitToPins({ points }) {
   const map = useMap();
   useEffect(() => {
-    if (!points.length) return;
-    if (points.length === 1) {
-      map.setView(points[0], 15);
-      return;
+    const box = map.getContainer();
+    let touched = false;
+    const onTouch = () => {
+      touched = true;
+    };
+    const fit = () => {
+      if (!points.length) return;
+      if (points.length === 1) {
+        map.setView(points[0], 15, { animate: false });
+        return;
+      }
+      map.fitBounds(L.latLngBounds(points), { padding: [48, 48], animate: false });
+    };
+    const resize = () => {
+      map.invalidateSize({ animate: false });
+      if (!touched) fit();
+    };
+    resize();
+    box.addEventListener("pointerdown", onTouch);
+    box.addEventListener("wheel", onTouch, { passive: true });
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(resize);
+      ro.observe(box);
     }
-    map.fitBounds(L.latLngBounds(points), { padding: [48, 48] });
+    return () => {
+      box.removeEventListener("pointerdown", onTouch);
+      box.removeEventListener("wheel", onTouch);
+      ro?.disconnect();
+    };
   }, [map, points]);
   return null;
 }
@@ -280,7 +302,7 @@ export function GuestSharedMap({ token, onSignUp }) {
             <Marker
               key={`spot-${sp.id}`}
               position={[Number(sp.lat), Number(sp.lng)]}
-              icon={openSpot?.id === sp.id ? SPOT_PIN_ON : SPOT_PIN}
+              icon={createSpotIcon(sp.category, HIT)}
               eventHandlers={{ click: () => setOpenSpot(sp) }}
             />
           ))}
@@ -303,7 +325,7 @@ export function GuestSharedMap({ token, onSignUp }) {
                       className="flex w-full items-center gap-3 rounded-2xl bg-white border border-neutral-100 p-2.5 text-left active:scale-[0.99] transition"
                     >
                       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#fbe3dc] text-xl">
-                        📍
+                        {spotCategory(sp.category).emoji}
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block truncate font-medium">{sp.title || "Spot"}</span>

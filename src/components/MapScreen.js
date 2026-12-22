@@ -39,19 +39,8 @@ import { VenueHistory } from "./VenueHistory";
 import { searchPlaces, addGooglePlace } from "../lib/venueSearch";
 import { ChevronLeft, MapPin, Plus, Minus, List, Map as MapIcon, Star } from "lucide-react";
 import { spotCategory } from "./SpotSheet";
+import { createSpotIcon } from "../lib/spotIcon";
 
-// Spot pins (Sep 6 — the friend knowledge layer): category emoji in a white
-// circle with the olive ring. Deliberately unlike venue emoji pins — a spot
-// is a tip, not a place to browse.
-function createSpotIcon(category) {
-  const c = spotCategory(category);
-  return L.divIcon({
-    html: `<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:2.5px solid #1a3025;box-shadow:0 1px 3px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:16px;">${c.emoji}</div>`,
-    className: "friend-checkin-icon",
-    iconSize: [38, 38],
-    iconAnchor: [19, 19],
-  });
-}
 import { AddVenueSheet } from "./AddVenueSheet";
 import { supabase } from "../supabaseClient";
 import { timeAgoShort, FRESH_MS } from "../lib/checkins";

@@ -247,6 +247,20 @@ The steps, in order:
 
 ## Log
 
+### Dec 23, 2026 · Shared map link: full map, real spot pins, bigger taps
+
+- Mark's phone (Chrome on iPhone, signed out): the bottom half of a shared
+  Spots map was grey and the pin sat high. The page grew after Leaflet had
+  measured it. `FitToPins` in GuestSharedMap.js now watches the map's box
+  (ResizeObserver, invalidateSize) and re-frames the pins until the
+  person touches the map. Applies to every `/m/` link.
+- "Every time I tap the spot in incog, I can't open the spot": could NOT be
+  reproduced off an iPhone (touch taps open it in Chrome). Best guess is
+  the 18px pin, so every shared-map pin now has a 44px tap area. If it
+  still fails on his phone, look for an iOS-only cause next.
+- Spots on a shared link use the app's pin (category emoji in a white
+  circle) via the new `lib/spotIcon.js`, shared with MapScreen.
+
 ### Dec 23, 2026 · Collect photos description (Mark's wording)
 
 - Set-up form, switch on or off, plans and events alike: "A link or QR
