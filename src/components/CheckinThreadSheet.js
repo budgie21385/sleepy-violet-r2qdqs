@@ -790,6 +790,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       );
       return;
     }
+    // "I'm in" makes my own copy of the plan, which is what unlocks inviting,
+    // adding photos and the cog. Show them now, not on the next open.
+    const mineNow = value === "going" ? res.activityId || null : null;
+    if (!isOwner) {
+      setMyActivityId(mineNow);
+      setJoined(!!mineNow);
+      setCollectLink(null);
+    }
     setReplyEdit(false);
     setReplyTick((n) => n + 1);
     showToast?.(
@@ -2021,6 +2029,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // components/nightLooks.js. null = Plain, today's card, untouched.
   const lookSkin = lookParts(nightLook.look);
   const lookOn = !!lookSkin;
+  // Darkroom's red strip covers the card's first 16px: keep boxes clear.
+  const blockMargin = nightLook.look === "darkroom" ? "ml-6 mr-3" : "mx-3";
   const drStamp = darkroomStamp(tense, thread.timestamp);
   const drPlaces =
     trail.length > 1 ? trail.map((v) => v.name) : [thread.venueName];
@@ -2883,10 +2893,10 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             {mayShareLink ? (
             <div>
               <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
-                Anyone else — collect photos
+                Collect photos
               </p>
               <p className="mb-3 text-xs text-neutral-500">
-                One link for the group chat. No app or account needed — their
+                One link for the group chat. No app or account needed. Their
                 photos land right here, visible to your friends.
               </p>
               {collectLink === null && (
@@ -3028,8 +3038,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                       Let guests invite others
                     </span>
                     <span className="block text-[11px] text-neutral-500">
-                      They can add their own friends and hand out the photo
-                      link. Turn this off to keep the guest list yours.
+                      Once they're in, they can add their own friends and
+                      share a link. Turn this off to keep the guest list yours.
                     </span>
                   </span>
                   <span
@@ -3074,7 +3084,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {view === "card" &&
           planComing &&
           (askRsvps ? myInviteTag || anyInvited || canInviteMore : canInviteMore) && (
-          <div className="mx-3 mt-3 rounded-[16px] bg-white p-3 text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]">
+          <div className={`${blockMargin} mt-3 rounded-[16px] bg-white p-3 text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]`}>
             {askRsvps && myInviteTag &&
               (myReply && !replyEdit ? (
                 <div className="mb-2.5 flex items-center justify-between gap-3">
@@ -3138,6 +3148,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
               </button>
             </div>
             )}
+            {/* Guests may invite once they're in (their own copy of the plan
+                is what an invite hangs off). Say so, or the host's "Let
+                guests invite others" looks broken (Dec 23, Mark). */}
+            {askRsvps && myInviteTag && !canInviteMore && nightPerms?.canInvite && (
+              <p className="mt-2 text-[13px] leading-snug text-[#1a3025]/75">
+                Say you're in and you can invite people too.
+              </p>
+            )}
             {/* INVITE MORE (Dec 22, Mark: "as the host, I need the ability
                 to invite more people"). Opens the card's existing people
                 screen, where Add friends already lives. Shown to the host,
@@ -3157,7 +3175,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           </div>
         )}
         {view === "card" && photosLink && !bannerClosed && mayShareLink && (
-          <div className="relative mx-3 mt-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]">
+          <div className={`relative ${blockMargin} mt-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]`}>
             <button
               type="button"
               aria-label="Close"

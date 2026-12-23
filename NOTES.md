@@ -245,6 +245,16 @@ The steps, in order:
 
 ## Log
 
+### Dec 23, 2026 · Guests: inviting and the cog appear on "i'm in"
+
+- Mark: a guest who said maybe had no cog and no way to invite, while "Let
+  guests invite others" was on. By design both need the guest's own copy
+  of the plan, which only "i'm in" makes. The card now says "Say you're in
+  and you can invite people too", and the switch says "Once they're in".
+- Bug fixed: after "i'm in" they only appeared on reopening the card.
+- Darkroom: the reply box and photo link banner no longer slide under the
+  red strip. Two em-dashes removed from the settings copy.
+
 ### Dec 23, 2026 · Mark ran the stage 5 SQL
 
 - `sql/2026-12-23_plan-link-replies.sql` is run (Mark, Dec 23). The invite
