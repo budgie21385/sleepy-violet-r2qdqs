@@ -245,6 +245,14 @@ The steps, in order:
 
 ## Log
 
+### Dec 23, 2026 · "Let guests invite others" is asked at set-up
+
+- Mark saw a mock-up and said ok. This REVERSES ruling 12 in the Dec 22
+  plan brief ("stays in settings only"). A switch under "Ask for RSVPs" on
+  future plans; same setting as the one behind the cog. Starts ON for a
+  venue and OFF for a personal place (someone's home), and follows the
+  place until the host taps it. Existing plans unchanged. No SQL.
+
 ### Dec 23, 2026 · Guests: inviting and the cog appear on "i'm in"
 
 - Mark: a guest who said maybe had no cog and no way to invite, while "Let

@@ -222,6 +222,11 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
   const [suburbTouched, setSuburbTouched] = useState(false);
   const personalVenue =
     addVenues[0]?.source === "personal" ? addVenues[0] : null;
+  // LET GUESTS INVITE OTHERS (Dec 23, Mark: asked at set-up, not only behind
+  // the cog). Follows the place until the host taps it: on for a venue, off
+  // for someone's home. null = not touched.
+  const [guestsInviteChoice, setGuestsInviteChoice] = useState(null);
+  const guestsInvite = guestsInviteChoice ?? !personalVenue;
   // BORN-ALBUM (Aug 21): the scheduler door creates the album directly —
   // its own popup already asked, so the post-save prompt must not double-ask.
   // Events fold in: the Collect photos toggle IS the album answer.
@@ -389,6 +394,22 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
           needsRsvpSql(askErr)
             ? "Plan saved. Turning RSVPs off needs the database update first."
             : "Plan saved, but RSVPs are still on. Turn them off in the card's settings."
+        );
+      }
+    }
+
+    // Same shape: guests may invite by default, so only "off" is written.
+    if (!guestsInvite && !isEvent && dayKind === "future" && act?.id) {
+      const { data: permRows, error: permErr } = await supabase
+        .from("activities")
+        .update({ guests_can_invite: false })
+        .eq("id", act.id)
+        .select("id");
+      // RLS-filtered updates return success with ZERO rows, so check both.
+      if (permErr || !permRows?.length) {
+        console.error("Guest invites switch save failed:", permErr);
+        showToast?.(
+          "Plan saved, but guests can still invite others. Turn it off in the card's settings."
         );
       }
     }
@@ -978,6 +999,36 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                     from a link you send.
                   </p>
                 )}
+              </div>
+            )}
+            {dayKind === "future" && (
+              <div className="border-t-[1.5px] border-[#1a3025]/[0.12] px-3.5 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex-1 fl-display text-base font-bold leading-tight text-[#1a3025]">
+                    Let guests invite others
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Let guests invite others"
+                    aria-checked={guestsInvite}
+                    onClick={() => setGuestsInviteChoice(!guestsInvite)}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${
+                      guestsInvite ? "bg-[#1a3025]" : "bg-[#1a3025]/20"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${
+                        guestsInvite ? "left-[22px] bg-[#90f972]" : "left-0.5 bg-white"
+                      }`}
+                    />
+                  </button>
+                </div>
+                <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
+                  {guestsInvite
+                    ? "Once they're in, they can add friends and share a link."
+                    : "Only you can invite people."}
+                </p>
               </div>
             )}
             {!simpleNow && (
