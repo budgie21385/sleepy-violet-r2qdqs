@@ -5,7 +5,7 @@ import "./tailwind.css";
 import App from "./App";
 import { PublicVenuePage } from "./components/PublicVenuePage";
 import { InstallScreen } from "./components/InstallScreen";
-import { CollectScreen } from "./components/CollectScreen";
+import { PlanLinkScreen } from "./components/PlanLinkScreen";
 import { EventsLanding } from "./components/EventsLanding";
 import { UpdatePill } from "./components/UpdatePill";
 
@@ -18,7 +18,8 @@ const root = createRoot(rootElement);
 // Anything else → the app.
 const publicVenue = window.location.pathname.match(/^\/v\/(\d+)/);
 const installPage = /^\/install\/?$/.test(window.location.pathname);
-// Collect link: flanit.co/c/<token> — guest photo drop for a check-in.
+// The plan link: flanit.co/c/<token>, the invite before a plan starts and
+// the guest photo drop from then on.
 const collectPage = window.location.pathname.match(/^\/c\/([A-Za-z0-9_-]+)/);
 // Organiser landings (Aug 30): /weddings = wedding framing (Say I Do links
 // here — source IS intent), /events = generic skin. Same component.
@@ -45,7 +46,7 @@ root.render(
     ) : installPage ? (
       <InstallScreen />
     ) : collectPage ? (
-      <CollectScreen token={collectPage[1]} />
+      <PlanLinkScreen token={collectPage[1]} />
     ) : landingPage ? (
       <EventsLanding variant={landingPage[1]} />
     ) : (

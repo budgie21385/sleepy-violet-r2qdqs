@@ -8,11 +8,8 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Try RSVPs with two accounts:** invite Resha or SayIdo to a future
-  plan, reply from their phone (i'm in, then Change to maybe, then
-  can't), and check the count on your card, their Activity row and their
-  Coming up. Replies between two real accounts couldn't be tested off a
-  phone.
+- **Run `sql/2026-12-23_plan-link-replies.sql` in Supabase (SQL Editor).**
+  Turns on the invite page for people without the app. Asked Dec 23.
 - **Try an invite on your phone:** make a plan for a future day, tap
   "Add your own design", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
@@ -246,6 +243,38 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 23, 2026 · Replies from people without the app (brief stage 5)
+
+- **SQL: `sql/2026-12-23_plan-link-replies.sql`.** NOT run yet. Until it
+  runs every /c/ link opens the photo page as before, and making a
+  replies-only link says it needs the database update. Tested twice over
+  on a throwaway Postgres (pglite) with every role.
+- ONE link per plan, flanit.co/c/<token>: the invite before the start, the
+  photo page from the start (`linkPage` in `lib/planLinks.js`, by the
+  clock). New `collect_photos` on the link row; replies-only links are
+  refused photos by a trigger (add_photo_via_link itself is untouched: its
+  live version is in r2_stage1.sql, not collect_links.sql).
+- Invite page: `PlanLinkScreen.js` picks the page, `PlanInviteScreen.js`
+  draws it (design chat's notes). Reply first, name after, guest sign-in
+  as on the photo page, so the same phone can change its reply and its
+  photos carry the same name. The host gets a push; guests never do.
+  First names only; a personal place shows its suburb, never its address.
+  The host and friends invited in the app are sent to the card instead.
+  Someone with an account but no invite replies here, and "i'm in" adds
+  the plan to their Coming up.
+- `api/invite-image.js` hands the private design to the page; api/share.js
+  previews say "Mark invited you to ..." before the start.
+- Host side: `GuestList.js` replaces the people screen while a plan is
+  coming up with RSVPs on. The link lives THERE, not on the card. The
+  card's block has the count, "Guest list" and "invite more people". The
+  host can remove a link reply. New plans get the link at save, older
+  plans on the first look at the guest list; a link that was turned off
+  never comes back by itself.
+- Known gaps: a guest who later signs up keeps their reply under the guest
+  identity (photos move across, the reply doesn't). The card's photo link
+  banner still says "photo link" before the plan (design chat: leave it).
+  The looks haven't been applied to any of this yet.
 
 ### Dec 23, 2026 · Shared map link: full map, real spot pins, bigger taps
 

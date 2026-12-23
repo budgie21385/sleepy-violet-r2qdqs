@@ -156,6 +156,31 @@ export default async function handler(req, res) {
           c.label ? ` · ${c.venue_name}` : ""
         } — no app, no account needed.`;
       }
+      // Before the plan starts the same link is an INVITE (Dec 23).
+      const ir = await sb("rpc/get_plan_invite", {
+        method: "POST",
+        body: JSON.stringify({ p_token: String(token) }),
+      });
+      const inv = ir.ok ? await ir.json() : null;
+      if (inv?.starts_at && new Date(inv.starts_at).getTime() > Date.now()) {
+        const when = new Date(inv.starts_at).toLocaleString("en-AU", {
+          timeZone: "Australia/Melbourne",
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        title = `${inv.host_name} invited you to ${
+          inv.label || inv.venue_name || "a plan"
+        }`;
+        description = `${when}${inv.venue_name ? ` · ${inv.venue_name}` : ""}${
+          inv.ask_rsvps ? ". Tap to reply, no app needed." : ""
+        }`;
+        if (inv.has_design) {
+          image = `${origin}/api/invite-image?token=${encodeURIComponent(token)}`;
+        }
+      }
     }
   } catch (e) {
     // fall through to branded defaults

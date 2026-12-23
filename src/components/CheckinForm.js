@@ -20,6 +20,7 @@ import { sendPush } from "../lib/push";
 import { InviteFit } from "./InviteFit";
 import { saveInvite, needsInviteSql } from "../lib/invites";
 import { saveAskRsvps, needsRsvpSql } from "../lib/rsvp";
+import { fetchPlanLink, mintPlanLink } from "../lib/planLinks";
 import {
   searchPlaces,
   addGooglePlace,
@@ -367,22 +368,14 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
     // "Share" from birth instead of asking the owner to find a Create
     // button. Casual albums stay deliberate. Failure is silent: settings
     // can still mint.
-    if (collectPhotos && act?.id) {
-      const { data: existingLink } = await supabase
-        .from("checkin_collect_links")
-        .select("id")
-        .eq("activity_id", act.id)
-        .eq("revoked", false)
-        .maybeSingle();
+    // Since Dec 23 a plan that asks for RSVPs gets its link here too: the
+    // same one link is the invite before, and takes photos if that's on.
+    const wantsInviteLink = !isEvent && dayKind === "future" && askRsvps;
+    if ((collectPhotos || wantsInviteLink) && act?.id) {
+      const existingLink = await fetchPlanLink(act.id);
       if (!existingLink) {
-        const token = (
-          crypto.randomUUID?.() ||
-          `${Date.now()}${Math.random().toString(36).slice(2)}`
-        ).replace(/-/g, "");
-        const { error: linkErr } = await supabase
-          .from("checkin_collect_links")
-          .insert({ activity_id: act.id, token });
-        if (linkErr) console.error("Event link auto-mint failed:", linkErr);
+        const { error: linkErr } = await mintPlanLink(act.id, collectPhotos);
+        if (linkErr) console.error("Link auto-mint failed:", linkErr);
       }
     }
 
@@ -981,7 +974,8 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                 </div>
                 {askRsvps && (
                   <p className="mt-1 text-[13px] leading-snug text-[#1a3025]/75">
-                    Friends you invite can say they're in, maybe or can't
+                    People on Flanit reply in the app. Everyone else replies
+                    from a link you send.
                   </p>
                 )}
               </div>
@@ -1296,6 +1290,14 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
                   </div>
                 </div>
               ))}
+              {wordTense === "future" && askRsvps && (
+                <p className="mt-4 text-[13px] leading-snug text-[#1a3025]/75">
+                  <span className="font-bold text-[#1a3025]">
+                    Inviting someone not on Flanit?
+                  </span>{" "}
+                  You'll get a link to send them once you make the plan.
+                </p>
+              )}
             </div>
             <div
               className="shrink-0 border-t-[1.5px] border-[#1a3025]/[0.12] px-5 pt-3"

@@ -17,6 +17,18 @@ import {
   saveAskRsvps,
 } from "../lib/rsvp";
 import {
+  fetchPlanLink,
+  everHadLink,
+  mintPlanLink,
+  setLinkPhotos,
+  fetchLinkReplies,
+  removeLinkReply,
+  withLinkReplies,
+  guestLine,
+  needsLinkSql,
+} from "../lib/planLinks";
+import { GuestList } from "./GuestList";
+import {
   fetchInvite,
   saveInvite,
   removeInvite,
@@ -483,56 +495,58 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   }
 
   useEffect(() => {
-    if ((view !== "settings" && view !== "card") || !uploadTargetId) return;
+    if (!["settings", "card", "people"].includes(view) || !uploadTargetId) return;
     let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("checkin_collect_links")
-        .select("id, token, revoked")
-        .eq("activity_id", uploadTargetId)
-        .eq("revoked", false)
-        .maybeSingle();
-      if (!cancelled) setCollectLink(data || false);
-    })();
+    fetchPlanLink(uploadTargetId).then((link) => {
+      if (!cancelled) setCollectLink(link);
+    });
     return () => {
       cancelled = true;
     };
   }, [view, uploadTargetId]);
+  // ONE LINK PER PLAN (Dec 23, stage 5): it can exist just for replies, so
+  // "is there a link" and "does it take photos" are two questions.
+  const photosLink =
+    collectLink && collectLink.collect_photos !== false ? collectLink : null;
 
   async function collectAction(kind) {
-    // kind: "mint" | "revoke" | "rotate". Rotate = revoke + mint.
+    // kind: "mint" (a photo link) | "invite" (replies only) | "photos"
+    // (let the invite link take photos) | "revoke" | "rotate".
     if (collectBusy || !uploadTargetId) return;
     setCollectBusy(true);
     try {
-      if (kind !== "mint" && collectLink) {
-        const { data: gone, error } = await supabase
-          .from("checkin_collect_links")
-          .update({ revoked: true })
-          .eq("id", collectLink.id)
-          .select("id");
+      const takesPhotos = kind === "rotate" ? !!photosLink : kind !== "invite";
+      if (kind === "photos") {
+        const { error } = await setLinkPhotos(collectLink.id, true);
         if (error) throw error;
-        // RLS-filtered updates return success with ZERO rows — check.
-        if (!gone || gone.length === 0) throw new Error("revoke matched 0 rows");
-        setCollectLink(false);
-        if (kind === "revoke") showToast?.("Link turned off");
-      }
-      if (kind !== "revoke") {
-        const token = (
-          crypto.randomUUID?.() ||
-          `${Date.now()}${Math.random().toString(36).slice(2)}`
-        ).replace(/-/g, "");
-        const { data: row, error } = await supabase
-          .from("checkin_collect_links")
-          .insert({ activity_id: uploadTargetId, token })
-          .select("id, token, revoked")
-          .single();
-        if (error) throw error;
-        setCollectLink(row);
-        if (kind === "rotate") showToast?.("New link — old one is dead");
+        setCollectLink((l) => (l ? { ...l, collect_photos: true } : l));
+      } else {
+        if ((kind === "revoke" || kind === "rotate") && collectLink) {
+          const { data: gone, error } = await supabase
+            .from("checkin_collect_links")
+            .update({ revoked: true })
+            .eq("id", collectLink.id)
+            .select("id");
+          if (error) throw error;
+          // RLS-filtered updates return success with ZERO rows — check.
+          if (!gone || gone.length === 0) throw new Error("revoke matched 0 rows");
+          setCollectLink(false);
+          if (kind === "revoke") showToast?.("Link turned off");
+        }
+        if (kind !== "revoke") {
+          const { link, error } = await mintPlanLink(uploadTargetId, takesPhotos);
+          if (error) throw error;
+          setCollectLink(link);
+          if (kind === "rotate") showToast?.("New link made. The old one is off.");
+        }
       }
     } catch (e) {
       console.error("Collect link action failed:", e);
-      showToast?.("Couldn't do that");
+      showToast?.(
+        needsLinkSql(e)
+          ? "Invite links need the database update first"
+          : "Couldn't do that"
+      );
     }
     setCollectBusy(false);
   }
@@ -567,6 +581,23 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     };
   }, [collectLink?.token]);
 
+  function copyLink() {
+    navigator.clipboard?.writeText(collectUrl());
+    showToast?.("Link copied");
+  }
+  function shareInviteLink() {
+    if (!collectLink) return;
+    if (navigator.share) {
+      navigator
+        .share({
+          title: "You're invited",
+          text: `You're invited to ${thread.label || thread.venueName}`,
+          url: collectUrl(),
+        })
+        .catch(() => {});
+    } else copyLink();
+  }
+
   function shareCollectLink() {
     if (!collectLink) return;
     // url as its OWN field (July 25): Messenger and friends were linkifying
@@ -595,8 +626,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // RSVPS (Dec 22, brief stage 4): while a plan is coming up, an invited
   // friend replies ON THE CARD (i'm in / maybe / can't) and can change it;
   // everyone who can see the plan sees the count and first names (the
-  // mock-ups' version; tags were already visible to them). Members only:
-  // people without the app are stage 5.
+  // mock-ups' version; tags were already visible to them). People without
+  // the app reply from the plan's link (stage 5) and join the same count.
   // The host's "Ask for RSVPs" switch (on the root, default on). Off = no
   // reply buttons, count or replies here; inviting still works.
   const [askRsvps, setAskRsvps] = useState(true);
@@ -619,36 +650,40 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     setAskRsvps(next);
   }
   const [replyTags, setReplyTags] = useState([]);
-  const [replyNames, setReplyNames] = useState({});
   const [replyTick, setReplyTick] = useState(0);
+  const [addingFriends, setAddingFriends] = useState(false);
   const [replyBusy, setReplyBusy] = useState(false);
   const [replyEdit, setReplyEdit] = useState(false);
-  const [repliesOpen, setRepliesOpen] = useState(false);
+  const [replyProfiles, setReplyProfiles] = useState({});
+  const [linkReplies, setLinkReplies] = useState([]);
   const planComing = nightTense(thread.timestamp) === "coming_up";
   useEffect(() => {
     if (!planComing) return undefined;
     let cancelled = false;
     (async () => {
-      const tags = await fetchReplyTags(clusterIds);
+      const [tags, byLink] = await Promise.all([
+        fetchReplyTags(clusterIds),
+        fetchLinkReplies(inviteRootId),
+      ]);
       if (cancelled) return;
       setReplyTags(tags);
+      setLinkReplies(byLink);
       const ids = Array.from(
-        new Set([...tags.map((t) => t.tagged_user_id), nightPerms?.ownerId].filter(Boolean))
+        new Set(
+          [
+            ...tags.map((t) => t.tagged_user_id),
+            ...byLink.filter((r) => r.is_member).map((r) => r.user_id),
+            nightPerms?.ownerId,
+          ].filter(Boolean)
+        )
       );
       if (!ids.length) return;
       const { data: profs } = await supabase
         .from("profiles")
-        .select("id, display_name, username")
+        .select("id, display_name, username, avatar_url")
         .in("id", ids);
       if (cancelled) return;
-      setReplyNames(
-        Object.fromEntries(
-          (profs || []).map((p) => [
-            p.id,
-            (p.display_name || p.username || "Someone").split(" ")[0],
-          ])
-        )
-      );
+      setReplyProfiles(Object.fromEntries((profs || []).map((p) => [p.id, p])));
     })();
     return () => {
       cancelled = true;
@@ -656,7 +691,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     // clusterKey stands in for clusterIds (same ids, stable string).
     // `view` is here so the count catches up after inviting from the
     // people screen.
-  }, [planComing, clusterKey, replyTick, nightPerms?.ownerId, view]);
+  }, [planComing, clusterKey, replyTick, nightPerms?.ownerId, inviteRootId, view]);
   // My invite: a tag someone else put on me (never my own join request,
   // never the mirror row). The host's own tag on the root wins.
   const myInviteTag =
@@ -670,7 +705,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           (b.activity_id === inviteRootId) - (a.activity_id === inviteRootId)
       )[0] || null;
   const myReply = replyOf(myInviteTag);
-  const replyTally = tallyReplies(replyTags, nightPerms?.ownerId);
+  const memberTally = tallyReplies(replyTags, nightPerms?.ownerId);
+  const replyTally = withLinkReplies(memberTally, linkReplies);
   const anyInvited =
     replyTally.going.length +
       replyTally.maybe.length +
@@ -679,6 +715,38 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
     1;
   // Same gate as the people screen's Add friends section.
   const canInviteMore = (isOwner || !!uploadTargetId) && mayInvite;
+  // THE GUEST LIST (Dec 23, stage 5): the people screen of a plan that asks
+  // for RSVPs. Inviting by link and inviting friends are one job, so the
+  // plan's one link lives here, next to the people it brought.
+  const guestMode = planComing && askRsvps;
+  const mayHoldLink = mayShareLink && !!uploadTargetId;
+  const autoLinkFor = useRef(null);
+  useEffect(() => {
+    // The first look at the list makes the link. One the host turned off
+    // never comes back by itself.
+    if (view !== "people" || !guestMode || !mayHoldLink || collectLink !== false)
+      return undefined;
+    if (autoLinkFor.current === uploadTargetId) return undefined;
+    autoLinkFor.current = uploadTargetId;
+    let cancelled = false;
+    (async () => {
+      if (await everHadLink(uploadTargetId)) return;
+      const { link } = await mintPlanLink(uploadTargetId, false);
+      if (!cancelled && link) setCollectLink(link);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [view, guestMode, mayHoldLink, collectLink, uploadTargetId]);
+  async function dropLinkReply(id) {
+    const { error } = await removeLinkReply(inviteRootId, id);
+    if (error) {
+      console.error("Remove link reply failed:", error);
+      showToast?.("Couldn't remove them");
+      return;
+    }
+    setLinkReplies((rows) => rows.filter((r) => r.user_id !== id));
+  }
   async function sendReply(value) {
     if (replyBusy || !myInviteTag) return;
     if (value === myReply) {
@@ -1853,12 +1921,15 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       } else {
         sendPush(
           friendId,
-          "You've been checked in",
-          `${thread.label || thread.venueName} — accept to add it to your Been list`
+          planComing ? "You're invited" : "You've been checked in",
+          planComing
+            ? `${thread.label || thread.venueName}. Tap to reply.`
+            : `${thread.label || thread.venueName}. Accept to add it to your Been list.`
         );
       }
     }
     setTagRefresh((n) => n + 1); // re-derive the "with" line
+    setReplyTick((n) => n + 1); // and the guest list
   }
 
   useEffect(() => {
@@ -2821,7 +2892,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
               {collectLink === null && (
                 <p className="text-xs text-neutral-400">Loading…</p>
               )}
-              {collectLink === false && (
+              {collectLink !== null && !photosLink && (
                 <button
                   type="button"
                   disabled={collectBusy}
@@ -2839,14 +2910,28 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                           prev ? { ...prev, isAlbum: true } : prev
                         );
                     }
-                    collectAction("mint");
+                    collectAction(collectLink ? "photos" : "mint");
                   }}
                   className="w-full rounded-full bg-[#455d3b] py-2.5 text-sm font-medium text-white active:scale-[0.99] transition disabled:opacity-50"
                 >
-                  {collectBusy ? "Creating…" : "Create collect link"}
+                  {collectBusy
+                    ? "One sec…"
+                    : collectLink
+                    ? "Collect photos with your invite link"
+                    : "Create collect link"}
                 </button>
               )}
-              {collectLink && (
+              {collectLink && !photosLink && (
+                <button
+                  type="button"
+                  disabled={collectBusy}
+                  onClick={() => collectAction("revoke")}
+                  className="mt-2 w-full rounded-full border border-neutral-200 py-2 text-xs font-medium text-red-500 active:scale-95 transition disabled:opacity-50"
+                >
+                  Turn off the invite link
+                </button>
+              )}
+              {photosLink && (
                 <>
                   <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 px-3 py-2">
                     <span className="flex-1 truncate text-xs text-neutral-600">
@@ -2912,6 +2997,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   <p className="mt-1.5 text-[10px] text-neutral-400">
                     Up to 10 photos per guest · you can delete anything a
                     guest adds · "New link" kills the old one.
+                    {guestMode &&
+                      " This is your invite link too, so turning it off stops replies."}
                   </p>
                 </>
               )}
@@ -3039,15 +3126,16 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
               <p className="text-[13px] font-medium">
                 {anyInvited ? tallyLine(replyTally) : "Nobody invited yet"}
               </p>
-              {anyInvited && (
-                <button
-                  type="button"
-                  onClick={() => setRepliesOpen((v) => !v)}
-                  className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
-                >
-                  {repliesOpen ? "Hide replies" : "See replies"}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  loadTagFriends();
+                  setView("people");
+                }}
+                className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+              >
+                Guest list
+              </button>
             </div>
             )}
             {/* INVITE MORE (Dec 22, Mark: "as the host, I need the ability
@@ -3061,33 +3149,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   loadTagFriends();
                   setView("people");
                 }}
-                className="fl-display mt-2.5 first:mt-0 h-10 w-full rounded-full pt-[2px] text-[14px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-[0.99] transition"
+                className="fl-gothic lowercase mt-2.5 first:mt-0 h-10 w-full rounded-[13px] bg-[#90f972] text-xl leading-none text-[#1a3025] active:scale-[0.99] transition"
               >
                 {anyInvited ? "Invite more people" : "Invite people"}
               </button>
             )}
-            {askRsvps && repliesOpen && (
-              <div className="mt-2 space-y-1.5 border-t border-[#1a3025]/10 pt-2">
-                {[
-                  ["Going", replyTally.going],
-                  ["Maybe", replyTally.maybe],
-                  ["Can't", replyTally.cant],
-                  ["No reply yet", replyTally.waiting],
-                ]
-                  .filter(([, ids]) => ids.length > 0)
-                  .map(([title, ids]) => (
-                    <p key={title} className="text-[13px] leading-snug">
-                      <span className="font-bold">{title}:</span>{" "}
-                      {ids
-                        .map((id) => (id === userId ? "You" : replyNames[id] || "Someone"))
-                        .join(", ")}
-                    </p>
-                  ))}
-              </div>
-            )}
           </div>
         )}
-        {view === "card" && collectLink && !bannerClosed && mayShareLink && (
+        {view === "card" && photosLink && !bannerClosed && mayShareLink && (
           <div className="relative mx-3 mt-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]">
             <button
               type="button"
@@ -3587,7 +3656,33 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             >
               ‹ Back
             </button>
-            {(() => {
+            {guestMode && (
+              <GuestList
+                line={guestLine(replyTally)}
+                tally={memberTally}
+                linkReplies={linkReplies}
+                profiles={replyProfiles}
+                hostId={nightPerms?.ownerId}
+                userId={userId}
+                isHost={iAmRootOwner}
+                onOpenProfile={onOpenProfile}
+                onRemove={dropLinkReply}
+                link={mayHoldLink ? collectLink : undefined}
+                qr={collectQr}
+                linkBusy={collectBusy}
+                onMakeLink={() => collectAction("invite")}
+                onCopy={copyLink}
+                onShare={shareInviteLink}
+                canLeave={nightPeople.some((p) => p.id === userId)}
+                leaving={leaving}
+                leaveArm={leaveArm}
+                onLeave={() => (leaveArm ? leaveNight() : setLeaveArm(true))}
+                canAdd={canInviteMore}
+                adding={addingFriends}
+                onToggleAdd={() => setAddingFriends((v) => !v)}
+              />
+            )}
+            {!guestMode && (() => {
               const others = nightPeople.filter(
                 (p) => p.id !== userId && friendState[p.id] !== "friend"
               );
@@ -3685,7 +3780,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             {/* ADD FRIENDS (Oct 9: the combined View / add screen — the old
                 "add more" picker's rows, same consent flow, hidden when the
                 viewer can't invite). */}
-            {(isOwner || uploadTargetId) && mayInvite && (
+            {(isOwner || uploadTargetId) && mayInvite && (!guestMode || addingFriends) && (
               <div className="mt-5 border-t border-neutral-100 pt-4">
                 <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
                   Add friends
