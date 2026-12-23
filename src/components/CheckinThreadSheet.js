@@ -2029,8 +2029,10 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // components/nightLooks.js. null = Plain, today's card, untouched.
   const lookSkin = lookParts(nightLook.look);
   const lookOn = !!lookSkin;
-  // Darkroom's red strip covers the card's first 16px: keep boxes clear.
-  const blockMargin = nightLook.look === "darkroom" ? "ml-6 mr-3" : "mx-3";
+  // A look with a strip or border keeps shared boxes and screens clear of it
+  // (boxMargin / screenPad in nightLooks.js).
+  const blockMargin = lookSkin?.boxMargin || "mx-3";
+  const screenPad = lookSkin?.screenPad || "px-5";
   const drStamp = darkroomStamp(tense, thread.timestamp);
   const drPlaces =
     trail.length > 1 ? trail.map((v) => v.name) : [thread.venueName];
@@ -2464,7 +2466,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             so anywhere Google knows counts, not just venues already on Flanit. */}
         {view === "place" && (isOwner || uploadTargetId) && (
           <div
-            className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
+            className={`flex-1 overflow-y-auto overscroll-contain ${screenPad} py-4 ${
               lookOn ? "bg-white" : ""
             }`}
           >
@@ -2587,7 +2589,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             are mini-events: most people never open this. */}
         {view === "settings" && (
           <div
-            className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
+            className={`flex-1 overflow-y-auto overscroll-contain ${screenPad} py-4 ${
               lookOn ? "bg-white" : ""
             }`}
           >
@@ -3175,7 +3177,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           </div>
         )}
         {view === "card" && photosLink && !bannerClosed && mayShareLink && (
-          <div className={`relative ${blockMargin} mt-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]`}>
+          <div className={`relative ${blockMargin} my-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]`}>
             <button
               type="button"
               aria-label="Close"
@@ -3663,7 +3665,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             Lives OUTSIDE the card/comments scroller (own view, own scroll). */}
         {view === "people" && (
           <div
-            className={`flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${
+            className={`flex-1 overflow-y-auto overscroll-contain ${screenPad} py-4 ${
               lookOn ? "bg-white" : ""
             }`}
           >

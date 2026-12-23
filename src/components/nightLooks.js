@@ -63,6 +63,11 @@ export const LOOK_PARTS = {
     Shell: DarkroomShell,
     Masthead: DarkroomMasthead,
     Cover: null,
+    // Room for the red strip down the left (16px). A look with a border or
+    // banner of its own sets these two; every shared box and screen on the
+    // card follows them (reply box, link banner, guest list, settings).
+    boxMargin: "ml-6 mr-3",
+    screenPad: "pl-7 pr-4",
     addWrap: "pl-6 pr-5 pt-3",
     AddRow: DarkroomAddRow,
     galleryWrap: "pl-6 pr-4 pt-5",
@@ -94,6 +99,8 @@ export const LOOK_PARTS = {
     Shell: SheetShell,
     Masthead: SheetMasthead,
     Cover: null,
+    // Clear of the red pen line drawn round the card.
+    boxMargin: "mx-5",
     addWrap: "px-[22px] pt-3.5",
     AddRow: SheetAddRow,
     galleryWrap: "px-3.5",

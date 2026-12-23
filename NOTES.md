@@ -8,9 +8,6 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Try the invite link:** open a future plan's guest list, copy the
-  invite link, open it in a private window, reply with a name, then check
-  the guest list and Change. Asked Dec 23.
 - **Try an invite on your phone:** make a plan for a future day, tap
   "Add your own design", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
@@ -244,6 +241,17 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 24, 2026 · Looks tell the card how much room their border needs
+
+- Mark asked whether designs with a banner down the left need their own
+  borders in the collect and guest list areas. On Darkroom the guest list,
+  settings and place screens sat 4px from the red strip. Each entry in
+  `LOOK_PARTS` (nightLooks.js) can now set `boxMargin` (reply box, link
+  banner) and `screenPad` (guest list, settings, place). A new look with a
+  strip or border sets them. Contact sheet's boxes also moved in off its
+  red pen line, and the banner no longer runs into Magazine's rule. Colours and fonts of those areas are still
+  plain on every look: that's the design chat's card pass.
 
 ### Dec 24, 2026 · Send all: a warning over 30, not a block
 
