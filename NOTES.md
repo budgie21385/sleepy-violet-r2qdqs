@@ -245,6 +245,14 @@ The steps, in order:
 
 ## Log
 
+### Dec 24, 2026 · Send all: a warning over 30, not a block
+
+- Mark: a list of more than 30 couldn't be sent whole. "Allow someone to
+  send all, but give them a warning." Over 30 (`SEND_ALL_WARN`) the button
+  now asks first ("48 places is a lot to vote on": Send all 48 / Swipe to
+  pick). Hard stop only over 500 (`SEND_ALL_MAX`), so the unfiltered map
+  can't go out as a vote. `sendAllCheck` in constants.js, +1 test. No SQL.
+
 ### Dec 23, 2026 · "Let guests invite others" is asked at set-up
 
 - Mark saw a mock-up and said ok. This REVERSES ruling 12 in the Dec 22

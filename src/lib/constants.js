@@ -12,9 +12,18 @@ export const ALL = "All";
 export const PICK_TOGETHER_ENABLED = false;
 
 // SEND ALL (Mark, Dec 10, 2026): the shortlist's "Start swiping ▾" can skip
-// swiping and send every place in the pool as the shortlist. Capped so an
-// unfiltered "All venues" pool (1,000+) can't become a 1,000-place vote.
-export const SEND_ALL_MAX = 30;
+// swiping and send every place in the pool as the shortlist. Over
+// SEND_ALL_WARN it asks first (Dec 24, Mark: "allow someone to send all, but
+// give them a warning"). SEND_ALL_MAX only stops an unfiltered "All venues"
+// pool (1,000+) from going out as a vote.
+export const SEND_ALL_WARN = 30;
+export const SEND_ALL_MAX = 500;
+
+// "ok" = send on the tap, "warn" = ask first, "block" = too many / none.
+export function sendAllCheck(count) {
+  if (!count || count > SEND_ALL_MAX) return "block";
+  return count > SEND_ALL_WARN ? "warn" : "ok";
+}
 
 // 1-3 per Mark (July 9, 2026) — a match target above 3 stops being decisive.
 export const MATCH_OPTIONS = [1, 2, 3];

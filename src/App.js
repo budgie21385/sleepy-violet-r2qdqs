@@ -91,6 +91,7 @@ import {
   RADIUS_OPTIONS,
   PICK_TOGETHER_ENABLED,
   SEND_ALL_MAX,
+  sendAllCheck,
 } from "./lib/constants";
 import { RotateCcw, ChevronDown, Heart, X, Search, Locate, LogOut, Users, Check, ArrowLeft, Trash2, MoreVertical, Clock, Download, Upload, UserPlus, UserMinus, Camera, HeartHandshake, ListChecks, Settings as SettingsIcon, MapPin as MapPinIcon, Star, ChevronUp, ChevronRight
 } from "lucide-react";
@@ -3205,6 +3206,10 @@ loadAreas();
   // a shortlist, so the mode only counts there.
   const sendAllOn = matchMode === "curated" && sendAllMode;
   const sendAllOverCap = sendAllOn && swipeQueue.length > SEND_ALL_MAX;
+  // A big shortlist asks first. The number it asked about is kept, so
+  // changing the list or filters drops the question.
+  const [sendAllAsked, setSendAllAsked] = useState(null);
+  const sendAllAsking = sendAllOn && sendAllAsked === swipeQueue.length;
 
   const guestQueueRaw = useMemo(() => {
     if (!isGuest || !guestSessionData) return [];
@@ -3397,7 +3402,7 @@ loadAreas();
       sendAll && matchMode === "curated"
         ? swipeQueue.map((v) => v.id)
         : null;
-    if (sendAllIds && (!sendAllIds.length || sendAllIds.length > SEND_ALL_MAX))
+    if (sendAllIds && sendAllCheck(sendAllIds.length) === "block")
       return;
     if (sessionWriteBusy.current) return; // a tap is already in flight
     sessionWriteBusy.current = true;
@@ -3557,6 +3562,7 @@ loadAreas();
       }
       setMarkLikes(sendAllIds);
       setSendAllMode(false);
+      setSendAllAsked(null);
       setScreen("invite_share");
       return;
     }
@@ -5137,12 +5143,50 @@ if (authLoading || guestLoading) {
                   all N places". One button, one action, no second box. Send
                   all skips the swipe: the whole pool (the count above) goes
                   out as the shortlist. */}
+              {sendAllAsking && (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-[#455d3b] bg-white p-4"
+                >
+                  <p className="font-medium text-neutral-900">
+                    {swipeQueue.length} places is a lot to vote on
+                  </p>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    Your friends get every one of them. A shorter list is
+                    easier to agree on.
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startSwiping({ sendAll: true })}
+                      className="flex-1 rounded-full bg-[#455d3b] py-2.5 text-sm font-medium text-white active:scale-95 transition"
+                    >
+                      Send all {swipeQueue.length}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSendAllAsked(null);
+                        setSendAllMode(false);
+                        startSwiping();
+                      }}
+                      className="flex-1 rounded-full border border-neutral-300 py-2.5 text-sm font-medium text-neutral-800 active:scale-95 transition"
+                    >
+                      Swipe to pick
+                    </button>
+                  </div>
+                </div>
+              )}
+              {!sendAllAsking && (
               <div className="flex w-full overflow-hidden rounded-2xl">
                 <button
                   type="button"
-                  onClick={() =>
-                    sendAllOn ? startSwiping({ sendAll: true }) : startSwiping()
-                  }
+                  onClick={() => {
+                    if (!sendAllOn) startSwiping();
+                    else if (sendAllCheck(swipeQueue.length) === "warn")
+                      setSendAllAsked(swipeQueue.length);
+                    else startSwiping({ sendAll: true });
+                  }}
                   disabled={
                     !swipeQueue.length ||
                     sendAllOverCap ||
@@ -5176,6 +5220,7 @@ if (authLoading || guestLoading) {
                   </button>
                 )}
               </div>
+              )}
               {sendAllOverCap && (
                 <p className="text-center text-xs text-neutral-500">
                   Narrow it to {SEND_ALL_MAX} or fewer to send them all
