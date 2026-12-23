@@ -8,8 +8,9 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
-- **Run `sql/2026-12-23_plan-link-replies.sql` in Supabase (SQL Editor).**
-  Turns on the invite page for people without the app. Asked Dec 23.
+- **Try the invite link:** open a future plan's guest list, copy the
+  invite link, open it in a private window, reply with a name, then check
+  the guest list and Change. Asked Dec 23.
 - **Try an invite on your phone:** make a plan for a future day, tap
   "Add your own design", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
@@ -243,6 +244,11 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 23, 2026 · Mark ran the stage 5 SQL
+
+- `sql/2026-12-23_plan-link-replies.sql` is run (Mark, Dec 23). The invite
+  page and link replies are on. No SQL is waiting.
 
 ### Dec 23, 2026 · Replies from people without the app (brief stage 5)
 
