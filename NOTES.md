@@ -8,6 +8,10 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Talk about email flows.** Mark asked to be reminded (Dec 24). Raise it
+  next time he's planning. Linked idea, not decided: after a guest RSVPs
+  on the invite page, offer "add your email for changes and a reminder".
+  That would change the rule that the app never messages guests.
 - **Try an invite on your phone:** make a plan for a future day, tap
   "Add your own design", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
