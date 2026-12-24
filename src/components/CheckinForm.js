@@ -127,7 +127,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
       ? "future"
       : "past";
   // THE INVITE (Dec 22, brief stage 3): future plans only, optional. "Your
-  // own" for now: pick a picture, fit it to the tall 4:5 shape, and it
+  // own" for now: pick a picture, fit it to the 5 x 7 invite shape, and it
   // becomes the card's cover. Held here until save (the plan has no id
   // yet), then stored on the plan. Separate from the album look, always.
   const [invite, setInvite] = useState(null); // { blob, url }
@@ -832,7 +832,7 @@ export function CheckinForm({ userId, prefill, onClose, onCreated, showToast }) 
             <img
               src={invite.url}
               alt="Your invite design"
-              className="h-[50px] w-10 shrink-0 rounded-[6px] object-cover"
+              className="h-14 w-10 shrink-0 rounded-[6px] object-cover"
             />
             <span className="fl-display min-w-0 flex-1 truncate pt-[2px] text-base font-bold text-[#1a3025]">
               Your invite design

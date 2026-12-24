@@ -3,7 +3,8 @@
 // so looks plug in through components/nightLooks.js. The gallery itself is
 // DarkroomCollage.js. Styles: the dr- classes in styles.css.
 import { nightTense } from "../lib/checkins";
-import { darkroomStamp, printTilt } from "../lib/looks";
+import { darkroomStamp, printTilt, inviteTitleSize } from "../lib/looks";
+import { InvitePhoto } from "./InviteFrame";
 
 // The card's shell: the red binder strip.
 export function DarkroomShell() {
@@ -123,6 +124,83 @@ export function DarkroomPreview({ title }) {
         <span className="block h-8 w-8 bg-neutral-500" />
       </span>
     </span>
+  );
+}
+
+// DARKROOM'S INVITE (Dec 24; canvas row "Invites"). Cream paper, the red
+// strip, a taped print with the headline in marker across its foot, the
+// date on pink tape. The host's photo goes INSIDE the print, in black and
+// white (a display filter), so the words never sit on the picture and stay
+// readable over anything. With no photo the print is still undeveloped.
+// Laid out at 366 x 512 inside InviteFrame; bottom right stays free of
+// words for the picker's pencil. No Flanit mark.
+const PRINT_SHADOW = "0 1px 1px rgba(0,0,0,0.12), 0 6px 16px rgba(0,0,0,0.25)";
+const CREAM_EDGE =
+  "2px 2px 0 #f4f1ea, -2px -2px 0 #f4f1ea, 2px -2px 0 #f4f1ea, -2px 2px 0 #f4f1ea";
+
+export function DarkroomInvite({ words, photo }) {
+  const size = inviteTitleSize(words.title, [56, 40, 30]);
+  return (
+    <>
+      <span className="dr-paper absolute inset-0" />
+      <span className="absolute inset-y-0 left-0 overflow-hidden bg-[#d4462c]" style={{ width: 16 }}>
+        <span
+          className="dr-mono absolute whitespace-nowrap font-bold text-[#f8f6f0]"
+          style={{ left: 4, top: 0, writingMode: "vertical-rl", fontSize: 7, letterSpacing: "0.22em" }}
+        >
+          {"YOU'RE INVITED · ".repeat(8)}
+        </span>
+      </span>
+      <span
+        className="absolute bg-white"
+        style={{ left: 150, top: 70, width: 156, height: 216, boxShadow: "0 2px 8px rgba(0,0,0,0.2)", transform: "rotate(-7deg)" }}
+      />
+      <span
+        className="absolute box-border bg-white"
+        style={{ left: 86, top: 44, width: 248, height: 312, padding: "9px 9px 34px", boxShadow: PRINT_SHADOW, transform: "rotate(3deg)" }}
+      >
+        <span className="relative block h-full w-full overflow-hidden bg-[#1b1a19]">
+          {photo ? (
+            <InvitePhoto src={photo} className="dr-photo" />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="dr-hand text-center" style={{ fontSize: 26, lineHeight: 1, color: "#8d877c", transform: "rotate(-4deg)" }}>
+                develops
+                <br />
+                on the night
+              </span>
+            </span>
+          )}
+        </span>
+      </span>
+      <span className="absolute" style={{ left: 178, top: 36, width: 74, height: 20, background: "rgba(255,111,145,0.85)", transform: "rotate(-4deg)" }} />
+      <span className="dr-marker absolute text-[#c8321f]" style={{ left: 30, top: 16, fontSize: 15, lineHeight: 1, transform: "rotate(-3deg)" }}>
+        YOU'RE INVITED
+      </span>
+      <div className="absolute flex flex-col items-start" style={{ left: 30, right: 22, bottom: 26 }}>
+        <p
+          className="dr-marker uppercase break-words text-[#111]"
+          style={{ margin: 0, fontSize: size, lineHeight: 0.98, transform: "rotate(-3deg)", transformOrigin: "left center", textShadow: CREAM_EDGE, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+        >
+          {words.title}
+        </p>
+        {words.dateLine && (
+          <span className="dr-mono dr-tape font-bold" style={{ marginTop: 16, fontSize: 12, padding: "3px 9px", transform: "rotate(-2deg)" }}>
+            {words.dateLine}
+          </span>
+        )}
+        {words.place && (
+          <p className="dr-mono uppercase line-clamp-2" style={{ margin: "14px 0 0", maxWidth: 250, fontSize: 11, letterSpacing: "0.08em", color: "#3a3a3a" }}>
+            {words.place}
+          </p>
+        )}
+        {words.host && (
+          <p className="dr-hand" style={{ margin: "4px 0 0", maxWidth: 250, fontSize: 25, lineHeight: 1, color: "#3a3a3a" }}>
+            from {words.host}. be there.
+          </p>
+        )}
+      </div>
+    </>
   );
 }
 

@@ -23,6 +23,11 @@ import {
   sheetMarks,
   frameNo,
   sheetEdge,
+  inviteWords,
+  inviteTitleSize,
+  inviteScale,
+  INVITE_BASE_W,
+  INVITE_BASE_H,
 } from "./looks";
 
 // Dates are built from LOCAL parts so the tests hold in any timezone.
@@ -294,4 +299,58 @@ test("frame numbers and the sheet's edge line", () => {
   expect(sheetEdge("past", fri11Dec)).toBe("SHEET · 11.12.26");
   expect(sheetEdge("past", "nonsense")).toBe("SHEET");
   expect(LOOKS).toContain("sheet");
+});
+
+// ── Invites (Dec 24)
+
+test("invite words: name, date, place and the host's first name", () => {
+  const w = inviteWords({ name: " Ben's  30th ", places: ["Bar Liberty"], ts: sun20Dec7pm, host: "Mark Budgie" });
+  expect(w.title).toBe("Ben's 30th");
+  expect(w.place).toBe("Bar Liberty");
+  expect(w.host).toBe("Mark");
+  expect(w.dateLine).toBe("SUN 20 DEC · 7PM");
+  expect(w.dateSoft).toBe("Sun 20 Dec · 7pm");
+  expect(w.day).toBe("20");
+  expect(w.mon).toBe("DEC");
+  expect(w.month).toBe("December");
+  expect(w.weekday).toBe("Sunday");
+  expect(w.time).toBe("7pm");
+});
+
+test("invite words: no name, the first place is the headline and isn't said twice", () => {
+  const one = inviteWords({ name: "", places: ["Marion"], ts: sun20Dec7pm, host: "Resha" });
+  expect(one.title).toBe("Marion");
+  expect(one.place).toBe("");
+  const stops = inviteWords({ name: null, places: ["Marion", "Bar Liberty", "Tori S"], ts: sun20Dec7pm });
+  expect(stops.title).toBe("Marion");
+  expect(stops.place).toBe("then Bar Liberty → Tori S");
+  expect(stops.host).toBe("");
+});
+
+test("invite words: several stops under a name, and nothing at all", () => {
+  const w = inviteWords({ name: "Crawl", places: ["Marion", null, "Bar Liberty"], ts: sun20Dec7pm });
+  expect(w.place).toBe("Marion → Bar Liberty");
+  const none = inviteWords({});
+  expect(none.title).toBe("You're invited");
+  expect(none.place).toBe("");
+  expect(none.dateLine).toBe("");
+  expect(none.day).toBe("");
+  expect(inviteWords().title).toBe("You're invited");
+});
+
+test("invite headline steps down for long names", () => {
+  const sizes = [78, 56, 42];
+  expect(inviteTitleSize("Ben's 30th", sizes)).toBe(78);
+  expect(inviteTitleSize("Noemi's big farewell", sizes)).toBe(56);
+  expect(inviteTitleSize("Renasha and Dom's engagement drinks", sizes)).toBe(42);
+  expect(inviteTitleSize("", sizes)).toBe(78);
+  expect(inviteTitleSize(null, sizes)).toBe(78);
+});
+
+test("the invite's base shape is 5 x 7 and scales by width", () => {
+  expect(Math.abs(INVITE_BASE_W / INVITE_BASE_H - 5 / 7)).toBeLessThan(0.001);
+  expect(inviteScale(366)).toBe(1);
+  expect(Math.abs(inviteScale(150) - 150 / 366)).toBeLessThan(1e-9);
+  expect(inviteScale(0)).toBe(1);
+  expect(inviteScale(undefined)).toBe(1);
 });

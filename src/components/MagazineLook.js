@@ -12,7 +12,9 @@ import {
   magazineKicker,
   magazineDateline,
   magazineRows,
+  inviteTitleSize,
 } from "../lib/looks";
+import { InvitePhoto } from "./InviteFrame";
 
 const INK = "#141414";
 const RED = "#c0391b";
@@ -417,6 +419,75 @@ export function MagazineSpread({
         </div>
       )}
     </div>
+  );
+}
+
+// MAGAZINE'S INVITE (Dec 24; canvas row "Invites"). A cover: the kicker,
+// the headline in serif with its last word italic, the ruled place / date
+// line, "Hosted by" at the foot. With no photo the day of the month is the
+// picture, big and red. With the host's photo it runs edge to edge in full
+// colour under two dark fades, words in white. Laid out at 366 x 512
+// inside InviteFrame; bottom right stays free of words for the picker's
+// pencil. No Flanit mark.
+export function MagazineInvite({ words, photo }) {
+  const size = inviteTitleSize(words.title, [78, 56, 42]);
+  const ink = photo ? "#ffffff" : INK;
+  return (
+    <>
+      {photo ? (
+        <>
+          <InvitePhoto src={photo} />
+          <span className="absolute inset-x-0 top-0" style={{ height: 250, background: "linear-gradient(rgba(12,10,8,0.8), rgba(12,10,8,0))" }} />
+          <span className="absolute inset-x-0 bottom-0" style={{ height: 190, background: "linear-gradient(rgba(12,10,8,0), rgba(12,10,8,0.8))" }} />
+        </>
+      ) : (
+        <>
+          <span className="mg-paper absolute inset-0" />
+          <span className="absolute inset-x-0 top-0 bg-[#141414]" style={{ height: 6 }} />
+          {words.day && (
+            <>
+              <p
+                className="mg-serif absolute italic"
+                style={{ left: 10, bottom: 64, margin: 0, fontSize: 264, lineHeight: 0.8, letterSpacing: "-0.04em", color: RED }}
+              >
+                {words.day}
+              </p>
+              <span className="mg-k absolute" style={{ left: words.day.length > 1 ? 268 : 150, bottom: 150, color: INK, lineHeight: 1.7 }}>
+                {words.weekday}
+                <br />
+                {words.month}
+                <br />
+                {words.time}
+              </span>
+            </>
+          )}
+        </>
+      )}
+      <div className="absolute flex flex-col" style={{ left: 22, right: 22, top: 22, color: ink }}>
+        <span className="mg-k" style={{ color: photo ? "#ffffff" : RED }}>You're invited</span>
+        <p
+          className="mg-serif break-words"
+          style={{ margin: "4px 0 0 -2px", fontSize: size, lineHeight: 0.94, letterSpacing: "-0.02em", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+        >
+          <Headline title={words.title} />
+        </p>
+        <div
+          className="mg-k flex justify-between gap-2.5"
+          style={{ marginTop: 12, padding: "6px 0 5px", borderTop: `2px solid ${ink}`, borderBottom: `1px solid ${ink}` }}
+        >
+          <span className="min-w-0 line-clamp-2">{words.place}</span>
+          <span className="shrink-0 whitespace-nowrap">{words.dateLine}</span>
+        </div>
+      </div>
+      {words.host && (
+        <p
+          className="mg-serif absolute italic"
+          style={{ left: 22, bottom: 20, margin: 0, maxWidth: 230, fontSize: 24, lineHeight: 1.1, color: photo ? "#ffffff" : "#3d3932" }}
+        >
+          Hosted by {words.host}
+        </p>
+      )}
+    </>
   );
 }
 

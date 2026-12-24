@@ -4,7 +4,7 @@
 // commenter's own friends see nothing (see activity_comments_table.sql).
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X, Send, Plus, Settings, Home } from "lucide-react";
+import { X, Send, Plus, Settings, Home, Check } from "lucide-react";
 import { InviteFit } from "./InviteFit";
 import {
   fetchReplyTags,
@@ -32,6 +32,9 @@ import {
   fetchInvite,
   saveInvite,
   removeInvite,
+  saveDrawnInvite,
+  saveInviteBg,
+  removeInviteBg,
   needsInviteSql,
 } from "../lib/invites";
 
@@ -87,7 +90,8 @@ import {
   toggleReaction,
 } from "../lib/reactions";
 import { Camera } from "lucide-react";
-import { lookParts } from "./nightLooks";
+import { lookParts, DrawnInvite, INVITE_CHOICES } from "./nightLooks";
+import { planSkin } from "./PlanSkins";
 import { ReactionStrip, socialSkin } from "./CardSocial";
 import { sendPush } from "../lib/push";
 
@@ -426,8 +430,12 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // Whole and full width at the top of the card, never cropped into a
   // band; it scrolls away with the header. Separate from the look. A card
   // with no invite is exactly today's card.
-  const [invite, setInvite] = useState(null); // { url, kind, path } | null
+  // (Dec 24: it can also be one the app draws, see lib/invites.js. The
+  // picker is in settings; the host's background photo rides along.)
+  const [invite, setInvite] = useState(null); // see fetchInvite | null
   const [inviteFile, setInviteFile] = useState(null); // picked, being fitted
+  const [inviteBgFile, setInviteBgFile] = useState(null); // background, being fitted
+  const inviteBgInput = useRef(null);
   const [inviteBusy, setInviteBusy] = useState(false);
   const inviteInput = useRef(null);
   const inviteRootId = nightPerms?.rootId || null;
@@ -455,6 +463,53 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           ? "Invite designs need the database update first"
           : "Couldn't save the invite design. Try again."
       );
+    }
+    setInviteBusy(false);
+  }
+  // Choose one of the app-drawn invites. Separate from the album's look.
+  async function pickDrawnInvite(kind) {
+    if (inviteBusy || !inviteRootId) return;
+    setInviteBusy(true);
+    try {
+      await saveDrawnInvite(inviteRootId, kind);
+      setInvite(await fetchInvite(inviteRootId));
+    } catch (e) {
+      console.error("Invite pick failed:", e);
+      showToast?.(
+        needsInviteSql(e)
+          ? "Invite designs need the database update first"
+          : "Couldn't save the invite design. Try again."
+      );
+    }
+    setInviteBusy(false);
+  }
+  // The host's own photo behind the drawn invites.
+  async function applyInviteBg(blob) {
+    if (inviteBusy || !inviteRootId) return;
+    setInviteBusy(true);
+    try {
+      await saveInviteBg(userId, inviteRootId, blob);
+      setInvite(await fetchInvite(inviteRootId));
+      setInviteBgFile(null);
+    } catch (e) {
+      console.error("Invite photo save failed:", e);
+      showToast?.(
+        needsInviteSql(e)
+          ? "Invite designs need the database update first"
+          : "Couldn't save the photo. Try again."
+      );
+    }
+    setInviteBusy(false);
+  }
+  async function dropInviteBg() {
+    if (inviteBusy || !inviteRootId) return;
+    setInviteBusy(true);
+    try {
+      await removeInviteBg(inviteRootId);
+      setInvite(await fetchInvite(inviteRootId));
+    } catch (e) {
+      console.error("Invite photo remove failed:", e);
+      showToast?.("Couldn't remove it. Try again.");
     }
     setInviteBusy(false);
   }
@@ -2029,6 +2084,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
   // components/nightLooks.js. null = Plain, today's card, untouched.
   const lookSkin = lookParts(nightLook.look);
   const lookOn = !!lookSkin;
+  // The plan's own boxes (reply box, link banner, guest list) in the look.
+  const ps = planSkin(nightLook.look);
   // A look with a strip or border keeps shared boxes and screens clear of it
   // (boxMargin / screenPad in nightLooks.js).
   const blockMargin = lookSkin?.boxMargin || "mx-3";
@@ -2078,6 +2135,17 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
 
   // The card's header (title, place, people, cog). A function so the card
   // view can put it inside the scroller and other views above theirs.
+  // What a drawn invite is told about the plan (it stores nothing).
+  const invitePlan = {
+    name: labelValue,
+    places: drPlaces,
+    ts: thread.timestamp,
+    host:
+      nightPeople.find((p) => p.id === nightPerms?.ownerId)?.display_name ||
+      replyProfiles[nightPerms?.ownerId]?.display_name ||
+      (thread.ownerName !== "You" ? thread.ownerName : ""),
+  };
+
   function renderHeader(withCover = false) {
     // In the card view a look with a cover (Magazine) puts the first photo
     // on top, wearing the headline; the block under it keeps the people,
@@ -2110,14 +2178,23 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
       : null;
     return (
           <>
-            {withCover && invite?.url && (
-              <img
-                src={invite.url}
-                alt="The invite design"
-                className="block w-full bg-[#1a3025]/5"
-                style={{ aspectRatio: "4 / 5" }}
-              />
-            )}
+            {withCover && invite?.shown &&
+              (invite.drawn ? (
+                <DrawnInvite
+                  kind={invite.kind}
+                  plan={invitePlan}
+                  photo={invite.bgUrl}
+                  onLook={nightLook.look}
+                />
+              ) : (
+                // The host's own design, whole, at the shape it was saved
+                // (5 x 7; the first two days' were 4:5).
+                <img
+                  src={invite.url}
+                  alt="The invite design"
+                  className="block w-full bg-[#1a3025]/5"
+                />
+              ))}
             {cover && (
               <lookSkin.Cover
                 {...mastProps}
@@ -2607,13 +2684,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             {/* INVITE (Dec 22): the host adds, changes or removes the plan's
                 cover. Offered while the plan is still coming up; one that
                 already exists can be changed or removed in any tense. */}
-            {iAmRootOwner && nightPerms && (tense === "coming_up" || invite) && (
+            {iAmRootOwner && nightPerms && (tense === "coming_up" || invite?.shown) && (
               <div className="mb-5">
                 <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">
                   Invite design
                 </p>
                 <p className="mb-2.5 text-xs text-neutral-500">
-                  Your own picture at the top of the card, shown as it is.
+                  What people see before the day, at the top of the card. Pick
+                  one, or add your own. It doesn't change the album's look.
                 </p>
                 <input
                   ref={inviteInput}
@@ -2626,33 +2704,132 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                     if (f) setInviteFile(f);
                   }}
                 />
-                <div className="flex items-center gap-3">
-                  {invite?.url && (
-                    <img
-                      src={invite.url}
-                      alt="The invite design"
-                      className="h-[70px] w-14 shrink-0 rounded-lg border border-neutral-200 object-cover"
-                    />
-                  )}
+                <input
+                  ref={inviteBgInput}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) setInviteBgFile(f);
+                  }}
+                />
+                {/* THE PICKER (Dec 24): the app-drawn invites, then "Your
+                    own". Tapping one chooses it. */}
+                <div className="grid grid-cols-3 gap-2">
+                  {INVITE_CHOICES.map((c) => {
+                    const on = invite?.kind === c.kind;
+                    return (
+                      <button
+                        key={c.kind}
+                        type="button"
+                        disabled={inviteBusy}
+                        aria-pressed={on}
+                        onClick={() => !on && pickDrawnInvite(c.kind)}
+                        className="relative min-w-0 text-left active:scale-[0.98] transition disabled:opacity-60"
+                      >
+                        <span
+                          className={`block overflow-hidden rounded-lg ${
+                            on
+                              ? "ring-2 ring-[#455d3b] ring-offset-2"
+                              : "border border-neutral-200"
+                          }`}
+                        >
+                          <DrawnInvite kind={c.kind} plan={invitePlan} photo={invite?.bgUrl} />
+                        </span>
+                        <span className="mt-1.5 block truncate text-xs font-medium text-neutral-800">
+                          {c.name}
+                        </span>
+                        {on && (
+                          <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#455d3b] text-white">
+                            <Check size={12} strokeWidth={3} />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
                     disabled={inviteBusy}
+                    aria-pressed={!!invite?.url}
                     onClick={() => inviteInput.current?.click()}
-                    className="rounded-full bg-[#455d3b] px-4 py-2 text-xs font-medium text-white active:scale-95 transition disabled:opacity-50"
+                    className="relative min-w-0 text-left active:scale-[0.98] transition disabled:opacity-60"
                   >
-                    {invite ? "Change" : "Add a design"}
+                    {invite?.url ? (
+                      <span className="block overflow-hidden rounded-lg ring-2 ring-[#455d3b] ring-offset-2">
+                        <img
+                          src={invite.url}
+                          alt="Your own invite design"
+                          className="block aspect-[5/7] w-full object-cover"
+                        />
+                      </span>
+                    ) : (
+                      <span
+                        className="flex aspect-[5/7] w-full items-center justify-center rounded-lg border border-dashed border-neutral-300 text-neutral-400"
+                      >
+                        <Plus size={20} />
+                      </span>
+                    )}
+                    <span className="mt-1.5 block truncate text-xs font-medium text-neutral-800">
+                      {invite?.url ? "Your own · change" : "Your own"}
+                    </span>
+                    {invite?.url && (
+                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#455d3b] text-white">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
+                    )}
                   </button>
-                  {invite && (
-                    <button
-                      type="button"
-                      disabled={inviteBusy}
-                      onClick={dropInvite}
-                      className="rounded-full border border-neutral-200 px-4 py-2 text-xs font-medium text-neutral-600 active:scale-95 transition disabled:opacity-50"
-                    >
-                      Remove
-                    </button>
-                  )}
                 </div>
+                {/* BACKGROUND: the host's own photo behind the drawn ones.
+                    It belongs to the invite, so every design redraws. */}
+                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-neutral-100 bg-white px-3 py-2.5">
+                  {invite?.bgUrl && (
+                    <img
+                      src={invite.bgUrl}
+                      alt="Your photo"
+                      className="h-14 w-10 shrink-0 rounded-md object-cover"
+                    />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-neutral-900">Your photo behind it</span>
+                    <span className="block text-[11px] text-neutral-500">
+                      Every design above redraws with it. The photo itself isn't changed.
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={inviteBusy}
+                    onClick={() => inviteBgInput.current?.click()}
+                    className="shrink-0 rounded-full bg-[#455d3b] px-3.5 py-2 text-xs font-medium text-white active:scale-95 transition disabled:opacity-50"
+                  >
+                    {invite?.bgUrl ? "Change" : "Add"}
+                  </button>
+                </div>
+                {(invite?.bgUrl || invite?.shown) && (
+                  <div className="mt-2 flex gap-4">
+                    {invite?.bgUrl && (
+                      <button
+                        type="button"
+                        disabled={inviteBusy}
+                        onClick={dropInviteBg}
+                        className="text-xs font-medium text-neutral-500 underline disabled:opacity-50"
+                      >
+                        Remove the photo
+                      </button>
+                    )}
+                    {invite?.shown && (
+                      <button
+                        type="button"
+                        disabled={inviteBusy}
+                        onClick={dropInvite}
+                        className="text-xs font-medium text-neutral-500 underline disabled:opacity-50"
+                      >
+                        No invite
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
             {/* ASK FOR RSVPS (Dec 22): only while the plan is coming up. */}
@@ -3086,29 +3263,31 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {view === "card" &&
           planComing &&
           (askRsvps ? myInviteTag || anyInvited || canInviteMore : canInviteMore) && (
-          <div className={`${blockMargin} mt-3 rounded-[16px] bg-white p-3 text-[#1a3025] shadow-[inset_0_0_0_1.5px_rgba(26,48,37,0.2)]`}>
+          <div className={`${blockMargin} mt-3 ${ps.box}`}>
             {askRsvps && myInviteTag &&
               (myReply && !replyEdit ? (
                 <div className="mb-2.5 flex items-center justify-between gap-3">
-                  <p className="fl-display text-[17px] font-bold leading-tight">
-                    {myReply === "going"
-                      ? "You're in"
-                      : myReply === "maybe"
-                      ? "You said maybe"
-                      : "You can't make it"}
+                  <p className={ps.said}>
+                    {ps.words(
+                      myReply === "going"
+                        ? "You're in"
+                        : myReply === "maybe"
+                        ? "You said maybe"
+                        : "You can't make it"
+                    )}
                   </p>
                   <button
                     type="button"
                     onClick={() => setReplyEdit(true)}
-                    className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+                    className={ps.change}
                   >
                     Change
                   </button>
                 </div>
               ) : (
                 <div className="mb-2.5">
-                  <p className="fl-display mb-2 text-[17px] font-bold leading-tight">
-                    Are you in?
+                  <p className={ps.ask}>
+                    {ps.words("Are you in?")}
                   </p>
                   <div className="flex gap-2">
                     {[
@@ -3121,10 +3300,8 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                         type="button"
                         disabled={replyBusy}
                         onClick={() => sendReply(val)}
-                        className={`fl-gothic lowercase h-11 flex-1 rounded-[13px] text-xl leading-none text-[#1a3025] active:scale-[0.98] transition disabled:opacity-50 ${
-                          val === "going" || myReply === val
-                            ? "bg-[#90f972]"
-                            : "bg-white shadow-[inset_0_0_0_1.5px_#1a3025]"
+                        className={`${ps.btn} ${
+                          val === "going" || myReply === val ? ps.btnOn : ps.btnOff
                         }`}
                       >
                         {txt}
@@ -3135,7 +3312,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
               ))}
             {askRsvps && (
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[13px] font-medium">
+              <p className={ps.tally}>
                 {anyInvited ? tallyLine(replyTally) : "Nobody invited yet"}
               </p>
               <button
@@ -3144,7 +3321,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   loadTagFriends();
                   setView("people");
                 }}
-                className="shrink-0 text-[13px] text-[#1a3025]/75 underline"
+                className={ps.link}
               >
                 Guest list
               </button>
@@ -3154,7 +3331,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 is what an invite hangs off). Say so, or the host's "Let
                 guests invite others" looks broken (Dec 23, Mark). */}
             {askRsvps && myInviteTag && !canInviteMore && nightPerms?.canInvite && (
-              <p className="mt-2 text-[13px] leading-snug text-[#1a3025]/75">
+              <p className={ps.hint}>
                 Say you're in and you can invite people too.
               </p>
             )}
@@ -3169,7 +3346,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   loadTagFriends();
                   setView("people");
                 }}
-                className="fl-gothic lowercase mt-2.5 first:mt-0 h-10 w-full rounded-[13px] bg-[#90f972] text-xl leading-none text-[#1a3025] active:scale-[0.99] transition"
+                className={ps.cta}
               >
                 {anyInvited ? "Invite more people" : "Invite people"}
               </button>
@@ -3182,12 +3359,12 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             It shows when the plan starts, and before that only on a plan
             that just wants photos. */}
         {view === "card" && photosLink && !guestMode && !bannerClosed && mayShareLink && (
-          <div className={`relative ${blockMargin} my-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]`}>
+          <div className={`relative ${blockMargin} my-3 ${ps.banner}`}>
             <button
               type="button"
               aria-label="Close"
               onClick={closeBanner}
-              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/70 text-[#1a3025] active:scale-90 transition"
+              className={ps.close}
             >
               <X size={14} />
             </button>
@@ -3196,14 +3373,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                 <img
                   src={collectQr}
                   alt="QR code for the photo link"
-                  className="h-[76px] w-[76px] shrink-0 rounded-[10px] bg-white p-1"
+                  className={ps.qr}
                 />
               )}
               <div className="min-w-0 flex-1">
-                <p className="fl-display text-[17px] font-bold leading-tight">
-                  Your photo link is ready
+                <p className={ps.bTitle}>
+                  {ps.words("Your photo link is ready")}
                 </p>
-                <p className="mt-0.5 text-[12.5px] leading-snug text-[#1a3025]/80">
+                <p className={ps.bText}>
                   {planComing
                     ? "Send it any time. Guests add photos once it starts, no app needed."
                     : "Anyone can add photos with it. No app needed."}
@@ -3215,14 +3392,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                       navigator.clipboard?.writeText(collectUrl());
                       showToast?.("Link copied");
                     }}
-                    className="fl-display rounded-full bg-[#1a3025] px-3.5 pb-[7px] pt-[9px] text-[13px] font-bold leading-none text-white active:scale-95 transition"
+                    className={ps.bBtn}
                   >
                     Copy link
                   </button>
                   <button
                     type="button"
                     onClick={shareCollectLink}
-                    className="fl-display rounded-full px-3.5 pb-[7px] pt-[9px] text-[13px] font-bold leading-none text-[#1a3025] shadow-[inset_0_0_0_1.5px_#1a3025] active:scale-95 transition"
+                    className={ps.bBtn2}
                   >
                     Share
                   </button>
@@ -3673,7 +3850,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
         {view === "people" && (
           <div
             className={`flex-1 overflow-y-auto overscroll-contain ${screenPad} py-4 ${
-              lookOn ? "bg-white" : ""
+              lookOn ? (guestMode ? ps.paper : "bg-white") : ""
             }`}
           >
             <button
@@ -3685,6 +3862,7 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             </button>
             {guestMode && (
               <GuestList
+                look={nightLook.look}
                 line={guestLine(replyTally)}
                 tally={memberTally}
                 linkReplies={linkReplies}
@@ -4032,6 +4210,14 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
           showToast={showToast}
           onClose={() => !inviteBusy && setInviteFile(null)}
           onUse={applyInvite}
+        />
+      )}
+      {inviteBgFile && (
+        <InviteFit
+          file={inviteBgFile}
+          showToast={showToast}
+          onClose={() => !inviteBusy && setInviteBgFile(null)}
+          onUse={applyInviteBg}
         />
       )}
     </div>,

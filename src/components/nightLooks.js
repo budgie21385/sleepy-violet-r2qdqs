@@ -26,6 +26,9 @@
 //                reacted to most (prop `pick`, an index; Contact sheet)
 //   Preview      the picture on the picker tile ({ title })
 //   Tile / ComingTile      the profile list ({ n, onOpen })
+//   Invite       the look's app-drawn invite ({ words, photo, bare }),
+//                laid out at 366 x 512 for InviteFrame. See DrawnInvite
+//                at the foot of this file.
 import { DarkroomCollage } from "./DarkroomCollage";
 import {
   DarkroomShell,
@@ -34,6 +37,7 @@ import {
   DarkroomPreview,
   DarkroomTile,
   DarkroomComingTile,
+  DarkroomInvite,
 } from "./DarkroomParts";
 import {
   MagazineShell,
@@ -44,6 +48,7 @@ import {
   MagazinePreview,
   MagazineTile,
   MagazineComingTile,
+  MagazineInvite,
 } from "./MagazineLook";
 
 import {
@@ -54,7 +59,12 @@ import {
   SheetPreview,
   SheetTile,
   SheetComingTile,
+  SheetInvite,
 } from "./ContactSheetLook";
+import { PlainInvite } from "./PlainInvite";
+import { InviteFrame } from "./InviteFrame";
+import { LOOK_INFO, inviteWords } from "../lib/looks";
+import { DRAWN_INVITES } from "../lib/invites";
 
 export const LOOK_PARTS = {
   darkroom: {
@@ -76,6 +86,7 @@ export const LOOK_PARTS = {
     Preview: DarkroomPreview,
     Tile: DarkroomTile,
     ComingTile: DarkroomComingTile,
+    Invite: DarkroomInvite,
   },
   magazine: {
     shell: "mg-paper border-[#e4dece]",
@@ -92,6 +103,7 @@ export const LOOK_PARTS = {
     Preview: MagazinePreview,
     Tile: MagazineTile,
     ComingTile: MagazineComingTile,
+    Invite: MagazineInvite,
   },
   sheet: {
     shell: "cs-paper border-[#dcdcd6]",
@@ -110,9 +122,54 @@ export const LOOK_PARTS = {
     Preview: SheetPreview,
     Tile: SheetTile,
     ComingTile: SheetComingTile,
+    Invite: SheetInvite,
   },
 };
 
 export function lookParts(look) {
   return (look && LOOK_PARTS[look]) || null;
+}
+
+// ── APP-DRAWN INVITES (Dec 24, the "every look gets an invite" brief) ────
+// A plan's invite can be one the app draws: one per look, plus the app's
+// own for Plain. The invite and the album look are SEPARATE choices
+// (Mark's ruling): `kind` here is the invite's, not the album's, and
+// nothing ties one to the other. Callers never name a look: they hand
+// DrawnInvite the kind and the plan.
+
+const INVITE_PARTS = {
+  plain: { name: "Plain", Invite: PlainInvite },
+};
+Object.keys(LOOK_PARTS).forEach((k) => {
+  if (LOOK_PARTS[k].Invite) {
+    INVITE_PARTS[k] = { name: LOOK_INFO[k]?.name || k, Invite: LOOK_PARTS[k].Invite };
+  }
+});
+
+// What the picker lists: [{ kind, name }], Plain first, then the looks in
+// their usual order.
+export const INVITE_CHOICES = DRAWN_INVITES.filter((k) => INVITE_PARTS[k]).map((k) => ({
+  kind: k,
+  name: INVITE_PARTS[k].name,
+}));
+
+// Draws one invite at whatever width it's given (5 x 7).
+//   kind     which design (one of INVITE_CHOICES); unknown → nothing
+//   plan     { name, places, ts, host }: what the plan already knows
+//   photo    the host's background photo (a link), optional
+//   onLook   the album look of the card it sits on, if any, so a design
+//            can avoid doubling the card's own border
+export function DrawnInvite({ kind, plan, photo = null, onLook = null, className = "" }) {
+  const part = INVITE_PARTS[kind];
+  if (!part) return null;
+  const words = inviteWords(plan || {});
+  const Invite = part.Invite;
+  return (
+    <InviteFrame
+      className={className}
+      label={`Invite: ${[words.title, words.dateSoft, words.place].filter(Boolean).join(", ")}`}
+    >
+      <Invite words={words} photo={photo} bare={!!onLook && onLook === kind} />
+    </InviteFrame>
+  );
 }

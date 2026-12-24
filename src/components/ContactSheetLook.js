@@ -10,7 +10,8 @@
 // styles.css. Pure rules (which photo is the pick, which mark goes where):
 // lib/looks.js.
 import { nightTense } from "../lib/checkins";
-import { darkroomStamp, sheetEdge, sheetMarks, frameNo } from "../lib/looks";
+import { darkroomStamp, sheetEdge, sheetMarks, frameNo, inviteTitleSize } from "../lib/looks";
+import { InvitePhoto } from "./InviteFrame";
 
 
 // Every mark is one hand-drawn path in a box the size of a frame
@@ -346,6 +347,127 @@ export function ContactSheet({ photos, pending = [], seed = "", pick = -1, onOpe
         </p>
       )}
     </div>
+  );
+}
+
+// CONTACT SHEET'S INVITE (Dec 24; canvas row "Invites"). With no photo: the
+// roll isn't shot yet, three empty frames, the date circled. With the
+// host's photo: it runs edge to edge in black and white (a display
+// filter) and every word sits on its own paper tag, so it reads over any
+// picture. A red pen line runs round the edge, except on a Contact sheet
+// card, which already has one (`bare`; Mark, Dec 24). Laid out at
+// 366 x 512 inside InviteFrame; bottom right stays free of words for the
+// picker's pencil. No Flanit mark.
+function PenLine() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+      <path
+        className="cs-ink"
+        d="M8 1.6 C30 1.1 70 2 92 1.4 C97 1.4 98.2 2.4 98 5 C98.6 30 97.6 70 98.2 95 C98.2 97.8 96.5 98.6 92 98.5 C70 99 30 98.2 8 98.6 C3 98.6 1.8 97.6 2 95 C1.4 70 2.4 30 1.8 5 C1.8 2 3.5 1.4 9.5 1.8"
+      />
+      <path
+        className="cs-ink"
+        style={{ strokeWidth: 1.6 }}
+        d="M11 2.4 C40 2 60 1.4 89 2.2 M97.4 8 C97.1 40 98.3 60 97.3 92 M89 98 C60 97.6 40 97.2 11 97.9 M2.6 92 C2.9 60 1.7 40 2.7 8"
+      />
+    </svg>
+  );
+}
+
+export function SheetInvite({ words, photo, bare = false }) {
+  const size = inviteTitleSize(words.title, photo ? [68, 48, 36] : [82, 58, 44]);
+  if (photo) {
+    const tag = "cs-paper inline-block";
+    return (
+      <>
+        <InvitePhoto src={photo} className="cs-bw" />
+        <svg aria-hidden="true" viewBox="0 0 366 512" className="absolute inset-0 h-full w-full">
+          <path className="cs-ink" d="M196 96 C196 52 300 46 304 98 C308 150 204 158 196 108 C192 62 292 56 298 100" />
+          <path className="cs-ink" style={{ strokeWidth: 1.9 }} d="M318 276 L350 266 M324 290 L352 284 M328 304 L352 302" />
+        </svg>
+        <span className={`cs-mono ${tag} absolute text-[#111]`} style={{ left: 18, top: 18, padding: "3px 8px", fontSize: 9.5, letterSpacing: "0.1em" }}>
+          SHEET 01 · YOU'RE INVITED
+        </span>
+        <div className="absolute flex flex-col items-start" style={{ left: 18, right: 18, bottom: 20 }}>
+          <span
+            className={`cs-scr ${tag} break-words text-[#c2183f]`}
+            style={{ maxWidth: 320, padding: "4px 12px 0", fontSize: size, lineHeight: 0.98, transform: "rotate(-3deg)", transformOrigin: "left center" }}
+          >
+            {words.title}
+          </span>
+          {words.dateLine && (
+            <span className={tag} style={{ marginTop: 20, padding: "3px 2px" }}>
+              <Circled>{words.dateLine}</Circled>
+            </span>
+          )}
+          {words.place && (
+            <span className={`cs-mono ${tag} uppercase text-[#111]`} style={{ marginTop: 8, maxWidth: 250, padding: "3px 8px", fontSize: 10.5, letterSpacing: "0.08em" }}>
+              {words.place}
+            </span>
+          )}
+          {words.host && (
+            <span className={`cs-scr ${tag} text-[#111]`} style={{ marginTop: 6, padding: "1px 8px 0", fontSize: 21, lineHeight: 1.1 }}>
+              from {words.host}
+            </span>
+          )}
+        </div>
+        {!bare && <PenLine />}
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="cs-paper absolute inset-0" />
+      <div className="absolute flex flex-col items-start" style={{ left: 22, right: 22, top: 22 }}>
+        <span className="cs-mono text-[#5c5c58]" style={{ fontSize: 9.5, letterSpacing: "0.1em" }}>
+          SHEET 01 · NOT SHOT YET
+        </span>
+        <p
+          className="cs-scr break-words text-[#c2183f]"
+          style={{ margin: "14px 0 0", fontSize: size, lineHeight: 0.95, transform: "rotate(-3deg)", transformOrigin: "left center", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+        >
+          {words.title}
+        </p>
+        <Underline className="-mt-1" />
+      </div>
+      <div className="absolute flex flex-col items-start" style={{ left: 22, right: 22, bottom: 30 }}>
+        <div className="relative grid w-full grid-cols-3" style={{ gap: 5 }}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="relative block border-[1.5px] border-dashed border-[#9a9a94]" style={{ height: 112 }}>
+              <span className="cs-mono absolute font-bold text-[#5c5c58]" style={{ left: 5, bottom: 3, fontSize: 8 }}>
+                {frameNo(i)}
+              </span>
+              {i === 1 && (
+                <svg viewBox="0 0 104 112" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+                  <path className="cs-ink" d="M14 12 L92 100 M90 10 L16 102" />
+                </svg>
+              )}
+              {i === 2 && (
+                <svg viewBox="0 0 104 112" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+                  <path className="cs-ink" style={{ strokeWidth: 1.9 }} d="M12 90 L22 18 L32 92 L42 22 L52 94 L62 28 L72 92 L82 36 L92 86" />
+                </svg>
+              )}
+            </span>
+          ))}
+        </div>
+        {words.dateLine && <Circled className="mt-5">{words.dateLine}</Circled>}
+        {words.place && (
+          <span className="cs-mono uppercase line-clamp-2 text-[#111]" style={{ marginTop: 14, marginLeft: 2, maxWidth: 250, fontSize: 10.5, letterSpacing: "0.08em" }}>
+            {words.place}
+          </span>
+        )}
+        <p className="cs-scr text-[#111]" style={{ margin: "8px 0 0 2px", maxWidth: 240, fontSize: 27, lineHeight: 1.05 }}>
+          you're invited.
+          {words.host && (
+            <>
+              <br />
+              from {words.host}
+            </>
+          )}
+        </p>
+      </div>
+      {!bare && <PenLine />}
+    </>
   );
 }
 

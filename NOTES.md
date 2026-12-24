@@ -12,6 +12,11 @@ history, product rulings and specs live in Mark's desktop notes folder
   next time he's planning. Linked idea, not decided: after a guest RSVPs
   on the invite page, offer "add your email for changes and a reminder".
   That would change the rule that the app never messages guests.
+- **Try the new invites on your phone (Dec 24):** make a plan for a future
+  day, open it, tap the cog, and under "Invite design" tap Plain,
+  Darkroom, Magazine and Contact sheet in turn. Then "Your photo behind
+  it" → Add. Check the top of the card, the Guest list, and the invite
+  link opened in a private browser window. Say what looks off.
 - **Try an invite on your phone:** make a plan for a future day, tap
   "Add your own design", and check the pinch-to-zoom on "Fit it" (only
   drag and the slider could be tested off a phone). Then say whether the
@@ -204,7 +209,13 @@ The steps, in order:
    nothing opens differently; the look follows the night through every
    tense; no em-dashes; phone first at 390px. Pure layout maths gets
    tests in `lib/looks.test.js`.
-6. **Not yet built for ANY look** (do once, for all looks): the guest
+6. **Its invite and its plan boxes (Dec 24).** A look also brings an
+   `Invite` part (drawn at 366 x 512, 5 x 7, for `InviteFrame`; words come
+   from `inviteWords`; keep the bottom right corner free of words; no
+   Flanit mark) and an entry in `PlanSkins.js` for the reply box, the link
+   banner and the guest list. The invite is the host's separate choice:
+   never tie it to the album look in code. Mock both on the canvas first.
+7. **Not yet built for ANY look** (do once, for all looks): the guest
    (no-account) album page and the friend-profile feed.
 
 ## How Flanit works: the night (Mark, Dec 16, plain words)
@@ -245,6 +256,41 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 24, 2026 · Every look gets an invite; plan boxes wear the look
+
+Brief: `docs/briefs/2026-12-22_every-look-gets-an-invite.md` (now has a
+"Built Dec 24" section). Mark approved the canvas mock-ups and said build.
+No SQL: `activity_invites` already had `kind` and `bg_path`.
+
+- **Four invites the app draws:** Plain, Darkroom, Magazine, Contact
+  sheet. Each works with no photo and with the host's own photo behind it.
+  Drawn live from the plan's name, place, date and host, so editing the
+  plan updates the invite. Photos are never altered (black and white is a
+  display filter).
+- **Invite shape is now 5 x 7** (Mark: "a standard invite size"), not 4:5.
+  The fit screen, the saved picture (1080 x 1512) and the thumbnails
+  follow. Designs uploaded while it was 4:5 show whole at their own shape.
+- **Picking one:** the card's cog → "Invite design" now shows the four
+  designs plus "Your own", then "Your photo behind it" (Add / Change /
+  Remove) and "No invite". It never changes the album's look.
+- **People without the app** see the drawn invite on the invite page
+  (`api/invite-image` answers `&meta=1` and `&bg=1` with the same link
+  key). A drawn invite has no link-preview picture yet.
+- **Reply box, link banner, guest list** on a Darkroom, Magazine or
+  Contact sheet card now wear that look (`PlanSkins.js`). The banner is
+  pink on Darkroom and red on the other two (Mark agreed). Plain is
+  unchanged: its card and guest list were rendered before and after and
+  came out identical.
+- Contact sheet's invite drops its red pen line only on a Contact sheet
+  card. Plain's date sticker sits a little lower than the mock-up so the
+  card's close button doesn't cover it.
+- `fetchInvite` now returns `{ kind, drawn, shown, url, bgUrl, ... }`;
+  `ReplyChip` moved to `PlanSkins.js`.
+- Checked by rendering the real card against a pretend database and
+  screenshotting it. NOT yet seen on a real phone.
+- Not built: a pencil on each tile, the picker on the set-up form (still
+  "your own" only), a link-preview picture for drawn invites.
 
 ### Dec 24, 2026 · Mark ran the "Is that you?" SQL
 

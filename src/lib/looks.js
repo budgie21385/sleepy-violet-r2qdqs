@@ -394,3 +394,60 @@ export function sheetEdge(tense, ts) {
   const t = darkroomStamp("past", ts).text;
   return t ? `SHEET · ${t}` : "SHEET";
 }
+
+// ── INVITES (Dec 24, brief docs/briefs/2026-12-22_every-look-gets-an-invite.md).
+// Each look draws an invite from what the plan already knows; this turns
+// the plan into the words every design uses, so no design does its own
+// date maths. Nothing is stored.
+//   name    the plan's name (may be empty: the first place is the headline)
+//   places  place names in order (one, or several stops)
+//   ts      the start time
+//   host    the host's name (only the first name is used)
+const DAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export function inviteWords({ name, places, ts, host } = {}) {
+  const list = (places || []).map((p) => String(p ?? "").trim()).filter(Boolean);
+  const named = String(name ?? "").replace(/\s+/g, " ").trim();
+  const title = named || list[0] || "You're invited";
+  // With no name the first place is already the headline, so the place
+  // line only carries the stops after it.
+  const rest = named ? list : list.slice(1);
+  const place = rest.join(" → ");
+  const d = new Date(ts);
+  const ok = !Number.isNaN(d.getTime());
+  const clock = ok ? clockLabel(d) : ""; // "7PM", "8:40PM"
+  const mon = ok ? MONTHS[d.getMonth()] : "";
+  return {
+    title,
+    place: named || !place ? place : `then ${place}`,
+    host: String(host ?? "").trim().split(/\s+/)[0] || "",
+    dateLine: ok ? darkroomStamp("coming_up", ts).text : "", // "SUN 20 DEC · 7PM"
+    dateSoft: ok
+      ? `${DAYS_SHORT[d.getDay()]} ${d.getDate()} ${mon.slice(0, 3)} · ${clock.toLowerCase()}`
+      : "", // "Sun 20 Dec · 7pm"
+    day: ok ? String(d.getDate()) : "",
+    month: mon,
+    mon: mon.slice(0, 3).toUpperCase(),
+    weekday: ok ? DAYS_LONG[d.getDay()] : "",
+    time: clock.toLowerCase(),
+  };
+}
+
+// A headline's size for its length: sizes = [short, medium, long] in px at
+// the invite's base width (366). Long names ("Renasha and Dom's engagement
+// drinks") step down so they wrap inside the design instead of breaking it.
+export function inviteTitleSize(title, sizes) {
+  const n = String(title ?? "").length;
+  if (n <= 12) return sizes[0];
+  if (n <= 22) return sizes[1];
+  return sizes[2];
+}
+
+// The invite is drawn at 366 x 512 and scaled to whatever width it's
+// given (card cover, the invite page, a 150px picker tile, a 44px thumb).
+export const INVITE_BASE_W = 366;
+export const INVITE_BASE_H = 512.4; // 5 x 7
+export function inviteScale(width) {
+  const w = Number(width);
+  return Number.isFinite(w) && w > 0 ? w / INVITE_BASE_W : 1;
+}

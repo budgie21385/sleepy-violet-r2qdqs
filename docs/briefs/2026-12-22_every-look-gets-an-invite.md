@@ -34,7 +34,9 @@ album, all of a piece.
    can upload their own invite and still pick any look for the album. So
    a look's invite is something the host may choose, never something the
    look forces. Do not tie them together in code.
-2. **One shape: tall, 4:5.** Every invite fills that shape.
+2. **One shape: 5 x 7, the standard invite size** (Mark, Dec 24; this said
+   4:5 for two days). Every invite fills that shape. Designs uploaded
+   while it was 4:5 are shown whole at the shape they were saved.
 3. **A cover is never shrunk or cropped into a band.** It is shown whole
    at full card width and scrolls away with the header.
 4. **Hosts will also upload finished invites** ("think Canva"). Those are
@@ -83,7 +85,7 @@ recognisable as that look by its colour and shape.
 
 Suggested fit with the looks standard (NOTES.md, "Adding a new look"): an
 `Invite` part in each look's parts file and its entry in
-`src/components/nightLooks.js`, with the 4:5 layout maths as pure
+`src/components/nightLooks.js`, with the 5 x 7 layout maths as pure
 functions tested in `lib/looks.test.js`. The card and the form should
 never name a look to draw an invite, the same as today.
 
@@ -157,3 +159,33 @@ picker can ship with "Your own" only.
 4. **The invite as the link preview.** When the host pastes the link into
    a chat, should the preview picture be the invite? Suggestion: yes,
    later; it is a separate piece of work (`api/share.js`).
+
+## Built Dec 24 (album looks chat)
+
+Mark approved the mock-ups (canvas rows "Invites" and "Reply box, link
+banner and guest list") and said build. What shipped, and how:
+
+- **Drawn live, not baked.** An app-drawn invite is a React part laid out
+  at 366 x 512 and scaled by width (`InviteFrame`), so the same drawing is
+  the card's cover, the invite page, the picker tile and the thumbnail.
+  Nothing is rendered to a picture. Stored as `activity_invites.kind` =
+  `plain` / `darkroom` / `magazine` / `sheet` (an uploaded design stays
+  `upload`), with the host's photo in `bg_path`. No SQL was needed.
+- **Where the parts live:** `Invite` in each look's parts file,
+  `PlainInvite.js` for Plain, all behind `DrawnInvite` and
+  `INVITE_CHOICES` at the foot of `nightLooks.js`. Words and sizes are
+  pure functions in `lib/looks.js` (`inviteWords`, `inviteTitleSize`,
+  `inviteScale`), tested.
+- **The picker** is in the card's settings, "Invite design": the four
+  designs, "Your own", and "Your photo behind it". Choosing an invite
+  never touches the album's look.
+- **Contact sheet's red pen line** is dropped only when the invite sits on
+  a Contact sheet card (Mark, Dec 24).
+- **The three plan boxes** wear the look (`PlanSkins.js`). Mark agreed the
+  banner is pink on Darkroom and red on Magazine and Contact sheet.
+
+Not built yet: the pencil on a tile (the corner is kept clear for it), the
+picker on the set-up form (it still takes "your own" only), a link-preview
+picture for drawn invites, and a canvas pass on the awkward cases (very
+long names, dark or busy photos) beyond the long-name and several-stops
+checks done in code.

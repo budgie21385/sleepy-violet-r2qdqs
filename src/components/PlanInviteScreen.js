@@ -11,6 +11,9 @@ import { supabase } from "../supabaseClient";
 import { realName } from "../lib/names";
 import { sendPush } from "../lib/push";
 import { nameList, sendLinkReply, syncMemberCopy, takenReply } from "../lib/planLinks";
+import { isDrawnInvite } from "../lib/invites";
+import { DrawnInvite } from "./nightLooks";
+import { ReplyChip } from "./PlanSkins";
 
 // Same public site key as CollectScreen (bot gate on guest sign-in).
 const TURNSTILE_SITE_KEY = "0x4AAAAAADTF1P7KXWBPldrU";
@@ -51,19 +54,6 @@ function Face({ person, size = 40 }) {
   );
 }
 
-export function ReplyChip({ reply }) {
-  const words = { going: "in", maybe: "maybe", cant: "can't" };
-  return (
-    <span
-      className={`fl-display inline-flex h-7 shrink-0 items-center rounded-full px-3 pt-[2px] text-[13px] font-bold leading-none text-[#1a3025] ${
-        reply === "going" ? "bg-[#90f972]" : `bg-white ${RING}`
-      }`}
-    >
-      {words[reply] || "no reply"}
-    </span>
-  );
-}
-
 export function PlanInviteScreen({ token, invite, started, onReload }) {
   const [me, setMe] = useState(null); // { id, isAnon, name } | null
   const [mine, setMine] = useState(invite.mine || null);
@@ -80,6 +70,21 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [designOk, setDesignOk] = useState(true);
+  // An invite the app draws (Dec 24): the page asks which one, then draws
+  // it here from what the plan already says. { kind, bg } | null.
+  const [drawn, setDrawn] = useState(null);
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/invite-image?token=${encodeURIComponent(token)}&meta=1`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => {
+        if (!off && m && isDrawnInvite(m.kind)) setDrawn({ kind: m.kind, bg: !!m.bg });
+      })
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [token]);
 
   useEffect(() => {
     setMine(invite.mine || null);
@@ -207,13 +212,29 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
   return (
     <div className="fl-body min-h-screen bg-[#fdfbf9] text-[#1a3025]">
       <div className={`mx-auto w-full max-w-md px-4 pt-4 ${asking ? "pb-44" : "pb-10"}`}>
-        {invite.has_design && designOk && (
+        {drawn && (
+          <div className="mb-5 overflow-hidden rounded-[18px] bg-[#1a3025]/5">
+            <DrawnInvite
+              kind={drawn.kind}
+              plan={{
+                name: invite.label,
+                places: [invite.venue_name].filter(Boolean),
+                ts: invite.starts_at,
+                host: invite.host_name,
+              }}
+              photo={
+                drawn.bg ? `/api/invite-image?token=${encodeURIComponent(token)}&bg=1` : null
+              }
+            />
+          </div>
+        )}
+        {!drawn && invite.has_design && designOk && (
+          // The host's own design, whole, at the shape it was saved.
           <img
             src={`/api/invite-image?token=${encodeURIComponent(token)}`}
             alt={`Invite for ${title}`}
             onError={() => setDesignOk(false)}
             className="mb-5 block w-full rounded-[18px] bg-[#1a3025]/5"
-            style={{ aspectRatio: "4 / 5" }}
           />
         )}
         <div className="flex items-center gap-2">

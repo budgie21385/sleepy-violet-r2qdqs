@@ -1,6 +1,6 @@
 // "FIT IT" (Dec 22, plan brief stage 3): the host's picture inside the one
-// tall 4:5 invite shape. Drag to move, pinch (or the slider, or a mouse
-// wheel) to zoom, then "use this". Hands back a finished 1080x1350 JPEG;
+// invite's 5 x 7 shape. Drag to move, pinch (or the slider, or a mouse
+// wheel) to zoom, then "use this". Hands back a finished 1080x1512 JPEG;
 // the host's own file is never changed.
 // Rendered INSIDE its parent's fixed layer (the set-up form or the card),
 // so it adds no z-index rung of its own.
@@ -11,6 +11,7 @@ import {
   loadImage,
   renderInvite,
   MAX_ZOOM,
+  INVITE_RATIO,
 } from "../lib/invites";
 
 export function InviteFit({ file, onUse, onClose, showToast }) {
@@ -139,7 +140,7 @@ export function InviteFit({ file, onUse, onClose, showToast }) {
           onPointerCancel={onPointerUp}
           onWheel={(e) => nudge(0, 0, e.deltaY < 0 ? 1.08 : 1 / 1.08)}
           className="relative mx-auto w-full max-w-[280px] cursor-grab overflow-hidden rounded-[14px] bg-[#1a3025]/10 shadow-[0_0_0_1.5px_#1a3025] active:cursor-grabbing"
-          style={{ aspectRatio: "4 / 5", touchAction: "none" }}
+          style={{ aspectRatio: INVITE_RATIO, touchAction: "none" }}
         >
           {img && (
             <img

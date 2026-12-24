@@ -3,6 +3,10 @@
 // one. This checks the plan's link (the token is the key, like
 // collect-teaser) and hands over a short-lived link to that one picture.
 // GET /api/invite-image?token=... → 302 to the picture, or 404.
+// (Dec 24) An invite can also be one the app draws, with the host's photo
+// behind it. Same key, two more answers:
+//   &meta=1 → { kind, bg }: which design, and whether there is a photo
+//   &bg=1   → 302 to the host's background photo, or 404.
 import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL =
@@ -31,14 +35,18 @@ export default async function handler(req, res) {
   });
   const { data: inv } = await admin
     .from("activity_invites")
-    .select("image_path")
+    .select("kind, image_path, bg_path")
     .eq("activity_id", rootId || link.activity_id)
     .maybeSingle();
-  if (!inv?.image_path) return res.status(404).json({ error: "none" });
+  if (req.query?.meta) {
+    return res.status(200).json({ kind: inv?.kind || null, bg: !!inv?.bg_path });
+  }
+  const path = req.query?.bg ? inv?.bg_path : inv?.image_path;
+  if (!path) return res.status(404).json({ error: "none" });
 
   const { data: signed } = await admin.storage
     .from("checkin-photos")
-    .createSignedUrl(inv.image_path, 60 * 60);
+    .createSignedUrl(path, 60 * 60);
   if (!signed?.signedUrl) return res.status(404).json({ error: "none" });
   res.setHeader("Location", signed.signedUrl);
   return res.status(302).end();
