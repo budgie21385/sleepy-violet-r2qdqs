@@ -8,6 +8,8 @@ history, product rulings and specs live in Mark's desktop notes folder
 
 ## Waiting on Mark
 
+- **Run `sql/2026-12-24_link-reply-same-person.sql` in Supabase (SQL
+  Editor).** Stops one guest on two browsers counting twice. Asked Dec 24.
 - **Talk about email flows.** Mark asked to be reminded (Dec 24). Raise it
   next time he's planning. Linked idea, not decided: after a guest RSVPs
   on the invite page, offer "add your email for changes and a reminder".
@@ -245,6 +247,21 @@ The steps, in order:
   and continuing to break up `App.js`.
 
 ## Log
+
+### Dec 24, 2026 · "Is that you?", and when the photo link banner shows
+
+- **SQL: `sql/2026-12-24_link-reply-same-person.sql`.** NOT run yet; until
+  then replies work as before (a second browser counts twice).
+- A new browser that types a name already on the list is asked "is that
+  you?". Yes moves the earlier reply (no double count); no asks for a last
+  initial. Exact name match, ignoring capitals and spaces. Members' replies
+  can't be taken over. Anyone with the link could say yes: accepted, the
+  host gets a push on every reply.
+- The card's photo link banner no longer shows while a plan is coming up
+  with RSVPs on: that link is the invite and lives in the guest list. A
+  photos-only plan still shows it, saying guests add photos once it starts.
+- Open question for Mark: a street address box on normal plans at a home
+  (only the "Create an event" form has one today).
 
 ### Dec 24, 2026 · Looks tell the card how much room their border needs
 

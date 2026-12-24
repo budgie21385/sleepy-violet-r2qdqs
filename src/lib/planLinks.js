@@ -140,13 +140,20 @@ export async function fetchPlanInvite(token) {
   return { invite: data || null, error };
 }
 
-export async function sendLinkReply(token, reply, name) {
-  const { error } = await supabase.rpc("reply_via_plan_link", {
-    p_token: token,
-    p_reply: reply,
-    p_name: name || null,
-  });
+// same = "yes, that earlier reply is mine" (sql/2026-12-24_link-reply-same-
+// person.sql). Only sent when it's true, so replying works without that SQL.
+export async function sendLinkReply(token, reply, name, same = false) {
+  const args = { p_token: token, p_reply: reply, p_name: name || null };
+  if (same) args.p_same = true;
+  const { error } = await supabase.rpc("reply_via_plan_link", args);
   return { error };
+}
+
+// A new browser typed a name that already replied: that earlier reply, or
+// null for any other error.
+export function takenReply(error) {
+  if (!/name_taken/.test(error?.message || "")) return null;
+  return ["going", "maybe", "cant"].includes(error.details) ? error.details : "going";
 }
 
 // Someone WITH an account who replied on the link: "i'm in" puts the plan

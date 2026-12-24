@@ -1,4 +1,4 @@
-import { linkPage, withLinkReplies, guestLine, nameList } from "./planLinks";
+import { linkPage, withLinkReplies, guestLine, nameList, takenReply } from "./planLinks";
 jest.mock("../supabaseClient", () => ({ supabase: {} }));
 
 test("one link: invite before the start, photos from it, details when it takes none", () => {
@@ -32,4 +32,11 @@ test("names read as a sentence", () => {
   expect(nameList(["Mark"])).toBe("Mark");
   expect(nameList(["Mark", "Resha"])).toBe("Mark and Resha");
   expect(nameList(["Mark", "Resha", "Tori", "Dan"])).toBe("Mark, Resha, Tori and Dan");
+});
+
+test("a taken name is told apart from any other failure", () => {
+  expect(takenReply({ message: "name_taken", details: "maybe" })).toBe("maybe");
+  expect(takenReply({ message: "name_taken" })).toBe("going");
+  expect(takenReply({ message: "plan_started" })).toBeNull();
+  expect(takenReply(null)).toBeNull();
 });

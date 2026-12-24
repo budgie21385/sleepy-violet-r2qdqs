@@ -3176,7 +3176,12 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
             )}
           </div>
         )}
-        {view === "card" && photosLink && !bannerClosed && mayShareLink && (
+        {/* THE BANNER IS ABOUT PHOTOS (Dec 24, Mark: "Should there even be a
+            banner there right now?"). While a plan is asking for RSVPs its
+            link is the invite and lives in the guest list, so no banner.
+            It shows when the plan starts, and before that only on a plan
+            that just wants photos. */}
+        {view === "card" && photosLink && !guestMode && !bannerClosed && mayShareLink && (
           <div className={`relative ${blockMargin} my-3 rounded-[16px] bg-[#90f972] p-3 pr-10 text-[#1a3025]`}>
             <button
               type="button"
@@ -3199,7 +3204,9 @@ export function CheckinThreadSheet({ thread, userId, onClose, showToast, onOpenP
                   Your photo link is ready
                 </p>
                 <p className="mt-0.5 text-[12.5px] leading-snug text-[#1a3025]/80">
-                  Anyone can add photos with it. No app needed.
+                  {planComing
+                    ? "Send it any time. Guests add photos once it starts, no app needed."
+                    : "Anyone can add photos with it. No app needed."}
                 </p>
                 <div className="mt-2 flex gap-2">
                   <button

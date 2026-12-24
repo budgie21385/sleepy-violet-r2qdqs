@@ -10,7 +10,7 @@ import { Calendar, Check, MapPin } from "lucide-react";
 import { supabase } from "../supabaseClient";
 import { realName } from "../lib/names";
 import { sendPush } from "../lib/push";
-import { nameList, sendLinkReply, syncMemberCopy } from "../lib/planLinks";
+import { nameList, sendLinkReply, syncMemberCopy, takenReply } from "../lib/planLinks";
 
 // Same public site key as CollectScreen (bot gate on guest sign-in).
 const TURNSTILE_SITE_KEY = "0x4AAAAAADTF1P7KXWBPldrU";
@@ -69,6 +69,11 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
   const [mine, setMine] = useState(invite.mine || null);
   const [changing, setChanging] = useState(false);
   const [sheet, setSheet] = useState(null); // the reply being sent
+  // "Is that you?" (Dec 24): this browser is new, but the name already
+  // replied. { name, reply } while asking; notMe = they said no.
+  const [taken, setTaken] = useState(null);
+  const [notMe, setNotMe] = useState(false);
+  const nameRef = useRef(null);
   const [name, setName] = useState("");
   const [captcha, setCaptcha] = useState(null);
   const captchaRef = useRef(null);
@@ -127,10 +132,12 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
       send(reply, mine?.name || me.name);
       return;
     }
+    setTaken(null);
+    setNotMe(false);
     setSheet(reply);
   }
 
-  async function send(reply, asName) {
+  async function send(reply, asName, same = false) {
     const nm = (asName || "").trim();
     if (!nm || busy) return;
     setBusy(true);
@@ -154,7 +161,14 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
         await supabase.auth.getSession(); // settle the new session first
         setMe({ id: uid, isAnon: true, name: nm });
       }
-      const { error: rErr } = await sendLinkReply(token, reply, nm);
+      const { error: rErr } = await sendLinkReply(token, reply, nm, same);
+      const before = takenReply(rErr);
+      if (before) {
+        setTaken({ name: nm, reply: before });
+        setNotMe(false);
+        setBusy(false);
+        return;
+      }
       if (rErr) throw rErr;
       // Same name on their photos later. Never touches a real account.
       if (isAnon) await supabase.rpc("set_guest_name", { p_name: nm });
@@ -373,7 +387,9 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
               style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}
             >
               <div className="flex items-center justify-between">
-                <p className="fl-gothic text-[36px] leading-none">who's this?</p>
+                <p className="fl-gothic text-[36px] leading-none">
+                  {taken ? "is that you?" : "who's this?"}
+                </p>
                 <button
                   type="button"
                   aria-label="Close"
@@ -383,10 +399,51 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
                   ✕
                 </button>
               </div>
+              {taken ? (
+                <div aria-live="polite">
+                  <p className="mt-2 text-[15px] leading-snug">
+                    {taken.name}{" "}
+                    {taken.reply === "going"
+                      ? "has already said they're in."
+                      : taken.reply === "maybe"
+                      ? "has already said maybe."
+                      : "has already said they can't make it."}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => send(sheet, taken.name, true)}
+                    className="fl-gothic mt-4 h-[52px] w-full rounded-[13px] bg-[#90f972] text-2xl leading-none transition active:scale-[0.99] disabled:opacity-50"
+                  >
+                    {busy ? "one sec…" : "yes, that's me"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setTaken(null);
+                      setNotMe(true);
+                      setTimeout(() => nameRef.current?.focus(), 0);
+                    }}
+                    className={`fl-gothic mt-2 h-[52px] w-full rounded-[13px] bg-white text-2xl leading-none transition active:scale-[0.99] disabled:opacity-50 ${RING}`}
+                  >
+                    no, someone else
+                  </button>
+                  {error && (
+                    <p role="alert" className="mt-2 text-[13px] text-[#b3261e]">
+                      {error}
+                    </p>
+                  )}
+                </div>
+              ) : (
+              <>
               <p className="mt-1 text-[14px] text-[#1a3025]/75">
-                So {host} knows who's coming.
+                {notMe
+                  ? `Add your last initial so ${host} can tell you apart.`
+                  : `So ${host} knows who's coming.`}
               </p>
               <input
+                ref={nameRef}
                 autoFocus
                 aria-label="Your name"
                 autoComplete="name"
@@ -425,6 +482,8 @@ export function PlanInviteScreen({ token, invite, started, onReload }) {
               <p className="mt-3 text-center text-[12px] text-[#1a3025]/75">
                 No account, no app. You can change your reply from this link.
               </p>
+              </>
+              )}
             </form>
           </div>,
           document.body
